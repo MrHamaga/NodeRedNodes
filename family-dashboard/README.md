@@ -1,0 +1,65 @@
+# Family dashboard
+
+A Danish touchscreen dashboard for four people. It combines meal planning, attendance, a calendar, photos, weather and optional Sonos controls.
+
+## Build and test
+
+Use Node.js 20 or newer. Run these commands from this directory. The default build uses fictional profiles and loopback addresses. The build and core tests use only Node.js.
+
+```sh
+npm run build
+npm test
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+The browser tests intercept all network requests. Set `PREVIEW=1` to save synthetic screenshots under `dist/`. The Sonos tests simulate speakers, including queue replacement, shuffle, changed groups and failed requests.
+
+For an optional import test, run the following from the same directory. It starts Node-RED on a random loopback port with the editor disabled, substitutes temporary data paths and a weather fixture, and tests all eight dashboard routes. The photo listing command runs from a file for Windows compatibility. The test stops its server on exit.
+
+```sh
+npm install --prefix dist/runtime --ignore-scripts --no-audit --no-fund node-red@4.1.20
+node test/import.cjs
+```
+
+## Source and generated files
+
+| Path | Role |
+| --- | --- |
+| `web/` | Page template, styles, meal, calendar, photos, weather and music UI |
+| `flow.json` | Wiring with references to source files |
+| `functions/` | Node-RED function bodies and the local photo directory listing script |
+| `sonos/` | Function bodies for a separate, existing SmartSettings integration |
+| `site.example.json` | Public example settings |
+| `dist/example/flows.json` | Importable dashboard tab with 41 nodes |
+| `dist/example/sonos-functions.json` | Named function bodies for manual integration |
+| `dist/example/dashboard.html` | Assembled template for inspection. Live data requires the dashboard routes. |
+
+## Local setup
+
+1. Copy `site.example.json` to `site.local.json`. Set the labels, stable profile IDs, weather location, seven room names and an absolute Linux data directory. The first two rooms share their morning schedule. Calendar source 0 is shared. Sources 1 through 5 belong to profiles 3, 4, 3, 1 and 1 respectively. Keep profile order and IDs stable once data exists.
+2. Set `server` to the internal HTTP IPv4 address and port and `display` to an address on the same /24. The functions check the request address, Host, Origin when present and dashboard header. The example uses loopback. Keep the service on a trusted network behind appropriate access controls. The page and heartbeat have no login check.
+3. Run `node build.cjs --local`. Review the generated files in `dist/local/`. Values are embedded in the output, including the HTML. Never publish that directory.
+4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and an empty `familie-madplan-v1.jsonl`. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
+5. The optional calendar input is `familie-kalender-v1.json`. The flow reads it at startup and once a minute. A separate local process supplies the file. The dashboard uses Europe/Copenhagen time. This example hides event titles.
+
+```json
+{
+  "version": 1, "mode": "time",
+  "from": "2030-01-01", "until": "2030-01-08", "at": "2030-01-01T08:00:00Z",
+  "events": [[0, "2030-01-02", "2030-01-03", ""]]
+}
+```
+
+## Sonos integration
+
+The music panel calls GET and POST on `/SmartSettings?radio=1` and `/SmartSettings?sonos=1`. The standalone tab does not register these shared routes. The page's other features work without them.
+
+For an existing integration, `get` and `set` read and validate settings, `save` acknowledges a successful persistent write, and `restore` reads the last saved record at startup. The `handler` uses the Sonos library in global context and a recently refreshed `sonosMonitorRoster`. Its second output hands off morning radio to the local automation. Discovery, scheduling, persistence wiring, display casting and account setup stay in the local installation.
+
+Each person can save up to 20 playlists. Starting a playlist replaces the selected group's queue after Sonos accepts the new tracks. The controller picks a random first track and checks shuffle without repeat. It never writes to the Spotify library.
+
+## Updating an existing installation
+
+Keep credentials, private settings, calendar feeds, meal records, photos, playlist choices, server backups and generated files outside Git. Review the staged diff and test with the example site before publishing. Build private output on a trusted machine. Back up the current flow and settings together. Compare the changed functions and wiring before applying an update. The generated tab has independent IDs, so importing it alongside an existing dashboard would duplicate routes. Keep production deployment separate from Git pushes.

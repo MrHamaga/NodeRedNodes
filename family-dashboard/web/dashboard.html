@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103c40"><title>Familie · Madplan</title>
+<style>@@dashboard.css@@</style></head><body>
+<header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg>Familie</button>
+<span id="status" role="status">Forbinder</span>
+<nav class="nav"><button data-do="home" id="daytab" class="on">I dag</button>
+<button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button><button id="photosBtn" title="Billeder" aria-label="Billeder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="4"/><circle cx="8" cy="8.5" r="1.6"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg></button></nav>
+</header>
+<main id="home"><div class="hero"><img alt="Vis baggrund" id="scenery" hidden><svg id="land" viewBox="0 0 1024 450" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffbb57"/><stop offset="1" stop-color="#ff8961"/></linearGradient></defs>
+<ellipse cx="760" cy="216" rx="85" ry="172" fill="#ffe4ab" opacity=".55"/><ellipse cx="760" cy="216" rx="70" ry="142" fill="url(#sun)"/>
+<path fill="#91b9a6" d="M0 415Q176 366 393 394T726 327Q916 268 1024 305V500H0Z"/>
+<path fill="#539486" d="M0 381Q140 369 360 412T739 357T1024 367V510H0Z"/>
+<g stroke="#174649" stroke-width="4" fill="none" stroke-linecap="round"><path d="M572 199q13-4 22 10 5-15 20-16M624 165q10-2 17 9 5-11 14-13M649 211q9-2 15 7 3-10 12-11"/></g>
+<path fill="#286d65" d="M0 423Q218 378 471 443Q629 461 768 384Q919 298 1024 302V500H0Z"/>
+<g transform="translate(801,254)"><path fill="#fff5df" d="M0 54 41 16H125V90H0Z"/><path fill="#edd4ae" d="M44 16h90v77H44Z"/><path fill="#b7583c" d="M89 0h14v32H89Z"/><path fill="#bc5035" d="M-9 54 32 8h81l36 46H62L32 20 2 54Z"/><path fill="#fffae8" d="M2 54 32 20 62 54v43H2Z"/><path fill="#18454a" d="M23 67h17v29H23Zm3-23h11v11H26Zm48 20h15v14H74Zm31 0h15v14h-15Z"/></g>
+<g fill="#164e4a"><path d="M743 377l32-115 32 115ZM923 339l26-100 26 100ZM948 336l34-137 34 137Z"/></g>
+<path fill="#0d3439" d="M0 416Q170 460 340 430Q520 398 656 420Q744 427 819 364T1024 311V600H0Z"/>
+</svg><aside id="weatherBox"><button id="weather" aria-label="Vejret time for time i __CITY__"><span id="wxLine">Vejr</span><span id="wxName">__CITY__</span></button><span id="wxAt">__CITY__</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></aside><div class="now"><time id="clock"></time><div id="date"></div></div></div>
+<button id="nextEvent" aria-label="Åbn kalender">Henter aftaler…</button>
+<div class="middle"><div class="people" id="people" role="group" aria-label="Hvem spiser hjemme i dag?"></div>
+<div class="supper"><button id="meal" class="meal" data-do="today"></button>
+<button class="cut" id="tomorrow" data-do="tomorrow">I morgen</button></div></div>
+<div class="week" id="week"></div></main>
+<main id="plan" hidden><div class="bar"><div id="person" class="pair"></div><div class="arrows">
+<button data-do="prev" id="prev" aria-label="Forrige uge"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button data-do="reset" id="weektitle" aria-label="Gå til denne uge"></button>
+<button data-do="next" id="next" aria-label="Næste uge"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div></div>
+<div id="rows"></div></main>
+<div class="overlay" id="overlay" hidden><section role="dialog" class="sheet" aria-modal="true" aria-labelledby="editorDay">
+<div class="bar"><h1 id="editorDay"></h1><button class="close" data-do="cancel" aria-label="Luk"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
+<h2>Hvem laver mad?</h2><div class="cooks" id="picks"></div><div class="others" id="others"></div>
+<label for="menu">På menuen <small>· valgfrit</small></label><input id="menu" placeholder="Skriv en ret" maxlength="90" autocomplete="off">
+<h2>Hvem spiser hjemme? <small>· Tryk for at skifte</small></h2><div class="attendance" id="attendance"></div>
+<div class="action"><div id="error" role="alert"></div><button data-do="cancel">Annuller</button><button data-do="save" id="save" class="primary">Gem</button></div>
+</section></div><div id="notice" role="status" hidden></div><div id="pictures" class="overlay" hidden><section id="pictureBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pictureTitle">
+<div class="bar"><h1 id="pictureTitle">Billeder</h1><button class="close" id="closePictures" aria-label="Luk billeder">✕</button></div>
+<p>Vælg på din telefon. Små kopier gemmes på din Pi og deles med alle på hjemmenetværket.</p>
+<h2>Baggrunde</h2><p>Vælg ét eller flere fotos fra Google Fotos i telefonens billedvælger. Baggrunden skifter hvert minut. Tryk på billedet for at se det i fuld størrelse.</p>
+<button id="addPictures" class="primary">+ Tilføj baggrunde</button>
+<div id="picReport" role="status"></div>
+<div id="photosGrid"></div><div id="picPaging" hidden class="arrows" style="justify-content:center;gap:14px"><button id="prevSet" aria-label="Forrige billeder">‹</button><span id="picPage"></span><button id="nextSet" aria-label="Næste billeder">›</button></div>
+<h2>Profilbilleder</h2><p>Vælg et portræt til hver person. Billedet beskæres til en cirkel.</p>
+<div id="userPictures"></div>
+<input hidden id="filePick" type="file" accept="image/*" multiple>
+</section></div>
+<div id="lightbox" class="overlay" hidden><img alt="Familiens billede" id="largePic"><button class="close" id="hidePic" aria-label="Luk stort billede">×</button><button style="left:12px" id="oldPic" aria-label="Forrige billede">‹</button><button style="right:12px" id="newPic" aria-label="Næste billede">›</button></div><div id="wxView" class="overlay" hidden><section class="sheet" id="detailBox" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
+<div class="bar"><h1 id="wxTitle">Vejret i __CITY__</h1><button class="close" id="wxClose" aria-label="Luk vejret">✕</button></div>
+<div id="nowWx"></div><div id="wxHours"></div><div class="wxByline"><span id="wxInfo"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Afrundede værdier</div></section></div><div id="agenda" class="overlay" hidden><section id="agendaBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle"><div class="bar"><h1 id="calTitle">Familiekalender</h1><button class="close" id="closeAgenda" aria-label="Luk kalender">✕</button></div><div id="calNote"></div><div id="calFilters"></div><div id="calList"></div></section></div><script>@@dashboard.js@@</script><div id="radioPanel" class="overlay" hidden>
+<section id="radioSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radioHeading">
+<div class="bar"><h1 id="radioHeading">Morgenradio</h1><button class="close" id="radioClose" aria-label="Luk morgenradio">✕</button></div>
+<div class="radioTime"><span>Sonos</span> Mandag–fredag</div>
+<div class="radioColumns"><div class="radioLeft"><button type="button" id="radioPause" role="switch" aria-checked="false" aria-labelledby="radioVacation" aria-describedby="radioHint" disabled>
+<span><strong id="radioVacation">Ferietilstand</strong><small id="radioHint">Morgenradioen starter som planlagt.</small></span><i aria-hidden="true"></i>
+</button>
+<fieldset id="radioStations" disabled><legend>Radiostation</legend>
+<label><input name="morningStation" value="auto" type="radio"><span>Automatisk<small>Diciembre Stereo 1.–24. december. Ellers DR P6 Beat.</small></span></label>
+<label><input name="morningStation" value="p6" type="radio"><span>DR P6 Beat<small>Hele året</small></span></label>
+<label><input name="morningStation" value="diciembre" type="radio"><span>Diciembre Stereo<small>Colombiansk julemusik hele året</small></span></label>
+<label><input name="morningStation" value="more" type="radio"><span>Flere stationer<select id="moreStation" aria-label="Vælg ekstra station"></select></span></label></fieldset>
+<p class="radioNote">Flueben styrer kun start. Alle rum stopper på hverdage, også i ferietilstand. Grupper følger seneste stoptid.</p></div>
+<fieldset id="radioChoices" disabled><legend>Rum og tider <span id="radioRooms" aria-live="polite"></span></legend>
+<div class="scheduleRow scheduleHead" aria-hidden="true"><span>Rum</span><span>Start</span><span>Stop</span><span>Lyd</span></div>
+<div id="radioGrid"></div></fieldset></div>
+
+<div class="action"><div id="radioError" role="alert"></div><button id="radioCancel">Annuller</button><button id="radioSave" class="primary" disabled>Gem</button></div>
+</section></div>
+<script>@@radio.js@@</script><div id="sonosPanel" class="overlay" hidden>
+<section class="sheet" id="sound" role="dialog" aria-modal="true" aria-labelledby="soundTitle">
+<div class="bar"><h1 id="soundTitle">Sonos</h1><span id="sStatus" role="status"></span><button class="close" id="sClose" aria-label="Luk Sonos">✕</button></div>
+<div class="sTabs"><button id="sHome">Rum</button><button id="sMusic">Musik</button><button id="sPrefs">Indstillinger</button><button id="sRadio">Morgenradio</button></div>
+<div id="sNote" role="alert"></div>
+<div id="sRooms">
+<div class="sQuick"><button class="primary" id="sStart" disabled>▶ Start morgenradio</button><button id="sStop" disabled>■ Stop alle</button></div>
+<p class="sHint" id="sHint"></p><div id="sGrid"></div>
+</div>
+<div id="sPlay" hidden>
+<label for="sTarget">Afspil i</label><select id="sTarget"></select>
+<h2>Personlige playlister</h2><p class="sHint">Den valgte playliste erstatter køen i rummet eller gruppen og afspilles i blandet rækkefølge.</p>
+<div id="sPeople" class="sPeople" role="group" aria-label="Vælg person"></div><div id="sLists" class="sPicks"></div><button id="sManage" class="sManage"></button>
+<h2>Favoritstationer</h2><div id="sStations" class="sPicks"></div>
+</div>
+<div id="sConfig" hidden>
+<div class="sCols"><div>
+<h2>Morgenradio</h2>
+<label class="sCheck"><input id="sSkip" type="checkbox">Spring i morgen over</label>
+<label class="sCheck"><input id="sPause" type="checkbox">Ferietilstand</label>
+<label for="sBack">Start igen fra og med</label><input id="sBack" type="date">
+<p class="sHint">Tom dato giver ferie uden slutdato. Stoptiderne gælder stadig.</p>
+<h2>Musik</h2>
+<label class="sCheck"><input id="sEnabled" type="checkbox">Spring kunstnere over</label>
+<label for="sArtists">Kunstnere · én pr. linje</label><textarea id="sArtists" rows="3" maxlength="2500"></textarea>
+<p class="sHint">Gælder nye numre, når Sonos tillader næste nummer.</p>
+</div><div>
+<h2>Favoritstationer</h2><div id="sFavourites"></div>
+<h2>Spotify</h2><p class="sHint">Vælg en person og tilføj op til 20 Spotify-playlister. Alle i familien kan se og bruge dem.</p><div id="sEditPeople" class="sPeople" role="group" aria-label="Rediger playlister for"></div><div id="sLinks"></div>
+</div></div>
+<div class="action"><span id="sFormError" role="alert"></span><button id="sUndo">Annuller</button><button class="primary" id="sSave">Gem</button></div>
+</div>
+<div id="sConfirm" hidden><strong id="sQuestion"></strong><button id="sNo">Annuller</button><button id="sYes" class="primary">Bekræft</button></div>
+</section></div>
+<script>@@sonos.js@@</script></body></html>

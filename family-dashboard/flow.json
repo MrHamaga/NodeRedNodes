@@ -1,0 +1,676 @@
+[
+  {
+    "type": "tab",
+    "label": "Familie Dashboard",
+    "id": "da54b04d00000000",
+    "info": ""
+  },
+  {
+    "id": "da54b04d00000001",
+    "type": "http in",
+    "name": "GET /familie",
+    "x": 150,
+    "y": 80,
+    "wires": [
+      [
+        "da54b04d00000002"
+      ]
+    ],
+    "url": "/familie",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000002",
+    "type": "template",
+    "name": "Familie",
+    "x": 430,
+    "y": 80,
+    "wires": [
+      [
+        "da54b04d00000003"
+      ]
+    ],
+    "field": "payload",
+    "fieldType": "msg",
+    "format": "html",
+    "syntax": "plain",
+    "output": "str",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000003",
+    "type": "http response",
+    "name": "Vis siden",
+    "x": 710,
+    "y": 80,
+    "wires": [],
+    "statusCode": "200",
+    "headers": {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; img-src blob: data:; object-src 'none'"
+    },
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000004",
+    "type": "http in",
+    "name": "GET /familie/puls",
+    "x": 150,
+    "y": 160,
+    "wires": [
+      [
+        "da54b04d00000005"
+      ]
+    ],
+    "url": "/familie/puls",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000005",
+    "type": "function",
+    "name": "Tjek forbindelse",
+    "x": 430,
+    "y": 160,
+    "wires": [
+      [
+        "da54b04d00000006"
+      ]
+    ],
+    "outputs": 1,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "heartbeat.js"
+  },
+  {
+    "id": "da54b04d00000006",
+    "type": "http response",
+    "name": "Svar",
+    "x": 710,
+    "y": 160,
+    "wires": [],
+    "statusCode": "200",
+    "headers": {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store"
+    },
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000007",
+    "type": "inject",
+    "name": "Ved start",
+    "x": 130,
+    "y": 430,
+    "wires": [
+      [
+        "da54b04d00000008"
+      ]
+    ],
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.4,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000008",
+    "type": "file in",
+    "name": "Læs madplan",
+    "x": 400,
+    "y": 430,
+    "wires": [
+      [
+        "da54b04d00000009"
+      ]
+    ],
+    "filename": "__DATA__/familie-madplan-v1.jsonl",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": true,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000009",
+    "type": "function",
+    "name": "Indlæs madplan",
+    "x": 720,
+    "y": 430,
+    "wires": [],
+    "outputs": 0,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "load-meals.js"
+  },
+  {
+    "id": "da54b04d00000010",
+    "type": "http in",
+    "name": "GET /familie/madplan",
+    "x": 155,
+    "y": 530,
+    "wires": [
+      [
+        "da54b04d00000012"
+      ]
+    ],
+    "method": "get",
+    "url": "/familie/madplan",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000011",
+    "type": "http in",
+    "name": "POST /familie/madplan",
+    "x": 155,
+    "y": 595,
+    "wires": [
+      [
+        "da54b04d00000012"
+      ]
+    ],
+    "method": "post",
+    "url": "/familie/madplan",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000012",
+    "type": "function",
+    "name": "Tjek dag og version",
+    "x": 420,
+    "y": 550,
+    "wires": [
+      [
+        "da54b04d00000015"
+      ],
+      [
+        "da54b04d00000013"
+      ]
+    ],
+    "outputs": 2,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "meals.js"
+  },
+  {
+    "id": "da54b04d00000013",
+    "type": "file",
+    "name": "Gem ændring",
+    "x": 650,
+    "y": 630,
+    "wires": [
+      [
+        "da54b04d00000014"
+      ]
+    ],
+    "filename": "__DATA__/familie-madplan-v1.jsonl",
+    "appendNewline": true,
+    "createDir": false,
+    "overwriteFile": "false",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000014",
+    "type": "function",
+    "name": "Bekræft gemt",
+    "x": 880,
+    "y": 630,
+    "wires": [
+      [
+        "da54b04d00000015"
+      ]
+    ],
+    "outputs": 1,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "save-meal.js"
+  },
+  {
+    "id": "da54b04d00000015",
+    "type": "http response",
+    "name": "Svar · madplan",
+    "x": 880,
+    "y": 530,
+    "wires": [],
+    "statusCode": "",
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000016",
+    "type": "catch",
+    "name": "Fejl på disk",
+    "x": 650,
+    "y": 710,
+    "wires": [
+      [
+        "da54b04d00000014"
+      ]
+    ],
+    "scope": [
+      "da54b04d00000013"
+    ],
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000017",
+    "type": "inject",
+    "name": "Ved start · fotos",
+    "x": 145,
+    "y": 815,
+    "wires": [
+      [
+        "da54b04d00000018"
+      ]
+    ],
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.6,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000018",
+    "type": "exec",
+    "name": "Find lokale billeder",
+    "x": 435,
+    "y": 815,
+    "wires": [
+      [
+        "da54b04d00000019"
+      ],
+      [
+        "da54b04d00000019"
+      ],
+      []
+    ],
+    "addpay": false,
+    "append": "",
+    "useSpawn": "false",
+    "timer": "10",
+    "oldrc": false,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000019",
+    "type": "function",
+    "name": "Billedliste",
+    "x": 720,
+    "y": 815,
+    "wires": [],
+    "outputs": 0,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "load-photos.js"
+  },
+  {
+    "id": "da54b04d00000020",
+    "type": "http in",
+    "name": "GET /familie/fotos",
+    "x": 155,
+    "y": 920,
+    "wires": [
+      [
+        "da54b04d00000022"
+      ]
+    ],
+    "method": "get",
+    "url": "/familie/fotos",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000021",
+    "type": "http in",
+    "name": "POST /familie/fotos",
+    "x": 155,
+    "y": 990,
+    "wires": [
+      [
+        "da54b04d00000022"
+      ]
+    ],
+    "method": "post",
+    "url": "/familie/fotos",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000022",
+    "type": "function",
+    "name": "Tjek foto og lokal adgang",
+    "x": 415,
+    "y": 940,
+    "wires": [
+      [
+        "da54b04d00000027"
+      ],
+      [
+        "da54b04d00000023"
+      ],
+      [
+        "da54b04d00000024"
+      ],
+      [
+        "da54b04d00000025"
+      ]
+    ],
+    "outputs": 4,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "photos.js"
+  },
+  {
+    "id": "da54b04d00000023",
+    "type": "file in",
+    "name": "Hent foto",
+    "x": 690,
+    "y": 930,
+    "wires": [
+      [
+        "da54b04d00000026"
+      ]
+    ],
+    "filename": "",
+    "format": "",
+    "chunk": false,
+    "sendError": true,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000024",
+    "type": "file",
+    "name": "Gem JPEG",
+    "x": 690,
+    "y": 1000,
+    "wires": [
+      [
+        "da54b04d00000026"
+      ]
+    ],
+    "filename": "",
+    "appendNewline": false,
+    "createDir": true,
+    "overwriteFile": "true",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000025",
+    "type": "file",
+    "name": "Fjern lokal kopi",
+    "x": 690,
+    "y": 1070,
+    "wires": [
+      [
+        "da54b04d00000026"
+      ]
+    ],
+    "filename": "",
+    "appendNewline": false,
+    "createDir": false,
+    "overwriteFile": "delete",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000026",
+    "type": "function",
+    "name": "Billedsvar",
+    "x": 925,
+    "y": 990,
+    "wires": [
+      [
+        "da54b04d00000027"
+      ]
+    ],
+    "outputs": 1,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "save-photo.js"
+  },
+  {
+    "id": "da54b04d00000027",
+    "type": "http response",
+    "name": "Svar · fotos",
+    "x": 950,
+    "y": 870,
+    "wires": [],
+    "statusCode": "",
+    "headers": {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000028",
+    "type": "catch",
+    "name": "Fejl på disk",
+    "x": 690,
+    "y": 1140,
+    "wires": [
+      [
+        "da54b04d00000026"
+      ]
+    ],
+    "scope": [
+      "da54b04d00000024",
+      "da54b04d00000025"
+    ],
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000029",
+    "type": "inject",
+    "name": "Vejr · hvert kvarter",
+    "x": 150,
+    "y": 1240,
+    "wires": [
+      [
+        "da54b04d00000030"
+      ]
+    ],
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "900",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 1,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000030",
+    "type": "http request",
+    "name": "Open-Meteo",
+    "x": 445,
+    "y": 1240,
+    "wires": [
+      [
+        "da54b04d00000031"
+      ]
+    ],
+    "method": "GET",
+    "ret": "obj",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=__LAT__&longitude=__LON__&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,wind_speed_10m,precipitation_probability,precipitation,weather_code,is_day&wind_speed_unit=ms&forecast_days=3&timeformat=unixtime&timezone=Europe%2FCopenhagen",
+    "tls": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000031",
+    "type": "function",
+    "name": "Opdatér vejr",
+    "x": 750,
+    "y": 1240,
+    "wires": [],
+    "outputs": 0,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "load-weather.js"
+  },
+  {
+    "id": "da54b04d00000032",
+    "type": "http in",
+    "name": "GET /familie/vejr",
+    "x": 150,
+    "y": 1330,
+    "wires": [
+      [
+        "da54b04d00000033"
+      ]
+    ],
+    "method": "get",
+    "url": "/familie/vejr",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000033",
+    "type": "function",
+    "name": "Seneste vejr",
+    "x": 435,
+    "y": 1330,
+    "wires": [
+      [
+        "da54b04d00000034"
+      ]
+    ],
+    "outputs": 1,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "weather.js"
+  },
+  {
+    "id": "da54b04d00000034",
+    "type": "http response",
+    "name": "Svar · vejr",
+    "x": 750,
+    "y": 1330,
+    "wires": [],
+    "statusCode": "",
+    "headers": {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000035",
+    "type": "inject",
+    "name": "Indlæs kalenderfil",
+    "x": 155,
+    "y": 1430,
+    "wires": [
+      [
+        "da54b04d00000036"
+      ]
+    ],
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "repeat": "60",
+    "crontab": "",
+    "once": true,
+    "onceDelay": 0.1,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000036",
+    "type": "file in",
+    "name": "Læs kalender",
+    "x": 450,
+    "y": 1430,
+    "wires": [
+      [
+        "da54b04d00000037"
+      ]
+    ],
+    "filename": "__DATA__/familie-kalender-v1.json",
+    "format": "utf8",
+    "chunk": false,
+    "sendError": true,
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000037",
+    "type": "function",
+    "name": "Kontrollér aftaler",
+    "x": 750,
+    "y": 1430,
+    "wires": [],
+    "outputs": 0,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "load-calendar.js"
+  },
+  {
+    "id": "da54b04d00000038",
+    "type": "http in",
+    "name": "GET /familie/kalender",
+    "x": 155,
+    "y": 1510,
+    "wires": [
+      [
+        "da54b04d00000039"
+      ]
+    ],
+    "method": "get",
+    "url": "/familie/kalender",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000039",
+    "type": "function",
+    "name": "Familiens kalender",
+    "x": 435,
+    "y": 1510,
+    "wires": [
+      [
+        "da54b04d00000040"
+      ]
+    ],
+    "outputs": 1,
+    "noerr": 0,
+    "z": "da54b04d00000000",
+    "source": "calendar.js"
+  },
+  {
+    "id": "da54b04d00000040",
+    "type": "http response",
+    "name": "Svar · kalender",
+    "x": 750,
+    "y": 1510,
+    "wires": [],
+    "statusCode": "",
+    "headers": {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "z": "da54b04d00000000"
+  }
+]

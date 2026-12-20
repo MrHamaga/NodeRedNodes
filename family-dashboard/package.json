@@ -1,0 +1,15 @@
+{
+  "name": "family-dashboard",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node test/flow.cjs && node test/sonos.cjs",
+    "test:ui": "node build.cjs && node test/home.cjs && node test/music.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "playwright": "1.60.0"
+  }
+}

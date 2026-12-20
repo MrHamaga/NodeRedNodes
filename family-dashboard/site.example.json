@@ -1,0 +1,48 @@
+{
+  "people": [
+    {
+      "id": "alex",
+      "name": "Alex",
+      "hint": "Fritid"
+    },
+    {
+      "id": "sam",
+      "name": "Sam",
+      "hint": "Kalender"
+    },
+    {
+      "id": "kim",
+      "name": "Kim",
+      "hint": "Aktiviteter"
+    },
+    {
+      "id": "lou",
+      "name": "Lou",
+      "hint": "Klub"
+    }
+  ],
+  "calendarSources": [
+    "Kim · Skole",
+    "Lou · Klub",
+    "Kim · Musik",
+    "Alex · Motion",
+    "Alex · Kursus"
+  ],
+  "rooms": [
+    "Rum 1",
+    "Rum 2",
+    "Rum 3",
+    "Rum 4",
+    "Rum 5",
+    "Rum 6",
+    "Rum 7"
+  ],
+  "weather": {
+    "label": "Aarhus",
+    "latitude": 56.15,
+    "longitude": 10.2
+  },
+  "server": "127.0.0.1:1880",
+  "display": "127.0.0.2",
+  "dataDir": "/var/lib/family-dashboard-demo"
+}

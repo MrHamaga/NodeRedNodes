@@ -1,0 +1,82 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {isIPv4} = require('node:net');
+const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8').replace(/\r\n/g, '\n');
+
+function substitutions(site) {
+  const {people, rooms, calendarSources, weather, server, display, dataDir} = site;
+  const [ip, port] = server.split(':');
+  assert(server === ip + ':' + port && isIPv4(ip) && /^\d{1,5}$/.test(port) && +port > 0 && +port <= 65535);
+  const prefix = ip.slice(0, ip.lastIndexOf('.') + 1);
+  assert(isIPv4(display) && display.startsWith(prefix), 'Display must be on the server /24');
+  assert(/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(dataDir) &&
+    !dataDir.split('/').some(s => s === '..' || s === '.'), 'Use a dedicated absolute POSIX data directory');
+  const label = s => {
+    assert(typeof s === 'string' && /^[\p{L}\d ·-]{1,60}$/u.test(s) && s.trim(), 'Invalid label');
+    return s;
+  };
+  assert(Number.isFinite(weather.latitude) && Math.abs(weather.latitude) <= 90);
+  assert(Number.isFinite(weather.longitude) && Math.abs(weather.longitude) <= 180);
+  const values = {
+    HOST: server, DISPLAY: display, NETWORK: prefix.replaceAll('.', '\\.'), DATA: dataDir,
+    CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude
+  };
+  assert(people.length === 4 && new Set(people.map(p => p.id)).size === 4);
+  people.forEach(({id, name, hint}, i) => {
+    assert(/^[a-z][a-z0-9]{0,20}$/.test(id) && !['takeaway','ude','constructor'].includes(id)
+      && !/^b[a-f0-9]{10,24}$/.test(id), 'Invalid profile key');
+    values['KEY' + i] = id;
+    values['NAME' + i] = label(name);
+    values['HINT' + i] = label(hint);
+  });
+  assert(rooms.length === 7 && new Set(rooms).size === 7);
+  rooms.forEach((s, i) => values['ROOM' + i] = label(s));
+  assert(calendarSources.length === 5);
+  calendarSources.forEach((s, i) => values['SOURCE' + (i + 1)] = label(s));
+  return values;
+}
+
+function build(site = JSON.parse(read('site.example.json'))) {
+  const values = substitutions(site);
+  const render = text => text.replace(/__([A-Z0-9]+)__/g, (_, key) => {
+    assert(Object.hasOwn(values, key), 'Unknown placeholder ' + key);
+    return values[key];
+  });
+  const html = render(read('web/dashboard.html').replace(/@@([a-z]+\.(?:js|css))@@/g,
+    (_, file) => '\n' + read('web/' + file)));
+  assert(!html.includes('@@'));
+  const nodes = JSON.parse(read('flow.json'));
+  for (const n of nodes) {
+    if (n.type === 'template') n.template = html;
+    if (n.type === 'function') {
+      n.func = render(read('functions/' + n.source));
+      delete n.source;
+    }
+    if (n.type === 'exec') {
+      const script = render(read('functions/list-photos.js'));
+      assert(!script.includes("'") && !n.addpay && !n.append);
+      n.command = "node -e '" + script + "'";
+    }
+    for (const key of ['filename', 'url', 'name']) if (n[key]) n[key] = render(n[key]);
+  }
+  const sonos = {};
+  for (const name of ['handler','get','set','restore','save']) {
+    sonos[name] = render(read('sonos/' + name + '.js'));
+  }
+  return {nodes, html, sonos};
+}
+
+if (require.main === module) {
+  const local = process.argv[2] === '--local';
+  assert(process.argv.length === (local ? 3 : 2), 'Usage: node build.cjs [--local]');
+  const {nodes, html, sonos} = build(local ? JSON.parse(read('site.local.json')) : undefined);
+  const dir = path.join(__dirname, 'dist', local ? 'local' : 'example');
+  fs.mkdirSync(dir, {recursive:true});
+  fs.writeFileSync(path.join(dir, 'dashboard.html'), html);
+  fs.writeFileSync(path.join(dir, 'flows.json'), JSON.stringify(nodes, null, 2) + '\n');
+  fs.writeFileSync(path.join(dir, 'sonos-functions.json'), JSON.stringify(sonos, null, 2) + '\n');
+  console.log('Built', nodes.length, 'nodes in', dir);
+}
+module.exports = {build};
