@@ -8,13 +8,13 @@ assert.deepEqual(build(), {nodes, html, sonos});
 const index = new Map(nodes.map(n => [n.id, n]));
 assert.equal(index.size, nodes.length);
 assert.equal(nodes.filter(n => n.type === 'tab').length, 1);
-assert.equal(nodes.filter(n => n.type === 'exec').length, 1);
+assert.equal(nodes.filter(n => n.type === 'exec').length, 2);
 for (const n of nodes) {
   if (n.type !== 'tab') assert.equal(index.get(n.z).type, 'tab');
   for (const id of [...(n.wires || []).flat(), ...(n.scope || [])]) assert(index.has(id), 'Missing connection ' + id);
   if (n.type === 'function') new Function('msg', 'node', 'flow', 'global', n.func);
   if (n.type === 'template') assert.equal(n.template, html);
-  if (n.type === 'exec') new Function(n.command.slice(9,-1));
+  if (n.type === 'exec') new Function(n.command.slice(9,n.command.lastIndexOf("'")));
 }
 for (const src of Object.values(sonos)) new Function('msg','node','flow','global','context',src);
 for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(m[1]);
@@ -49,7 +49,7 @@ const prior=run('Tjek dag og version',{req:{...req,query:{from:'2026-02-03'}}})[
 assert.deepEqual(prior.previous,['','','','','','',meal.cook]);
 assert.deepEqual(prior.days,{});
 const pulse=(ip,headers={},tv='1')=>run('Tjek forbindelse',{req:{
-  query:{v:'weekly26',tv},socket:{remoteAddress:ip},headers
+  query:{v:'planner27',tv},socket:{remoteAddress:ip},headers
 }}).payload;
 const button={host:'127.0.0.1:1880','x-familie-button':'wheel'};
 assert.equal(pulse('192.0.2.1',button),'ok');

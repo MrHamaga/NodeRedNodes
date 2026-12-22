@@ -1,5 +1,7 @@
 // @schedule
 // @shopping
+// @taste
+// @planner
 const dayMs=86400000;
 const dayKey=stamp=>new Date(stamp).toISOString().slice(0,10);
 const datesOf=from=>Array.from({length:7},(_,i)=>dayKey(Date.parse(from)+i*dayMs));
@@ -49,41 +51,16 @@ function weekModel(from,now){
   history.shift();history.push(chef);
   const recipe=proposal?recipes[proposal]:recipes[d.recipeId]||list.find(r=>recipeKey(r.name)===recipeKey(d.menu));
   return {date:d.date,rev:d.rev,home:d.home,cook:d.cook,menu:d.menu,poll:!!d.poll,
-    eligible,skip,portions,busy,chef,proposal,recipe,quick:busy.some(Boolean)}
+    eligible,skip,portions,busy,chef,proposal,recipe,quick:busy.some(Boolean),
+    locked:!!(proposal&&d.locked),leftover:!!(recipe&&d.leftover)}
  })
 }
 function publicWeek(from,rows){
+ explainWeek(rows);
  const checks=weekly[from]||{items:[]};
  const items=shoppingList(rows,checks.items);
- return {from,routines:routines(),items,rows:rows.map(r=>Object.assign({},r,{recipe:r.recipe?
+ return {from,routines:routines(),preferences:preferences(),strategy:strategy(),items,rows:rows.map(r=>Object.assign({},r,{recipe:r.recipe?
   {id:r.recipe.id,name:r.recipe.name,minutes:r.recipe.minutes,rev:r.recipe.rev,has:!!r.recipe.ingredients.trim()}:null}))}
-}
-function suggestWeek(rows,swap){
- const last=new Map();
- for(const date of Object.keys(p)){
-  if(date>=rows[0].date||!p[date].menu)continue;
-  const key=recipeKey(p[date].menu);
-  if(!last.has(key)||last.get(key)<date)last.set(key,date)
- }
- const used=new Set(rows.filter(r=>r.recipe&&!r.skip).map(r=>r.recipe.id));
- const changes=[];
- rows.forEach((row,i)=>{
-  if(!row.eligible||(swap===undefined?row.proposal:swap!==i))return;
-  const candidates=Object.values(recipes).filter(r=>r.id!==row.proposal);
-  const score=r=>{
-   const previous=last.get(recipeKey(r.name));
-   const age=previous?(Date.parse(row.date)-Date.parse(previous))/dayMs:30;
-   return (used.has(r.id)?-500:0)+(row.quick&&r.minutes>25?-60:0)+Math.min(age,30)-
-    (age<7?40:0)+(r.favorite?10:0)+r.rating*2+(r.cook>=0&&profiles[r.cook]===row.chef?12:0)+
-    (r.servings>=row.portions?4:0)-(i<5?r.minutes/10:0)
-  };
-  candidates.sort((a,b)=>score(b)-score(a)||a.id-b.id);
-  if(!candidates.length)return;
-  const picked=candidates[0];used.add(picked.id);
-  const old=p[row.date]||blank(row.date);
-  changes.push(Object.assign({},old,{rev:old.rev+1,proposal:picked.id}))
- });
- return changes
 }
 function saveDays(changes){
  if(!changes.length)return msg.req?reply(200,{saved:true}):null;
@@ -103,7 +80,7 @@ function autoWeek(now){
  return saveDays(suggestWeek(weekModel(from,now)))
 }
 function saveWeekEntry(entry){
- if(!validSchedule(entry))return reply(400,{error:"Tjek ugedag, navn og tidspunkt"});
+ if(!validSchedule(entry))return reply(400,{error:"Tjek felterne, og prøv igen."});
  flow.set("weekPending",msg._msgid);msg.weekEntry=entry;msg.payload=encode(entry);
  return [null,null,null,msg]
 }
@@ -111,6 +88,15 @@ function updateWeek(a){
  if(!weekly||!recipes)return unavailable();
  if(flow.get("weekPending")||flow.get("recipePending"))return reply(503,{error:"Prøv igen om et øjeblik"});
  const bad=()=>reply(400,{error:"Tjek uge og valg"});
+ if(a.op==="taste"){
+  if(!Number.isInteger(a.person)||!profiles[a.person])return bad();
+  if(preferences()[a.person].rev!==a.rev)return conflict();
+  return saveWeekEntry({kind:"taste",key:"taste:"+profiles[a.person],rev:a.rev+1,items:[a.likes,a.dislikes,a.avoid]})
+ }
+ if(a.op==="strategy"){
+  if(strategy().rev!==a.rev)return conflict();
+  return saveWeekEntry({kind:"strategy",key:"plan:settings",rev:a.rev+1,items:[a.mode,a.minutes,a.leftovers]})
+ }
  if(a.op==="routine"){
   if(!Number.isInteger(a.person)||!profiles[a.person]||!Array.isArray(a.items)||a.items.length>40)return bad();
   if(routines()[a.person].rev!==a.rev)return conflict();
@@ -129,7 +115,7 @@ function updateWeek(a){
    const i=edit.person;
    if(day.home[i]!==edit.before||day.cook==="ude")return conflict();
    day.home=day.home.slice(0,i)+edit.value+day.home.slice(i+1);
-   if(day.home==="2222")delete day.proposal;
+   if(day.home==="2222"&&day.proposal){delete day.proposal;delete day.locked;delete day.leftover}
    updated.set(row.date,day)
   }
   return saveDays(Array.from(updated.values()))
@@ -144,17 +130,32 @@ function updateWeek(a){
  }
  if(!Array.isArray(a.revs)||rows.some((r,i)=>r.rev!==a.revs[i]))return conflict();
  if(a.op==="generate")return saveDays(suggestWeek(rows));
- if(a.op==="swap"&&Number.isInteger(a.day)&&rows[a.day]&&rows[a.day].proposal)
-  return saveDays(suggestWeek(rows,a.day));
+ if(a.op==="replan")return saveDays(suggestWeek(rows,undefined,true));
+ if(Number.isInteger(a.day)&&rows[a.day]&&rows[a.day].proposal){
+  const row=rows[a.day],after=rows[a.day+1];
+  if(a.op==="lock"){
+   const pair=row.leftover?rows[a.day-1]:after&&after.leftover?after:null;
+   const targets=pair&&pair.proposal===row.proposal?[row,pair]:[row];
+   return saveDays(targets.map(r=>Object.assign({},p[r.date],{rev:r.rev+1,locked:!row.locked})))
+  }
+  if(a.op==="swap"&&!row.locked){
+   if(after&&after.leftover&&after.proposal===row.proposal)return reply(400,{error:"Skift restedagen først."});
+   const changes=suggestWeek(rows,a.day);
+   if(!changes.length)return reply(400,{error:"Ingen anden ret passer. Tjek madpræferencer."});
+   return saveDays(changes)
+  }
+ }
  if(a.op==="approve"){
+  explainWeek(rows);
   const changes=[];
   if(!Array.isArray(a.choices))return bad();
   for(let i=0;i<7;i++){
    const row=rows[i],choice=a.choices[i];
    if(!row.proposal){if(choice)return conflict();continue}
+   if(row.blocked.length||row.orphan)return reply(409,{error:"Skift ret, eller lav nye forslag. Tjek madpræferencer og rester."});
    if(!choice||choice.id!==row.proposal||choice.rev!==row.recipe.rev||choice.chef!==row.chef)return conflict();
-   const updated=Object.assign({},p[row.date],{rev:row.rev+1,recipeId:row.recipe.id,menu:row.recipe.name,cook:row.chef});
-   delete updated.proposal;changes.push(updated)
+   const updated=Object.assign({},p[row.date],{rev:row.rev+1,recipeId:row.recipe.id,menu:row.leftover?("Rester · "+row.recipe.name).slice(0,90):row.recipe.name,cook:row.chef});
+   delete updated.locked;delete updated.proposal;changes.push(updated)
   }
   return saveDays(changes)
  }

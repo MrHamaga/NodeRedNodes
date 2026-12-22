@@ -61,7 +61,7 @@ if(r.method==="GET"){
    const key=recipeKey(p[date].menu);
    if(!last.has(key)||last.get(key)<date)last.set(key,date)
   }
-  return reply(200,{recipes:Object.values(recipes).map(item=>
+  return reply(200,{preferences:preferences(),recipes:Object.values(recipes).map(item=>
    Object.assign({},item,{last:last.get(recipeKey(item.name))||""}))})
  }
  let days={};let start=Date.parse(from+"T00:00:00Z");
@@ -77,11 +77,22 @@ if(r.method==="GET"){
 }
 const a=msg.payload;
 if(!/^application\/json\b/i.test(h["content-type"]||"")||!a)return reply(400,{error:"Tjek dato og felter"});
+if(a.action==="importRecipe"){
+ if(typeof a.link!=="string"||a.link.length>500||!/^https:\/\/(?:www\.)?(?:arla|valdemarsro|madensverden)\.dk\/[a-z0-9%_./-]+$/i.test(a.link))
+  return reply(400,{error:"Brug et opskriftslink fra Arla, Valdemarsro eller Madens Verden."});
+ // Only this base64 token reaches the fixed exec command.
+ msg.payload=Buffer.from(a.link,"utf8").toString("base64");
+ return [null,null,null,null,msg]
+}
 if(a.action==="recipe"){
  if(!recipes)return unavailable();
  if(flow.get("recipePending"))return reply(503,{error:"Prøv igen om et øjeblik"});
  const {id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps}=a;
  const item={id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps};
+ for(const k of ["category","main","cuisine","price","batch","freeze","prep","photo","source"]){
+  if(a[k]!==undefined)item[k]=a[k];
+  else if(recipes[id]&&recipes[id][k]!==undefined)item[k]=recipes[id][k]
+ }
  if(id===0&&rev===0)item.id=Math.max(999,...Object.keys(recipes).map(Number))+1;
  if(!recipeValid(item))return reply(400,{error:"Tjek navn, tid, portioner og tekst"});
  if(id!==0&&(!recipes[id]||recipes[id].rev!==rev))return reply(409,{error:"Opskriften er ændret. Åbn den igen."});
@@ -129,11 +140,13 @@ if(a.action==="vote"){
  }else{
   if(a.action||!valid(a))return reply(400,{error:"Tjek dato og felter"});
   value.cook=a.cook;value.home=a.home;value.menu=a.menu.trim();
-  if(day.menu!==value.menu)delete value.recipeId;
+  if(day.menu!==value.menu){delete value.recipeId;delete value.leftover}
   if(value.menu||value.cook==="takeaway"||value.cook==="ude")delete value.poll;
  }
 }
 if(value.menu||value.poll||value.cook==="takeaway"||value.cook==="ude"||value.home==="2222")delete value.proposal;
+if(!value.proposal)delete value.locked;
+if(!value.proposal&&!value.recipeId)delete value.leftover;
 flow.set("pending",msg._msgid);
 msg.entry=value;
 msg.payload=encode(value);

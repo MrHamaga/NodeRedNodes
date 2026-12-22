@@ -27,10 +27,22 @@ function api(payload,query={},fail=false){
 const book=()=>api(null,{from:date,book:'1'}).payload.recipes;
 const day=()=>api(null,{from:date}).payload.days[date];
 restart();
-assert.equal(book().length,9);
+const tools=new Function('require','process',fs.readFileSync('functions/import-recipe.js','utf8')+';return {allowed,parse}')(require,{argv:[]});
+for(const link of ['http://www.arla.dk/x','https://arla.dk.other.test/x','https://127.0.0.1/x','https://www.arla.dk@other.test/x']){
+ assert.throws(()=>tools.allowed(link));assert.equal(api({action:'importRecipe',link}).statusCode,400);
+}
+assert.equal(tools.allowed('https://www.arla.dk/x/?track=1'),'https://www.arla.dk/x/');
+const sample={"@type":"Recipe",name:"Rød grød",recipeYield:"4 portioner",totalTime:"PT1H10M",recipeIngredient:["1 dl ris"],recipeInstructions:[{text:"Kog ris"}]};
+const parsed=tools.parse('<script type="application/ld&#x2B;json">'+JSON.stringify({"@graph":[sample]})+'</script>');
+assert.equal(parsed.minutes,70);assert.equal(parsed.steps,'Kog ris');
+const micro=tools.parse('<h2 itemprop="name">Grød</h2><span itemprop="totalTime">PT10M</span><span itemprop="cookTime">PT45M</span><li itemprop="recipeIngredient">Ris</li><div itemprop="recipeInstructions"><p>Kog.</p></div>');
+assert.equal(micro.minutes,45);
+assert.equal(book().length,15);
 assert.equal(book().find(r=>r.id===9).last,'2026-09-09');
 const edit={...book()[0],action:'recipe',favorite:true};
 assert.equal(api({...edit,minutes:-1}).statusCode,400);
+for(const invalid of [{source:'javascript:abc'},{photo:'broken'},{batch:'yes'},{price:'??'},{category:'test'}])
+ assert.equal(api({...edit,...invalid}).statusCode,400);
 assert.equal(api({...edit,id:0}).statusCode,409);
 assert.equal(api(edit,{},true).statusCode,503);
 assert.equal(api(null,{from:date,book:'1'}).statusCode,503);
@@ -79,6 +91,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
    if(p.endsWith('fotos'))return r.fulfill({json:{items:{}}});
    if(p.endsWith('kalender'))return r.fulfill({json:{mode:'off'}});
    if(p.endsWith('madplan')){
+    if(req.method()==='POST'&&req.postDataJSON().action==='importRecipe')return r.fulfill({json:{recipe:parsed}});
     const res=api(req.method()==='POST'?req.postDataJSON():null,Object.fromEntries(url.searchParams));
     return r.fulfill({json:res.payload,status:res.statusCode})
    }
@@ -95,7 +108,17 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
   if(process.env.PREVIEW)await page.screenshot({path:'dist/'+label+'.png'})
  };
  await phone.click('#meal');await phone.fill('#menu','Kladde');
- await phone.click('#recipes');await click(phone,'new');
+ await phone.click('#recipes');await click(phone,'import');
+ await phone.fill('#recipeLink','https://www.arla.dk/x/');await click(phone,'fetch');
+ await phone.waitForSelector('#dishname');assert.equal(await phone.inputValue('#dishname'),parsed.name);
+ assert.equal(book().length,15);
+ await phone.click('#backBook');await click(phone,'new');
+ await phone.selectOption('#dishcategory','1');await phone.fill('#dishmain','Æg');
+ await phone.fill('#dishcuisine','Dansk');await phone.selectOption('#dishbatch','1');
+ await phone.selectOption('#dishprice','1');
+ const image=await phone.evaluate(()=>document.createElement('canvas').toDataURL('image/png').split(',')[1]);
+ await phone.setInputFiles('#dishphoto',{name:'dish.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
+ await phone.waitForSelector('#dishPreview img');await preview(phone,'form-phone');
  await phone.fill('#dishname','Pandekager & is');
  await phone.fill('#dishingredients','Æg\nMælk\nMel');
  await phone.fill('#dishsteps','<b>Vend</b> på panden');
@@ -107,7 +130,11 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  await click(phone,'edit');await phone.fill('#dishminutes','19');await click(phone,'saveRecipe');
  await phone.waitForSelector('.recipePage');restart();
  assert.equal(book().find(r=>r.name==='Pandekager & is').minutes,19);
- await phone.click('#backBook');await phone.fill('#recipeSearch','mælk');
+ const added=book().find(r=>r.name==='Pandekager & is');
+ assert(added.batch&&added.photo.startsWith('/9j/')&&added.main==='Æg'&&added.cuisine==='Dansk');
+ await phone.click('#backBook');await phone.selectOption('#recipeFilter','Gode til rester');
+ assert.match(await phone.innerText('#recipeRows'),/Pandekager/);
+ await phone.selectOption('#recipeFilter','');await phone.fill('#recipeSearch','mælk');
  assert.equal(await phone.locator('.recipeRow').count(),3);
  assert.match(await phone.innerText('#recipeRows'),/Pandekager/);
  await phone.click('#backBook');

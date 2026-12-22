@@ -205,9 +205,12 @@
       ],
       [
         "da54b04d00000051"
+      ],
+      [
+        "da54b04d00000054"
       ]
     ],
-    "outputs": 4,
+    "outputs": 5,
     "noerr": 0,
     "z": "da54b04d00000000",
     "source": "meals.js"
@@ -733,6 +736,17 @@
     "id": "da54b04d00000053", "type": "catch", "name": "Fejl på ugeplan",
     "x": 625, "y": 1910, "wires": [["da54b04d00000052"]],
     "scope": ["da54b04d00000051"], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000054", "type": "exec", "name": "Hent offentlig opskrift",
+    "x": 695, "y": 1980, "wires": [["da54b04d00000055"],[],[]],
+    "addpay": true, "append": "", "useSpawn": "false", "timer": "12", "oldrc": false,
+    "source": "import-recipe.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000055", "type": "function", "name": "Vis opskrift til gennemgang",
+    "x": 990, "y": 1980, "wires": [["da54b04d00000015"]], "outputs": 1,
+    "source": "import-result.js", "z": "da54b04d00000000"
   },
   {
     "id": "da54b04d00000040",

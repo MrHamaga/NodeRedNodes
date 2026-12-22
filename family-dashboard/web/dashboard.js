@@ -105,7 +105,7 @@ function render(){
    let n=person>=0?days.filter(a=>a.cook===people[person]).length:0;
    by('person').innerHTML=(person>=0?avatar(person,'mid'):'')+'<div><h1>'+(person<0?'Madplan':chefs[people[person]])+'</h1><small class="sub">'+(person>=0?(n===1?'1 maddag':n+' maddage')+' · ':'')+dates+'</small></div>';
    if(person>=0)by("person").insertAdjacentHTML("beforeend",'<button id="profileCal">Kalender</button>');by('weektitle').textContent='Uge '+wn;
-   by('routineOpen').hidden=person<0;
+   by('routineOpen').hidden=by('tasteOpen').hidden=person<0;
    by('weeklyOpen').textContent=person<0?'Ugeplan og indkøb':'Ugeplan';
    by('rows').innerHTML=days.map((a,i)=>{
     const t=base+i*D,day=new Date(t),j=people.indexOf(a.cook),mine=person>=0&&j===person;
@@ -179,7 +179,7 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=weekly26&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=planner27&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();

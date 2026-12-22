@@ -78,7 +78,7 @@
 <div class="supper"><button id="meal" class="meal" data-do="today"></button>
 <div class="dinnerLinks"><button class="cut" id="tomorrow" data-do="tomorrow">I morgen</button><button id="todayWheel" hidden>Madhjulet</button></div></div></div>
 <div class="week" id="week"></div></main>
-<main id="plan" hidden><div class="bar"><div id="person" class="pair"></div><div class="weekTools"><button id="weeklyOpen">Ugeplan og indkøb</button><button id="routineOpen" hidden>Faste aftaler</button></div><div class="arrows">
+<main id="plan" hidden><div class="bar"><div id="person" class="pair"></div><div class="weekTools"><button id="weeklyOpen">Ugeplan og indkøb</button><button id="routineOpen" hidden>Faste aftaler</button><button id="tasteOpen" hidden>Madpræferencer</button></div><div class="arrows">
 <button data-do="prev" id="prev" aria-label="Forrige uge"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button data-do="reset" id="weektitle" aria-label="Gå til denne uge"></button>
 <button data-do="next" id="next" aria-label="Næste uge"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button></div></div>
 <div id="rows"></div></main>
@@ -88,6 +88,7 @@
  <div id="weekNav">
   <button data-week="answers">Deltagelse</button><button data-week="menus">Ugeforslag</button>
   <button data-week="shop">Indkøb</button><button data-week="routine">Faste aftaler</button>
+  <button data-week="taste">Madpræferencer</button>
  </div>
  <div id="weekAlert" role="status"></div><div id="weekBody"></div>
  <div id="weekFooter"><div id="weekPager"><button data-week="earlier" aria-label="Forrige uge">‹</button><button data-week="later" aria-label="Næste uge">Næste uge ›</button></div><div id="weekActions"></div></div>
@@ -172,6 +173,7 @@
 @@idle.js@@
 @@dashboard.js@@
 @@wheel.js@@
+@@taste.js@@
 @@recipes.js@@
 @@weekly.js@@</script><div id="radioPanel" class="overlay" hidden>
 <section id="radioSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radioHeading">

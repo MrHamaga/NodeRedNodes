@@ -69,3 +69,23 @@
  #routineForm label:last-child{grid-column:1/-1}
  #home #weeklyPrompt{font-size:13px;padding:5px 9px}
 }
+#plan .weekTools{flex-wrap:wrap}
+#overlay #weekly #weekNav button{padding-inline:5px}
+.strategyBar,.dishActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.strategyBar{margin:12px 0}
+.strategyBar small{display:block}
+#weekly .reasons{font-size:14px;color:#186552;font-weight:600}
+.weekDish{grid-template-columns:48px minmax(0,1fr) 165px}
+#planForm{max-width:640px;margin:auto;padding:14px 0}
+#overlay #planForm label{display:block;margin:12px 0;color:#163c39}
+#overlay #planForm :is(input,select){display:block;font:inherit;width:100%;margin-top:5px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:10px;min-height:44px}
+#planForm p{font-size:15px;color:#365950;margin:8px 0}
+@media(max-width:740px){
+ #weekNav [data-week=taste]{grid-column:1/-1}
+ .weekDish{grid-template-columns:34px minmax(0,1fr) 68px}
+ .dishActions{flex-direction:column;align-items:stretch}
+ #weekPager{flex-shrink:0}
+ #weekPager [data-week=later]{font-size:0!important}
+ #weekPager [data-week=later]:after{content:"›";font-size:16px}
+ #weekActions{flex-wrap:wrap}
+}

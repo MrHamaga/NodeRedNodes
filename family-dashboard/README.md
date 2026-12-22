@@ -14,7 +14,9 @@ The initial selection prefers confirmed diners. If none are available, unanswere
 
 ## Recipes and voting
 
-Open a date and choose **Madforslag** for three ideas or **Opskrifter** to search names and ingredients. **Ny opskrift** adds a recipe. **Redigér** lets you change ingredients, steps, cooking time, difficulty, servings, preferred cook, family rating and favourite flag. Nine Danish recipes are included. Each save is shared immediately. Use a phone for long text.
+Open a date and choose **Madforslag** for three ideas or **Opskrifter** to search names and ingredients. **Ny opskrift** adds a recipe. **Redigér** lets you change ingredients, steps, cooking time, difficulty, servings, preferred cook, family rating and favourite flag. Fifteen Danish recipes are included. Filter by category, time, price or suitability for leftovers, freezing and advance preparation. Search also covers cuisine and main ingredient. A photo selected on a phone is resized to a JPEG before saving. Each save is shared immediately. Use a phone for long text.
+
+**Fra link** previews a public HTTPS recipe from Arla, Valdemarsro or Madens Verden. The Pi fetches only the requested recipe page and up to three redirects on those sites, omitting query parameters, cookies and images. The importer reads structured recipe data. Check times, portions and ingredients before **Gem opskrift**. An unsupported page can be entered manually.
 
 Suggestions favour dishes with more time since their last appearance, family favourites, highly rated dishes, a matching cook and enough servings for confirmed or undecided diners. Recipes of up to 25 minutes get priority after 16:00 today or when the cook has a dinner-time calendar conflict. History matches menu names, ignoring case and extra spaces. **Tre nye forslag** cycles through the ranked list.
 
@@ -26,15 +28,21 @@ Each day stores its active ballot in the meal log. Recipes are saved separately 
 
 For missing replies today or next week on the TV, open **Spørg familien**. The [Danish dinner conversation](tv/README.md#dinner-attendance-on-tv) defaults to next week Friday through Sunday when replies are missing, includes a review step and uses the same shared attendance as the weekly planner.
 
-From Friday through Sunday the home screen shows a shortcut to the following Monday–Sunday week. Open **Madplan → Ugeplan og indkøb** any time, then use **Næste uge** to look ahead. On **Deltagelse**, tap each reply or use **Resten hjemme** under one name to fill only their unanswered days. **Gem svar** shares the changes. Replies are due Sunday at 12:00 Copenhagen time. Late changes are welcome.
+From Friday through Sunday the home screen shows a shortcut to the following Monday–Sunday week. Open **Madplan → Ugeplan og indkøb** any time, then use **Næste uge** to look ahead. On **Deltagelse**, tap each reply or use **Resten hjemme** under one name to fill only their unanswered days without recurring appointments. Respond individually on appointment days. **Gem svar** shares the changes. Replies are due Sunday at 12:00 Copenhagen time. Late changes are welcome.
 
 The Pi checks every minute and drafts missing meals from Sunday at 14:00, with a catch-up window until Monday at 08:00. No screen needs to stay open. **Lav ugeforslag** lets you plan earlier. The planner preserves confirmed menus, cooks, open polls, meals out, takeaway and nights when everyone is away. It favours variety, recent cooking history and quick meals on busy days. Only confirmed diners without cooking conflicts are suggested as cooks. Review the proposed cooks and dishes on **Ugeforslag**, use **Skift ret** where needed and approve the proposals together. A day without an eligible cook stays unassigned.
 
 Select a person's name and open **Faste aftaler** to add, edit or remove weekly activities. Times are optional. **Spring over som kok** excludes that person from automatic suggestions on that weekday. Attendance remains a separate choice. Activities are stored on the Pi and displayed in the weekly planner.
 
+Choose a person → **Madpræferencer** to set **Spiser gerne**, **Helst ikke** and **Undgå i forslag**. Use comma-separated Danish terms. Case-insensitive substring matching checks the name, ingredients, category, main ingredient and cuisine. Confirmed diners influence ranking. Exclusions also apply to unknown diners, so a restricted dish can leave a gap. These are text matches and cannot verify allergens. Agreed meals remain visible with a warning if they conflict.
+
+Under **Ugeforslag → Indstillinger**, choose variety, lower cost or more vegetarian and fish meals. The default favours variety, a 25-minute target on busy evenings and up to one planned leftover dinner. Prices are relative labels entered for each dish. The planner compares partial weeks, looks for shared ingredients and accounts for fixed dishes, history and likely diners. It can suggest extra servings the day before a busy evening. The first day shows the combined portion count and the list adds each dinner's portions once.
+
+**Lås** protects a proposal and its paired leftover day. **Nye forslag** asks before replacing unlocked drafts. Change the leftover dinner first to split a pair. Changes to preferences do not rewrite existing meals. Review conflicts and regenerate or swap individual proposals before approval.
+
 **Indkøb** includes the draft and confirmed meals. Unknown diners count as one portion each and are listed by name. Takeaway, meals out and all-away days need no groceries. Missing recipes, empty ingredient lists and open votes are flagged for review. Use one ingredient per line, for example `300 g ris` or `2 dl mælk`. Compatible quantities combine before whole items are rounded up. Free text needs a manual check. Tick items to share progress on the home network. **Kopiér liste** makes a snapshot to take to the store.
 
-For an existing installation, back up the flow and all three logs. The weekly timer, file nodes and fourth meal-function output must be installed with the page and matching heartbeat. Day drafts stay in the meal log. Recurring activities and shopping checkmarks are private to `familie-uge-v1.jsonl`. Create this file empty on first installation.
+For an existing installation, back up the flow and all three logs. Install the weekly timer, file nodes, matching heartbeat and all five outputs of the meal function. The fifth output runs the fixed recipe importer command through a POSIX shell and passes a validated base64 link as its only variable argument. Use a current Node runtime with HTTPS support. Day drafts stay in the meal log. Preferences, planner settings, recurring activities and shopping checkmarks are private to `familie-uge-v1.jsonl`. Create this file empty on first installation.
 
 ## Appearance
 
@@ -79,7 +87,7 @@ npm run test:ui
 
 The browser tests intercept all network requests. Set `PREVIEW=1` to save synthetic screenshots under `dist/`. The Sonos tests simulate speakers, including queue replacement, shuffle, changed groups and failed requests.
 
-For an optional import test, run the following from the same directory. It starts Node-RED on a random loopback port with the editor disabled, substitutes temporary data paths and a weather fixture, and tests all eight dashboard routes. The photo listing command runs from a file for Windows compatibility. The test stops its server on exit.
+For an optional import test, run the following from the same directory. It starts Node-RED on a random loopback port with the editor disabled, substitutes temporary data paths and a weather fixture, and tests all eight dashboard routes. The photo listing and recipe import commands run from files for Windows compatibility. Recipe pages use a local test fixture. The test stops its server on exit.
 
 ```sh
 npm install --prefix dist/runtime --ignore-scripts --no-audit --no-fund node-red@4.1.20
@@ -95,7 +103,7 @@ node test/import.cjs
 | `functions/` | Node-RED function bodies and the local photo directory listing script |
 | `sonos/` | Function bodies for a separate, existing SmartSettings integration |
 | `site.example.json` | Public example settings |
-| `dist/example/flows.json` | Importable dashboard tab with 54 nodes |
+| `dist/example/flows.json` | Importable dashboard tab with 56 nodes |
 | `dist/example/sonos-functions.json` | Named function bodies for manual integration |
 | `dist/example/dashboard.html` | Assembled template for inspection. Live data requires the dashboard routes. |
 
@@ -104,7 +112,7 @@ node test/import.cjs
 1. Copy `site.example.json` to `site.local.json`. Set the labels, stable profile IDs, weather location, seven room names and an absolute Linux data directory. The first two rooms share their morning schedule. Calendar source 0 is shared. Sources 1 through 5 belong to profiles 3, 4, 3, 1 and 1 respectively. Keep profile order and IDs stable once data exists.
 2. Set `server` to the internal HTTP IPv4 address and port and `display` to an address on the same /24. The functions check the request address, Host, Origin when present and dashboard header. The example uses loopback. Keep the service on a trusted network behind appropriate access controls. The page and heartbeat have no login check.
 3. Run `node build.cjs --local`. Review the generated files in `dist/local/`. Values are embedded in the output, including the HTML. Never publish that directory.
-4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and empty `familie-madplan-v1.jsonl` and `familie-opskrifter-v1.jsonl` files. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
+4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and empty `familie-madplan-v1.jsonl`, `familie-opskrifter-v1.jsonl` and `familie-uge-v1.jsonl` files. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
 5. The optional calendar input is `familie-kalender-v1.json`. The flow reads it at startup and once a minute. A separate local process supplies the file. The dashboard uses Europe/Copenhagen time. This example hides event titles.
 
 ```json

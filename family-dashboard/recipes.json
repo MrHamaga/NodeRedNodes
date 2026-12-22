@@ -5,7 +5,14 @@
     "minutes": 20,
     "level": "Let",
     "ingredients": "400 g penne\n2 fed hvidløg\n2 spsk olivenolie\n2 dåser hakkede tomater\n125 g mozzarella\nFrisk basilikum, salt og peber",
-    "steps": "Kog pastaen og gem lidt kogevand. Svits finthakket hvidløg i olien. Tilsæt tomater og lad saucen simre i 12 minutter. Vend pastaen i saucen og justér med kogevand. Smag til og top med mozzarella og basilikum."
+    "steps": "Kog pastaen og gem lidt kogevand. Svits finthakket hvidløg i olien. Tilsæt tomater og lad saucen simre i 12 minutter. Vend pastaen i saucen og justér med kogevand. Smag til og top med mozzarella og basilikum.",
+    "category": "Vegetar",
+    "main": "Tomat",
+    "cuisine": "Italiensk",
+    "price": "Billig",
+    "batch": false,
+    "freeze": false,
+    "prep": true
   },
   {
     "id": 2,
@@ -13,7 +20,14 @@
     "minutes": 20,
     "level": "Let",
     "ingredients": "8 tortillas\n2 dåser sorte bønner\n1 dåse majs\n1 tsk spidskommen\n2 avocadoer\n1 lime\n2 dl cremefraiche\nSalt",
-    "steps": "Skyl bønnerne og varm dem med majs, spidskommen og lidt vand. Mos avocado med limesaft og salt. Varm tortillaerne og fyld dem med bønner, avocado og cremefraiche."
+    "steps": "Skyl bønnerne og varm dem med majs, spidskommen og lidt vand. Mos avocado med limesaft og salt. Varm tortillaerne og fyld dem med bønner, avocado og cremefraiche.",
+    "category": "Vegetar",
+    "main": "Sorte bønner",
+    "cuisine": "Mexicansk",
+    "price": "Billig",
+    "batch": false,
+    "freeze": false,
+    "prep": true
   },
   {
     "id": 3,
@@ -21,7 +35,14 @@
     "minutes": 35,
     "level": "Let",
     "ingredients": "800 g kartofler\n3 porrer\n1 spsk smør\n1 l grøntsagsbouillon\n1 dl fløde\nPurløg, salt, peber og brød",
-    "steps": "Skyl porrerne grundigt og skær dem i skiver. Svits dem i smør. Tilsæt kartoffeltern og bouillon og kog mørt i ca. 20 minutter. Blend suppen, rør fløden i og smag til. Servér med purløg og brød."
+    "steps": "Skyl porrerne grundigt og skær dem i skiver. Svits dem i smør. Tilsæt kartoffeltern og bouillon og kog mørt i ca. 20 minutter. Blend suppen, rør fløden i og smag til. Servér med purløg og brød.",
+    "category": "Vegetar",
+    "main": "Kartoffel",
+    "cuisine": "Dansk",
+    "price": "Billig",
+    "batch": true,
+    "freeze": true,
+    "prep": true
   },
   {
     "id": 4,
@@ -29,7 +50,14 @@
     "minutes": 35,
     "level": "Let",
     "ingredients": "4 laksefileter à 125 g\n800 g små kartofler\n1 broccoli\n1 citron\n2 dl yoghurt\nDild, salt og peber",
-    "steps": "Varm ovnen til 200 °C. Kog kartoflerne møre. Læg fisken i et fad med citron, salt og peber. Bag til den er gennemtilberedt, ca. 15–20 minutter. Damp broccolien og rør en dressing af yoghurt, dild og citron."
+    "steps": "Varm ovnen til 200 °C. Kog kartoflerne møre. Læg fisken i et fad med citron, salt og peber. Bag til den er gennemtilberedt, ca. 15–20 minutter. Damp broccolien og rør en dressing af yoghurt, dild og citron.",
+    "category": "Fisk",
+    "main": "Laks",
+    "cuisine": "Nordisk",
+    "price": "Dyr",
+    "batch": false,
+    "freeze": false,
+    "prep": false
   },
   {
     "id": 5,
@@ -37,7 +65,14 @@
     "minutes": 25,
     "level": "Let",
     "ingredients": "300 g ris\n2 dåser kikærter\n1 spsk rød karrypasta\n400 ml kokosmælk\n2 peberfrugter\n150 g spinat\n1 lime",
-    "steps": "Kog risene. Svits karrypastaen kort og tilsæt kokosmælk, skyllede kikærter og peberfrugt i strimler. Lad det simre i 12 minutter. Vend spinaten i og smag til med lime."
+    "steps": "Kog risene. Svits karrypastaen kort og tilsæt kokosmælk, skyllede kikærter og peberfrugt i strimler. Lad det simre i 12 minutter. Vend spinaten i og smag til med lime.",
+    "category": "Vegetar",
+    "main": "Kikærter",
+    "cuisine": "Thai",
+    "price": "Billig",
+    "batch": true,
+    "freeze": true,
+    "prep": true
   },
   {
     "id": 6,
@@ -45,7 +80,14 @@
     "minutes": 45,
     "level": "Mellem",
     "ingredients": "2 ruller pizzadej\n250 g passata\n250 g mozzarella\n200 g champignon\n1 rødløg\nOregano og olivenolie",
-    "steps": "Varm ovnen og en bageplade til 240 °C. Fordel passata i et tyndt lag på dejen. Top med ost, tynde skiver champignon og løg, oregano og olie. Bag én ad gangen, til bund og kanter er sprøde, ca. 10–14 minutter."
+    "steps": "Varm ovnen og en bageplade til 240 °C. Fordel passata i et tyndt lag på dejen. Top med ost, tynde skiver champignon og løg, oregano og olie. Bag én ad gangen, til bund og kanter er sprøde, ca. 10–14 minutter.",
+    "category": "Vegetar",
+    "main": "Mozzarella",
+    "cuisine": "Italiensk",
+    "price": "Mellem",
+    "batch": false,
+    "freeze": false,
+    "prep": true
   },
   {
     "id": 7,
@@ -53,7 +95,14 @@
     "minutes": 30,
     "level": "Mellem",
     "ingredients": "500 g kyllingebryst\n300 g ris\n1 løg\n1 æble\n1 spsk karry\n1 spsk olie\n400 ml kokosmælk\n150 g ærter\nSalt",
-    "steps": "Kog risene. Hak løg og æble, og svits dem i olie med karry. Tilsæt kylling i tern og brun den. Hæld kokosmælk i og lad retten simre, til kyllingen er gennemstegt. Tilsæt ærterne og varm igennem. Smag til."
+    "steps": "Kog risene. Hak løg og æble, og svits dem i olie med karry. Tilsæt kylling i tern og brun den. Hæld kokosmælk i og lad retten simre, til kyllingen er gennemstegt. Tilsæt ærterne og varm igennem. Smag til.",
+    "category": "Fjerkræ",
+    "main": "Kylling",
+    "cuisine": "Dansk",
+    "price": "Mellem",
+    "batch": true,
+    "freeze": true,
+    "prep": true
   },
   {
     "id": 8,
@@ -61,7 +110,14 @@
     "minutes": 55,
     "level": "Mellem",
     "ingredients": "12 lasagneplader\n1 squash\n2 gulerødder\n1 løg\n2 dåser hakkede tomater\n1 dåse grønne linser\n5 dl mornaysauce\n100 g revet ost\nOlie, oregano og salt",
-    "steps": "Varm ovnen til 200 °C. Svits hakket løg, revet squash og gulerødder i olie. Tilsæt tomater, skyllede linser og krydderier og lad det simre i 10 minutter. Læg sauce, plader og mornaysauce i lag. Top med ost og bag i 30–35 minutter, til pladerne er møre."
+    "steps": "Varm ovnen til 200 °C. Svits hakket løg, revet squash og gulerødder i olie. Tilsæt tomater, skyllede linser og krydderier og lad det simre i 10 minutter. Læg sauce, plader og mornaysauce i lag. Top med ost og bag i 30–35 minutter, til pladerne er møre.",
+    "category": "Vegetar",
+    "main": "Linser",
+    "cuisine": "Italiensk",
+    "price": "Billig",
+    "batch": true,
+    "freeze": true,
+    "prep": true
   },
   {
     "id": 9,
@@ -69,6 +125,103 @@
     "minutes": 15,
     "level": "Let",
     "ingredients": "8 pitabrød\n400 g færdig falafel\n1 agurk\n4 tomater\n1 hjertesalat\n2 dl yoghurt\n1 fed hvidløg\nCitron og salt",
-    "steps": "Varm falafler og pitabrød efter anvisningen. Snit salaten og skær agurk og tomater i tern. Rør yoghurt med knust hvidløg, citron og salt. Fyld de lune pitabrød ved bordet."
+    "steps": "Varm falafler og pitabrød efter anvisningen. Snit salaten og skær agurk og tomater i tern. Rør yoghurt med knust hvidløg, citron og salt. Fyld de lune pitabrød ved bordet.",
+    "category": "Vegetar",
+    "main": "Falafel",
+    "cuisine": "Mellemøstlig",
+    "price": "Billig",
+    "batch": false,
+    "freeze": false,
+    "prep": false
+  },
+  {
+    "id": 10,
+    "name": "Fisketacos med spidskål",
+    "minutes": 20,
+    "level": "Let",
+    "ingredients": "400 g torsk\n8 tortillas\n1 spidskål\n1 lime\n2 dl yoghurt\n1 spsk olie\nPaprika og salt",
+    "steps": "Snit kålen fint. Rør yoghurt med limesaft og salt. Krydr fisken med paprika og steg den i olie, til den er gennemtilberedt. Varm tortillas og fordel fisk, kål og dressing.",
+    "category": "Fisk",
+    "main": "Torsk",
+    "cuisine": "Mexicansk",
+    "price": "Mellem",
+    "batch": false,
+    "freeze": false,
+    "prep": false
+  },
+  {
+    "id": 11,
+    "name": "Kyllingewok med broccoli",
+    "minutes": 20,
+    "level": "Let",
+    "ingredients": "500 g kyllingebryst\n250 g nudler\n1 broccoli\n2 gulerødder\n2 fed hvidløg\n3 spsk soja\n1 spsk olie",
+    "steps": "Kog nudlerne. Skær kyllingen i tynde strimler og gennemsteg den i olie. Tilsæt hvidløg, små broccolibuketter og gulerødder i strimler. Steg kort og vend med soja og nudler.",
+    "category": "Fjerkræ",
+    "main": "Kylling",
+    "cuisine": "Asiatisk",
+    "price": "Mellem",
+    "batch": false,
+    "freeze": false,
+    "prep": true
+  },
+  {
+    "id": 12,
+    "name": "Chili con carne",
+    "minutes": 45,
+    "level": "Let",
+    "ingredients": "400 g hakket oksekød\n2 dåser kidneybønner\n2 dåser hakkede tomater\n1 løg\n2 fed hvidløg\n1 tsk spidskommen\n300 g ris\nChili og salt",
+    "steps": "Brun kødet med løg og hvidløg. Rør krydderier, tomat og skyllede bønner i. Lad retten simre i 30 minutter og kog ris til. Smag til med salt.",
+    "category": "Oksekød",
+    "main": "Oksekød",
+    "cuisine": "Mexicansk",
+    "price": "Mellem",
+    "batch": true,
+    "freeze": true,
+    "prep": true
+  },
+  {
+    "id": 13,
+    "name": "Frikadeller med kålsalat",
+    "minutes": 40,
+    "level": "Mellem",
+    "ingredients": "500 g hakket grisekød\n1 løg\n1 æg\n3 spsk havregryn\n1 spidskål\n2 æbler\n1 citron\n800 g kartofler\n1 spsk olie\nSalt og peber",
+    "steps": "Kog kartoflerne. Rør kødet med salt, revet løg, æg, havregryn og peber. Form frikadeller og gennemsteg i olie. Snit kålen og vend den med æble og citronsaft.",
+    "category": "Gris",
+    "main": "Grisekød",
+    "cuisine": "Dansk",
+    "price": "Mellem",
+    "batch": true,
+    "freeze": true,
+    "prep": true
+  },
+  {
+    "id": 14,
+    "name": "Spaghetti med kødsauce",
+    "minutes": 40,
+    "level": "Let",
+    "ingredients": "400 g spaghetti\n400 g hakket oksekød\n2 gulerødder\n1 løg\n2 dåser hakkede tomater\n2 fed hvidløg\nOregano og salt",
+    "steps": "Brun kødet i en gryde. Tilsæt løg, hvidløg og revne gulerødder. Kom tomater og oregano i og lad saucen simre i 25 minutter. Kog pastaen og servér med saucen.",
+    "category": "Oksekød",
+    "main": "Oksekød",
+    "cuisine": "Italiensk",
+    "price": "Mellem",
+    "batch": true,
+    "freeze": true,
+    "prep": true
+  },
+  {
+    "id": 15,
+    "name": "Rød linsesuppe med citron",
+    "minutes": 25,
+    "level": "Let",
+    "ingredients": "300 g røde linser\n2 gulerødder\n1 løg\n1 dåse hakkede tomater\n1 l grøntsagsbouillon\n1 citron\n1 tsk spidskommen",
+    "steps": "Skyl linserne. Skær grøntsagerne små og kog dem med linser, tomater, bouillon og spidskommen i 20 minutter, til linserne er møre. Blend og smag til med citron.",
+    "category": "Vegetar",
+    "main": "Linser",
+    "cuisine": "Mellemøstlig",
+    "price": "Billig",
+    "batch": true,
+    "freeze": true,
+    "prep": true
   }
 ]

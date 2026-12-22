@@ -5,9 +5,13 @@ const cookbook=(()=>{
  const note=text=>by('bookMessage').textContent=text;
  const title=()=>desc(Date.parse(draft.date));
  const resetScroll=()=>panel.closest('.sheet').scrollTop=0;
+ const categories=['Andet','Vegetar','Fisk','Fjerkræ','Oksekød','Gris'],prices=['Ukendt','Billig','Mellem','Dyr'];
+ const blank=()=>({id:0,rev:0,name:'',minutes:30,servings:4,level:'Let',favorite:false,rating:0,cook:-1,ingredients:'',steps:''});
+ const photo=r=>r.photo?'<img class="dishPhoto" alt="" src="data:image/jpeg;base64,'+r.photo+'">':'';
+ let preferences=[],filter='',uploading=false,optionCount=0;
  let base,mode,list,selected,voter,round,query,editing,detail,origin,loading=0;
  function begin(){
-  base={...draft};selected=[];voter=-1;round=0;query='';list=[];mode='';
+  base={...draft};selected=[];voter=-1;round=0;query='';filter='';list=[];mode='';
   by('ideas').textContent=draft.poll?'Stem nu':'Madforslag'
  }
  function sync(){
@@ -28,6 +32,7 @@ const cookbook=(()=>{
  }
  function back(){
   if(saving)return;
+  if(mode==='import'){show('list');return}
   if(mode==='form'){show(editing.id?'detail':'list');return}
   if(mode==='detail'){show(origin);return}
   leave()
@@ -43,7 +48,7 @@ const cookbook=(()=>{
    const data=await res.json();
    if(ticket!==loading)return;
    if(!res.ok||!Array.isArray(data.recipes))throw Error();
-   list=data.recipes;round=0;selected=[];show(tab)
+   preferences=data.preferences||[];list=data.recipes;round=0;selected=[];show(tab)
   }catch{
    if(ticket!==loading)return;
    if(base.poll)show('poll');
@@ -70,7 +75,7 @@ const cookbook=(()=>{
   resetScroll()
  }
  function summary(r){
-  return [r.minutes+' min',r.level,r.servings+' pers.',r.rating?'★ '+r.rating+'/5':''].filter(Boolean).join(' · ')
+  return [r.minutes+' min',r.level,r.servings+' pers.',r.category,r.cuisine,r.rating?'★ '+r.rating+'/5':''].filter(Boolean).join(' · ')
  }
  function last(r){
   if(!r.last)return 'Ikke tidligere på planen';
@@ -84,41 +89,90 @@ const cookbook=(()=>{
   const ranked=list.map(r=>{
    const age=r.last?(Date.parse(draft.date)-Date.parse(r.last))/D:30;
    const goodFit=r.cook>=0&&r.cook===cook;
-   const score=Math.min(age,30)-(age<7?40:0)+(r.favorite?10:0)+r.rating*2+
+   const taste=tasteMatch(r,draft.home,preferences);
+   const score=taste.fans.length*22-taste.dislikes.length*36+Math.min(age,30)-(age<7?40:0)+(r.favorite?10:0)+r.rating*2+
     (goodFit?10:0)+(r.servings>=dinersNow()?3:0)-(quick&&r.minutes>25?30:0);
-   return {r,score,goodFit}
-  }).sort((a,b)=>b.score-a.score||a.r.minutes-b.r.minutes);
+   return {r,score,goodFit,taste}
+  }).filter(x=>!x.taste.avoid.length).sort((a,b)=>b.score-a.score||a.r.minutes-b.r.minutes);
+  if(!ranked.length){selected=[];body.innerHTML='<p class="bookIntro">Ingen ret passer til madpræferencerne. Tjek opskrifterne.</p>';return}
+  if(round>=ranked.length)round=0;
   const shown=ranked.concat(ranked).slice(round,round+Math.min(3,ranked.length));
+  optionCount=ranked.length;
   selected=shown.map(x=>x.r.id);
   body.innerHTML='<p class="bookIntro">'+(quick?'Kort tid i dag · Hurtige retter først':'Forslag ud fra madplanen og familiens favoritter')+'</p>'+
-   '<div class="dishes">'+shown.map(({r,goodFit},i)=>
+   '<div class="dishes">'+shown.map(({r,goodFit,taste},i)=>
     '<article><div class="dishTop"><b>0'+(i+1)+'</b><strong>'+r.minutes+' min</strong></div>'+
-    '<h2>'+esc(r.name)+'</h2><p>'+r.level+' · '+r.servings+' pers.</p><p>'+last(r)+'</p>'+
-    '<strong>'+(goodFit?'Passer til '+chefs[draft.cook]:r.favorite?'♥ Favorit':r.rating?'★ '+r.rating+'/5':'')+'</strong>'+
+    photo(r)+'<h2>'+esc(r.name)+'</h2><p>'+r.level+' · '+r.servings+' pers.</p><p>'+last(r)+'</p>'+
+    '<strong>'+(taste.fans.length?'Matcher '+taste.fans.length+' ved bordet':goodFit?'Passer til '+chefs[draft.cook]:r.favorite?'♥ Favorit':r.rating?'★ '+r.rating+'/5':'')+'</strong>'+
     '<div>'+button('detail','Se opskrift',r.id)+button('choose','Vælg',r.id,'bookPrimary')+'</div></article>'
    ).join('')+'</div>';
-  actions.innerHTML=(list.length>3?button('more','Tre nye forslag'):'')+button('poll',base.poll?'Se stemmer':'Til afstemning','','bookPrimary')
+  actions.innerHTML=(ranked.length>3?button('more','Tre nye forslag'):'')+button('poll',base.poll?'Se stemmer':'Til afstemning','','bookPrimary')
  }
  function collection(){
   body.innerHTML='<div class="bookSearch"><input id="recipeSearch" type="search" aria-label="Søg i opskrifter" placeholder="Søg efter ret eller ingrediens">'+
-   button('new','+ Ny opskrift','','bookPrimary')+'</div><div id="recipeRows"></div>';
+   button('new','+ Ny opskrift','','bookPrimary')+'</div>'+
+   '<div class="bookSearch"><select aria-label="Filtrér opskrifter" id="recipeFilter"><option value="">Alle retter</option>'+
+   [...categories,'Højst 25 min','Gode til rester','Kan fryses','Kan forberedes','Billig'].map(x=>'<option>'+x+'</option>').join('')+'</select>'+
+   button('import','Fra link')+'</div><div id="recipeRows"></div>';
+  by('recipeFilter').value=filter;
+  by('recipeFilter').onchange=e=>{filter=e.target.value;rows()};
   const search=by('recipeSearch');
   search.value=query;
   search.oninput=()=>{query=search.value;rows()};
   rows()
  }
  function rows(){
-  const found=list.filter(r=>(r.name+' '+r.ingredients).toLowerCase().includes(query.trim().toLowerCase()))
+  const found=list.filter(r=>[r.name,r.ingredients,r.main,r.cuisine,r.category].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+    .filter(r=>!filter||filter===(r.category||'Andet')||filter==='Højst 25 min'&&r.minutes<=25||
+     filter==='Gode til rester'&&r.batch||filter==='Kan fryses'&&r.freeze||filter==='Kan forberedes'&&r.prep||filter==='Billig'&&r.price===filter)
     .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'da'));
-  by('recipeRows').innerHTML=found.map(r=>button('detail','<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+summary(r)+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
+  by('recipeRows').innerHTML=found.map(r=>button('detail',photo(r)+'<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+summary(r)+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
  }
  function recipe(){
   const r=detail;
   body.innerHTML='<div class="recipePage"><h2>'+(r.favorite?'♥ ':'')+esc(r.name)+'</h2><p>'+summary(r)+' · '+last(r)+'</p>'+
+   photo(r)+'<p>'+[esc(r.main||''),r.price,r.batch?'God til rester':'',r.freeze?'Kan fryses':'',r.prep?'Kan forberedes':''].filter(Boolean).join(' · ')+'</p>'+
+   (r.source?'<p class="recipeSource">Kilde · '+esc(r.source)+'</p>':'')+
    (r.cook>=0?'<p>Favoritkok · '+esc(chefs[people[r.cook]])+'</p>':'')+
    '<div><section><h3>Ingredienser</h3><p>'+esc(r.ingredients||'Ikke angivet')+'</p></section>'+
    '<section><h3>Sådan gør du</h3><p>'+esc(r.steps||'Ikke angivet')+'</p></section></div></div>';
   actions.innerHTML=button('edit','Redigér',r.id)+button('choose','Vælg ret',r.id,'bookPrimary')
+ }
+ function importLink(){
+  mode='import';resetScroll();body.innerHTML='<p class="bookIntro">Indsæt et link fra Arla, Valdemarsro eller Madens Verden. Vi henter opskriften til gennemsyn.</p>'+
+   '<input id="recipeLink" type="url" aria-label="Opskriftslink" maxlength="500" placeholder="https://…">';
+  actions.innerHTML=button('fetch','Hent opskrift','','bookPrimary');note('')
+ }
+ async function fetchLink(){
+  const link=by('recipeLink').value.trim().split(/[?#]/)[0],ticket=++loading;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  note('Henter opskrift…');
+  try{
+   const res=await fetch('/familie/madplan',{method:'POST',headers:{'X-Familie':'1','Content-Type':'application/json'},
+    body:JSON.stringify({action:'importRecipe',link}),signal:controller.signal});
+   const data=await res.json();
+   if(ticket!==loading||mode!=='import')return;
+   if(!res.ok||!data.recipe)return note(data.error||'Ingen opskrift fundet.');
+   editing={...blank(),...data.recipe,minutes:data.recipe.minutes||'',servings:data.recipe.servings||''};
+   show('form');note('Tjek portioner, tid, ingredienser og trin, før du gemmer.')
+  }catch{if(ticket===loading&&mode==='import')note('Kunne ikke hente linket. Tjek forbindelsen.')}
+  finally{clearTimeout(timer)}
+ }
+ async function picture(file){
+  if(!file||uploading)return;
+  const item=editing;
+  uploading=true;
+  try{
+   if(file.size>12000000||!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error();
+   const img=await createImageBitmap(file);
+   const c=document.createElement('canvas'),scale=Math.min(1,420/Math.max(img.width,img.height));
+   c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);img.close();
+   const jpeg=c.toDataURL('image/jpeg',.65).split(',')[1];
+   if(jpeg.length>50000)throw Error();
+   if(item===editing&&mode==='form'){item.photo=jpeg;by('dishPreview').innerHTML=photo(item);note('Billede klar')}
+  }catch{if(item===editing&&mode==='form')note('Vælg et mindre JPG-, PNG- eller WebP-billede.')}
+  finally{uploading=false}
  }
  function form(){
   const r=editing;
@@ -133,16 +187,33 @@ const cookbook=(()=>{
    field('Favoritkok','cook',select(['Alle',...people.map(k=>chefs[k])],-1))+
    field('Bedømmelse','rating',select(['Ingen','1 ★','2 ★','3 ★','4 ★','5 ★']))+
    field('Favorit','favorite',select(['Nej','Ja']))+
+   field('Kategori','category',select(categories))+
+   field('Hovedråvare','main','<input maxlength="50">')+
+   field('Køkken','cuisine','<input maxlength="50">')+
+   field('Prisniveau','price',select(prices))+
+   field('God til rester','batch',select(['Nej','Ja']))+
+   field('Kan fryses','freeze',select(['Nej','Ja']))+
+   field('Kan forberedes','prep',select(['Nej','Ja']))+
+   field('Kilde','source','<input type="url" maxlength="500">')+
+   field('Billede','photo','<input type="file" accept="image/jpeg,image/png,image/webp">')+
+   '<div id="dishPreview">'+photo(r)+'</div>'+button('clearPhoto','Fjern foto')+
    field('Ingredienser','ingredients','<textarea rows="5" maxlength="2000"></textarea>')+
    field('Sådan gør du','steps','<textarea rows="5" maxlength="4000"></textarea>')+'</div>';
   for(const key of ['name','minutes','servings','ingredients','steps','cook','rating'])by('dish'+key).value=r[key];
+  by('dishphoto').onchange=e=>picture(e.target.files[0]);
+  for(const key of ['main','cuisine','source'])by('dish'+key).value=r[key]||'';
+  for(const key of ['batch','freeze','prep'])by('dish'+key).value=Number(!!r[key]);
+  by('dishcategory').value=Math.max(0,categories.indexOf(r.category));
+  by('dishprice').value=Math.max(0,prices.indexOf(r.price));
   by('dishlevel').value=levels.indexOf(r.level);by('dishfavorite').value=Number(r.favorite);
   actions.innerHTML=button('saveRecipe','Gem opskrift','','bookPrimary')
  }
  function saveRecipe(){
   const read=k=>by('dish'+k).value.trim();
   if(!read('name'))return note('Giv retten et navn.');
-  submit({action:'recipe',id:editing.id,rev:editing.rev,name:read('name'),minutes:+read('minutes'),servings:+read('servings'),
+  if(uploading)return note('Vent på billedet.');
+  submit({category:categories[+read('category')],price:prices[+read('price')],main:read('main'),cuisine:read('cuisine'),
+   batch:!!+read('batch'),freeze:!!+read('freeze'),prep:!!+read('prep'),source:read('source'),photo:editing.photo||'',action:'recipe',id:editing.id,rev:editing.rev,name:read('name'),minutes:+read('minutes'),servings:+read('servings'),
    level:by('dishlevel').selectedOptions[0].textContent,cook:+read('cook'),rating:+read('rating'),favorite:!!+read('favorite'),
    ingredients:read('ingredients'),steps:read('steps')},result=>{
     detail={...result.recipe,last:editing.name===result.recipe.name?editing.last:''};
@@ -193,15 +264,18 @@ const cookbook=(()=>{
   if(!b||saving)return;
   const act=b.dataset.book,n=+b.dataset.n;
   const day={date:draft.date,rev:base.rev};
+  if(act==='import')importLink();
+  if(act==='fetch')fetchLink();
+  if(act==='clearPhoto'){editing.photo='';by('dishphoto').value='';by('dishPreview').replaceChildren()}
   if(act==='choose')choose(list.find(r=>r.id===n).name);
-  if(act==='more'){round=(round+3)%list.length;show('ideas')}
+  if(act==='more'){round=(round+3)%optionCount;show('ideas')}
   if(act==='poll')show('poll');
   if(act==='detail'){origin=mode;detail=list.find(r=>r.id===n);show('detail')}
   if(act==='new'){
-   editing={id:0,rev:0,name:'',minutes:30,servings:4,level:'Let',favorite:false,rating:0,cook:-1,ingredients:'',steps:''};
+   editing=blank();
    show('form')
   }
-  if(act==='edit'){editing=detail;show('form')}
+  if(act==='edit'){editing={...detail};show('form')}
   if(act==='saveRecipe')saveRecipe();
   if(act==='toggle'){
    selected=selected.includes(n)?selected.filter(id=>id!==n):selected.concat(n);

@@ -73,3 +73,17 @@
  #overlay #book .bookForm label:has(textarea){grid-column:1/-1}
  .recipeRow span{font-size:12px;max-width:45%}
 }
+.bookSearch{margin-bottom:8px}
+#book .bookSearch :is(input,select){min-width:0;flex:1}
+#book .bookSearch button{flex-shrink:0}
+#book .bookForm #dishPreview{grid-column:span 2}
+#book .bookForm [data-book=clearPhoto]{grid-column:span 4}
+#book .dishPhoto{width:100%;height:100px;border-radius:12px;object-fit:cover}
+#book .recipeRow .dishPhoto{width:64px;height:52px}
+#book .recipePage .dishPhoto{height:auto;max-height:270px;object-fit:contain}
+.recipeSource{overflow-wrap:anywhere}
+#overlay #bookMessage:not(:empty){position:sticky;top:0;background:#fbfaf4;z-index:2}
+@media(max-width:680px){
+ #book .bookForm #dishPreview,#book .bookForm [data-book=clearPhoto]{grid-column:1/-1}
+ #book .recipeRow .dishPhoto{width:44px;height:44px}
+}

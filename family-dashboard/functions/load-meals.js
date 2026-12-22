@@ -16,6 +16,7 @@ try{
    let a=JSON.parse(rows[i]);
    if(!valid(a)||a.rev!==(p[a.date]?p[a.date].rev:0)+1)throw Error("Format");
    for(const field of ["proposal","recipeId"])if(a[field]!==undefined&&(!Number.isSafeInteger(a[field])||a[field]<1))throw Error("Recipe");
+   for(const flag of ["locked","leftover"])if(a[flag]!==undefined&&typeof a[flag]!=="boolean")throw Error("Plan");
    if(a.poll){
     const b=a.poll;
     if(!Number.isSafeInteger(b.id)||b.id<1||b.id>a.rev||!Array.isArray(b.options)||

@@ -54,13 +54,20 @@ function build(site = JSON.parse(read('site.example.json'))) {
     if (n.type === 'function') {
       n.func = render(read('functions/' + n.source)
         .replace('// @weekly', () => read('functions/weekly.js'))
+        .replace('// @taste', () => read('web/taste.js'))
+        .replace('// @planner', () => read('functions/planner.js'))
         .replace('// @shopping', () => read('functions/shopping.js'))
         .replace('// @schedule', () => read('functions/schedule.js'))
         .replace('// @recipes', () => read('functions/recipes.js'))
         .replace('/* @starters */', () => JSON.stringify(JSON.parse(read('recipes.json')))));
       delete n.source;
     }
-    if (n.type === 'exec') {
+    if (n.type === 'exec' && n.source === 'import-recipe.js') {
+      const script=read('functions/import-recipe.js');
+      assert(!script.includes("'") && n.addpay === true && !n.append);
+      n.command = "node -e '" + script + "' family-import";
+      delete n.source;
+    } else if (n.type === 'exec') {
       const script = render(read('functions/list-photos.js'));
       assert(!script.includes("'") && !n.addpay && !n.append);
       n.command = "node -e '" + script + "'";

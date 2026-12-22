@@ -29,7 +29,12 @@ async function main() {
   for (const n of nodes) {
     if(n.type==='inject'&&n.topic==='weekly-clock'){n.once=false;n.repeat=''}
     if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
-    if (n.type === 'exec') {
+    if (n.type === 'exec' && n.addpay) {
+      const fixture=JSON.stringify({'@type':'Recipe',name:'Æblesuppe',recipeIngredient:['2 æbler'],recipeInstructions:'Kog.'});
+      const mock='https.get=(url,options,callback)=>{const s=require("stream").Readable.from(['+JSON.stringify('<script type="application/ld+json">'+fixture+'</script>')+']);s.statusCode=200;callback(s);return s};';
+      write('importer.cjs',n.command.slice(9,n.command.lastIndexOf("'")).replace('if(process.argv[1]',mock+'if(process.argv[1]').replace('process.argv[1]','process.argv[2]').replace('process.argv[2],"base64"','process.argv[3],"base64"'));
+      n.command = 'node "' + data + '/importer.cjs" family-import';
+    } else if (n.type === 'exec') {
       write('photos.cjs', n.command.slice(9,-1).replace(site.dataDir,data));
       n.command = 'node "' + data + '/photos.cjs"';
     }
@@ -79,7 +84,7 @@ async function main() {
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
     assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
-    const heartbeat=await request('/puls?v=weekly26');
+    const heartbeat=await request('/puls?v=planner27');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
@@ -98,12 +103,15 @@ async function main() {
     assert.equal((await request('/madplan',meal)).status,409);
     assert.equal((await (await request('/madplan?from='+date)).json()).days[date].rev,1);
     const book=async()=> (await request('/madplan?book=1&from='+date)).json();
+    const imported=await request('/madplan',{action:'importRecipe',link:'https://www.arla.dk/opskrifter/test/'});
+    assert.equal(imported.status,200);
+    assert.equal((await imported.json()).recipe.name,'Æblesuppe');
     const starters=(await book()).recipes;
-    assert.equal(starters.length,9);
+    assert.equal(starters.length,15);
     const recipe={...starters[0],id:0,name:'Æblegrød',action:'recipe'};
     const added=await (await request('/madplan',recipe)).json();
     assert.equal(added.recipe.name,recipe.name);
-    assert.equal((await book()).recipes.length,10);
+    assert.equal((await book()).recipes.length,16);
     const poll=await (await request('/madplan',{date:'2026-02-03',action:'poll',rev:0,ids:[1,added.recipe.id]})).json();
     assert.equal(poll.day.poll.options[1].name,recipe.name);
     const vote=await (await request('/madplan',{date:'2026-02-03',action:'vote',pollId:poll.day.poll.id,person:0,choice:1})).json();
