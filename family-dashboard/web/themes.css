@@ -1,0 +1,27 @@
+/* Appearance settings and seasonal details shared across themes. */
+.missingCook { width:20px; height:20px; color:#ffda8b; pointer-events:none }
+#week svg { margin:0 }
+#home #week .avatar { display:flex; width:26px; pointer-events:none; box-shadow:0 0 0 1px #ffffff59 }
+.chef .missingCook, [data-theme=winamp] .day:not(.today) .missingCook,
+[data-theme=blue] .today .missingCook, [data-theme=family]:not(.christmas) .today .missingCook {
+  color:#823c20; --hat-ink:white;
+}
+[data-theme=winamp] .chef .missingCook { color:var(--gold); --hat-ink:#191a26 }
+@media(min-width:741px) {
+  :is([data-theme=family],[data-theme=blue]) #week .day { position:relative }
+  :is([data-theme=family],[data-theme=blue]) #week :is(.missingCook,.avatar) { position:absolute; left:calc(50% + 16px) }
+}
+@media(min-width:741px) and (max-width:900px) {
+  #home #week:has(.missingCook,.avatar) .day { gap:3px; font-size:14px }
+  #home #week:has(.missingCook,.avatar) .day strong { font-size:18px }
+}
+@media(max-width:900px) {
+  #home #week .avatar { width:18px }
+  #week .missingCook { width:17px; height:17px }
+}
+@media(max-width:740px) {
+  /* Reserve the same space below every date, including meals out. */
+  #home #week:has(.missingCook,.avatar) .day { line-height:1.04; gap:1px }
+  #week:has(.missingCook,.avatar) .day:not(:has(.missingCook,.avatar))::after { content:""; height:18px; flex:none }
+  #week .missingCook { height:18px }
+}

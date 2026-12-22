@@ -3,6 +3,8 @@ const by=id=>document.getElementById(id),people=['__KEY0__','__KEY1__','__KEY2__
 const bg=['#b5dfd0','#f4c2b1','#c4d6f1','#f8da92'],shirts=['#20655f','#973f4a','#385486','#b65b2d'];
 const arrow='<svg class="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const food='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5v9a6 6 0 0012 0V5M11 5v30M31 35V5q-8 5-7 18h7"/></svg>';
+const missingCook='<svg class="missingCook" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 18v-3a5 5 0 0 1 1-10 7 7 0 0 1 12 0 5 5 0 0 1 1 10v3zM5 19.5h14V21q0 1-1 1H6q-1 0-1-1Z"/><path d="M9.3 8a2.8 2.8 0 1 1 4.1 2.5Q12 11 12 12.5M12 15.4v.1" fill="none" stroke="var(--hat-ink,#282521)" stroke-width="2.1" stroke-linecap="round"/></svg>';
+const needsCook=day=>ready&&online&&!day.cook;
 let pix={};const portraits={};
 function avatar(i,size){if(portraits[people[i]])return '<span class="avatar '+(size||'')+'"><img alt="" src="'+portraits[people[i]]+'"></span>';
  const hair=['<path d="M21 43Q14 15 38 14Q50 4 69 14Q83 20 78 44L71 37 67 28Q41 36 29 30L26 43Z" fill="#624634"/>','<path d="M21 46Q13 11 49 9Q85 9 79 46Q61 41 52 24Q41 40 21 46" fill="#8d512e"/>','<path d="M21 44Q14 30 23 23Q20 11 35 13Q44 2 54 11Q69 4 73 19Q86 18 77 44L71 34Q59 39 52 31Q43 39 30 34L26 44Z" fill="#543328"/>','<path d="M21 46Q13 12 46 12Q66 9 77 28L74 44 66 29Q52 39 26 35L25 46" fill="#82512b"/><path d="M18 32Q18 7 48 7Q74 7 77 28L71 31Z" fill="#315a65"/><path d="M16 32Q53 19 90 30Q87 37 67 34Z" fill="#174049"/>'][i];
@@ -14,7 +16,8 @@ const weekdays=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Sønda
 const iso=ms=>new Date(ms).toISOString().slice(0,10),index=ms=>(new Date(ms).getUTCDay()+6)%7,weekNo=m=>1+Math.floor((m+3*D-Date.UTC(new Date(m+3*D).getUTCFullYear(),0,1))/(D*7));
 function desc(ms){return weekdays[index(ms)]+' '+new Date(ms).toLocaleDateString('da-DK',{timeZone:'UTC',day:'numeric',month:'long'})}
 let today=0,monday=0,offset=0,person=-1,view='home',data={},ready=false,online=false,draft=null,saving=false,serial=0,toastTimer,backTimer,lastStart=0;
-const start=()=>monday+offset*7*D;
+// Home rolls forward every day. The planner still pages through ISO weeks.
+const start=()=>view==='home'?today:monday+offset*7*D;
 const getDay=k=>data[k]||{date:k,rev:0,cook:'',home:'0000',menu:''};
 const count=(a,c)=>a.home.split('').filter(x=>x===c).length;
 function diners(a){const n=count(a,'1'),miss=count(a,'0');return miss===4?'Ubesvaret':n+' hjemme'+(miss?' · '+miss+' ?':'')}
@@ -24,11 +27,15 @@ function clock(){
  const t=Date.UTC(+p.year,+p.month-1,+p.day);
  if(t!==today){today=t;monday=t-D*index(t);by('date').textContent=desc(t);if(!draft)show('home')}
 }
+const replyIcons = [
+ '<path d="M3.5 10 12 3l8.5 7v11h-6v-7h-5v7h-6z"/>',
+ '<circle cx="16" cy="3.6" r="2.35" fill="currentColor" stroke="none"/><path d="m5 10 3.2-3.5L13 8l3.6 4H21M13 8l-3.5 6 6 2.4L17 22M10 13l-3 5H2"/>'
+].map(shape=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>');
 function renderMembers(day){
  const panel=by('people');
  if(!panel.children.length){
   panel.innerHTML=people.map((k,i)=>{
-   const buttons=['Hjemme','Ude'].map((label,j)=>'<button data-do="reply" data-val="'+i+'" data-answer="'+(j+1)+'" aria-label="'+chefs[k]+' · '+label.toLowerCase()+' til aftensmad">'+label+'</button>').join('');
+   const buttons=['Hjemme','Ude'].map((label,j)=>'<button data-do="reply" data-val="'+i+'" data-answer="'+(j+1)+'" aria-label="'+chefs[k]+' · '+label.toLowerCase()+' til aftensmad">'+replyIcons[j]+label+'</button>').join('');
    return '<div class="member"><button class="who" data-do="profile" data-val="'+i+'">'+avatar(i)+chefs[k]+'</button><button class="upcoming" data-agenda="'+i+'"></button><div class="replies">'+buttons+'</div></div>'
   }).join('')
  }
@@ -61,28 +68,39 @@ function replyToday(i,answer){
 function renderSupper(a,who){
  renderMembers(a);
  const title=!ready?'Henter plan…':!a.cook?'Hvem laver mad?':who>=0?chefs[a.cook]+' laver mad':chefs[a.cook];
- const menu=a.menu?'<small class="cut">'+esc(a.menu)+'</small>':'';
+ const menu=a.menu?'<small class="cut dish">'+esc(a.menu)+'</small>':'';
  const summary=!online?'Afventer forbindelse':diners(a).replace('Ubesvaret','4 mangler svar').replace(' ?',' mangler svar');
  by('meal').innerHTML=(who>=0?avatar(who,'mid'):food)+'<span class="grow"><span class="label">Aftensmad i dag</span><strong class="cut">'+title+'</strong>'+menu+'<small class="cut">'+summary+'</small></span>'+arrow;
- const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online&&(index(today)!==6||!!data[iso(today+D)]);
+ const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online;
  t.disabled=!known;
- t.classList.toggle('missing',known&&!next.cook);
+ t.classList.toggle('missing',needsCook(next));
  t.textContent='I morgen · '+(!known?'Afventer madplan':!next.cook?'Vælg en madansvarlig':chefs[next.cook]+(next.menu?' · '+next.menu:''))
 }
 function render(){
- let base=start(),days=weekdays.map((_,i)=>getDay(iso(base+i*D))),wn=weekNo(base);
+ const base=start();
  if(view==='home'){
   const a=getDay(iso(today)),who=people.indexOf(a.cook);
-  by('week').innerHTML='<button data-do="plan" id="wn">Uge '+wn+'</button>'+short.map((n,i)=>'<button class="day '+(base+i*D===today?'today':'')+'" data-do="edit" data-val="'+i+'" aria-label="'+desc(base+i*D)+'">'+n+'<strong>'+new Date(base+i*D).getUTCDate()+'</strong></button>').join('');
+  const weeks=weekNo(monday)+(today===monday?'':'–'+weekNo(monday+7*D));
+  by('week').innerHTML='<button data-do="plan" id="wn" title="Åbn madplan for denne uge">Uge '+weeks+'</button>'+Array.from({length:7},(_,i)=>{
+   const t=base+i*D;
+   const state=i===0?'class="day today" aria-current="date"':'class="day"';
+   const day=getDay(iso(t)),cook=people.indexOf(day.cook),missing=needsCook(day);
+   const icon=cook>=0?avatar(cook):missing?missingCook:'';
+   const note=cook>=0?chefs[day.cook]+' laver mad':missing?'Mangler madansvarlig':'';
+   const hint=note?' title="'+note+'" aria-description="'+note+'"':'';
+   return '<button '+state+' data-do="edit" data-val="'+i+'" aria-label="'+desc(t)+'"'+hint+'>'+short[index(t)]+'<strong>'+new Date(t).getUTCDate()+'</strong>'+icon+'</button>'
+  }).join('');
   renderSupper(a,who);
  }else{
+   const days=weekdays.map((_,i)=>getDay(iso(base+i*D))),wn=weekNo(base);
    const first=new Date(base),end=new Date(base+D*6),dates=first.toLocaleDateString('da-DK',{day:'numeric',month:'short',timeZone:'UTC'})+' – '+end.toLocaleDateString('da-DK',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
    let n=person>=0?days.filter(a=>a.cook===people[person]).length:0;
    by('person').innerHTML=(person>=0?avatar(person,'mid'):'')+'<div><h1>'+(person<0?'Madplan':chefs[people[person]])+'</h1><small class="sub">'+(person>=0?(n===1?'1 maddag':n+' maddage')+' · ':'')+dates+'</small></div>';
    if(person>=0)by("person").insertAdjacentHTML("beforeend",'<button id="profileCal">Kalender</button>');by('weektitle').textContent='Uge '+wn;
    by('rows').innerHTML=days.map((a,i)=>{
     const t=base+i*D,day=new Date(t),j=people.indexOf(a.cook),mine=person>=0&&j===person;
-    return '<button class="row '+((person>=0?mine:t===today)?'focus':'')+'" data-do="edit" data-val="'+i+'"><span class="when">'+short[i]+'<small>'+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'</small></span><span class="chef flex '+(!a.cook?'empty':'')+'">'+(j>=0?avatar(j,'sm'):'')+(mine?'Din tur':chefs[a.cook])+'</span><span class="menu cut grow">'+esc(a.menu||'—')+'</span><span class="meta">'+(person>=0?states[+a.home[person]]:diners(a))+'</span>'+arrow+'</button>'
+    const icon=needsCook(a)?missingCook:j>=0?avatar(j,'sm'):'';
+    return '<button class="row '+((person>=0?mine:t===today)?'focus':'')+'" data-do="edit" data-val="'+i+'"><span class="when">'+short[i]+'<small>'+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'</small></span><span class="chef flex '+(!a.cook?'empty':'')+'">'+icon+(mine?'Din tur':chefs[a.cook])+'</span><span class="menu cut grow">'+esc(a.menu||'—')+'</span><span class="meta">'+(person>=0?states[+a.home[person]]:diners(a))+'</span>'+arrow+'</button>'
    }).join('');
  }
 }
@@ -104,20 +122,9 @@ function readPlan(){
  request(null,(status,r)=>{
   if(s!==serial||b!==start())return;
   connect(status===200&&r&&r.days);
-  if(!online){if(view==='home')render();return}
-  function apply(){
-   if(s!==serial||b!==start())return;
-   const changed=!ready||!wasOnline||JSON.stringify(data)!==JSON.stringify(r.days);
-   ready=true;data=r.days;lastStart=b;if(changed)render()
-  }
-  // The meal API returns one week. On Sunday the next dinner is in the next week.
-  if(view==='home'&&index(today)===6){
-   const key=iso(today+D);
-   request(null,(code,next)=>{
-    if(code===200&&next&&next.days)r.days[key]=next.days[key]||{date:key,rev:0,cook:'',home:'0000',menu:''};
-    apply()
-   },today+D)
-  }else apply()
+  if(!online){render();return}
+  const changed=!ready||!wasOnline||lastStart!==b||JSON.stringify(data)!==JSON.stringify(r.days);
+  ready=true;data=r.days;lastStart=b;if(changed)render()
  },b)
 }
 function drawOptions(){
@@ -156,9 +163,9 @@ document.addEventListener('click',e=>{
  if(a==='home'||a==='plan')show(a);
  if(a==='profile')show('plan',+v);
   if(a==='reply')replyToday(+v,b.dataset.answer);
-  if(a==='tomorrow')edit(index(today)+1);
+ if(a==='tomorrow')edit(1);
  if(a==='next'||a==='prev'||a==='reset')show('plan',person,a==='reset'?0:Math.min(260,Math.max(-260,offset+(a==='next'?1:-1))));
- if(a==='edit'||a==='today')edit(a==='today'?index(today):+v);
+ if(a==='edit'||a==='today')edit(a==='today'?0:+v);
  if(a==='cancel')closeSheet();
  if(a==='cook'){draft.cook=v;drawOptions()}
  if(a==='answer'){const j=+v;draft.home=draft.home.slice(0,j)+((+draft.home[j]+1)%3)+draft.home.slice(j+1);drawOptions()}

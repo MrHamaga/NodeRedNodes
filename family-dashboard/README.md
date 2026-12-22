@@ -2,6 +2,8 @@
 
 A Danish touchscreen dashboard for four people. It combines meal planning, attendance, a calendar, photos, weather and optional Sonos controls.
 
+The home date strip starts today and shows the next six days. It advances at midnight in Copenhagen. The strip and weekly planner show the cook’s avatar on assigned days and a chef’s hat with a question mark when someone still needs to volunteer. Takeaway and Spise ude count as planned and have no icon. Tap a date to edit that day's meal. The week number opens the Monday–Sunday meal planner.
+
 ## Build and test
 
 Use Node.js 20 or newer. Run these commands from this directory. The default build uses fictional profiles and loopback addresses. The build and core tests use only Node.js.
