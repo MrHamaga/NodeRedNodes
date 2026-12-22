@@ -151,6 +151,81 @@ async function stop(g){
  problem("stop");
 }
 async function startPlaylist(g,id){
+ const queue="x-rincon-queue:"+g.leader.id+"#0";
+ const media=()=>call(g.p.avTransportService(),"GetMediaInfo");
+ const selectQueue=()=>call(g.p,"setAVTransportURI",{uri:queue,metadata:"",onlySetUri:true});
+ // Spotify Connect controls the virtual input's mode. Select the local queue
+ // without playing it, then read the queue's own mode before appending.
+ step="kontrollér lydkilde";
+ const current=await media();
+ const takeover=/^x-sonos-vli:/i.test(current.CurrentURI)&&
+    /spotify/i.test(current.CurrentURI+" "+current.CurrentURIMetaData);
+ async function checkSource(){
+    if(takeover&&(await media()).CurrentURI!==queue)problem("changed");
+ }
+ if(takeover){
+    step="skift fra Spotify til Sonos-køen";
+    await checkGroup(g);
+    await selectQueue();
+    for(let i=0;i<8;i++){
+       if(i)await wait(300);
+       if((await media()).CurrentURI===queue)break;
+       if(i===7)problem("source");
+    }
+    await checkGroup(g);
+ }
+ // Sonos interleaves additions in shuffle mode. Only remove a verified prefix
+ // after adding in sequential mode, and undo the mode change on failure.
+ step="kontrollér afspilningstilstand";
+ const previous=await call(g.p,"getPlayMode");
+ const shuffled=typeof previous==="string"&&previous.startsWith("SHUFFLE");
+ let restore=shuffled;
+ try{
+    if(shuffled){
+       await call(g.p,"setPlayMode","NORMAL");
+       if(await call(g.p,"getPlayMode")!=="NORMAL")problem("shuffle");
+    }
+    const count=await replacePlaylist(g,id,checkSource);
+    step="vælg kø";
+    if(takeover)await checkSource();
+    else await selectQueue();
+    step="slå blandet afspilning til";
+    await call(g.p,"setPlayMode","SHUFFLE_NOREPEAT");
+    if(await call(g.p,"getPlayMode")!=="SHUFFLE_NOREPEAT")problem("shuffle");
+    restore=false;
+    // Shuffle can renumber the queue. Seek against the final ordering.
+    step="vælg et tilfældigt nummer";
+    const track=1+Math.floor(Math.random()*count);
+    if(await call(g.p,"selectTrack",track)!==true)problem("seek");
+    await checkGroup(g);
+    await checkSource();
+    step="start afspilning";
+    if(await call(g.p,"play")!==true)problem("play");
+    step="bekræft afspilning";
+    return {track,count};
+ }finally{
+    if(restore){
+       try{
+          await checkGroup(g);
+          await checkSource();
+          if(await call(g.p,"getPlayMode")==="NORMAL")await call(g.p,"setPlayMode",previous);
+       }catch(_){node.warn("Kontrollér Sonos-afspilningstilstand")}
+    }
+ }
+}
+async function replacePlaylist(g,id,checkSource){
+ async function inspectQueue(){
+    const q=await call(g.p.contentDirectoryService(),"Browse",{
+      ObjectID:"Q:0",BrowseFlag:"BrowseDirectChildren",Filter:"*",StartingIndex:0,RequestedCount:1,SortCriteria:""
+    });
+    const size=Number(q.TotalMatches);
+    if(!Number.isSafeInteger(size)||size<0)problem("queue");
+    return {size,version:Number(q.UpdateID)};
+ }
+ step="kontrollér køen";
+ const prior=await inspectQueue();
+ await checkGroup(g);
+ await checkSource();
  // Spotify container on the selected group coordinator.
  const item="1006206cspotify%3aplaylist%3a"+id;
  const meta='<DIDL-Lite xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/" xmlns:r="urn:schemas-rinconnetworks-com:metadata-1-0/" xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/"><item id="'+item+'" parentID="-1" restricted="true"><dc:title></dc:title><upnp:class>object.container.playlistContainer</upnp:class><desc id="cdudn" nameSpace="urn:schemas-rinconnetworks-com:metadata-1-0/">SA_RINCON3079_X_#Svc3079-0-Token</desc></item></DIDL-Lite>';
@@ -165,39 +240,22 @@ async function startPlaylist(g,id){
  const count=Number(added.NumTracksAdded);
  const total=Number(added.NewQueueLength);
  if(!Number.isSafeInteger(first)||first<1||!Number.isSafeInteger(count)||count<1||
-    first-1+count!==total)problem("queue");
+    first!==prior.size+1||prior.size+count!==total)problem("queue");
  const av=g.p.avTransportService();
- async function inspectQueue(expected){
-    const q=await call(g.p.contentDirectoryService(),"Browse",{
-      ObjectID:"Q:0",BrowseFlag:"BrowseDirectChildren",Filter:"*",StartingIndex:0,RequestedCount:1,SortCriteria:""
-    });
-    if(Number(q.TotalMatches)!==expected)problem("queue");
-    return Number(q.UpdateID);
- }
  await checkGroup(g);
  if(first>1){
     step="erstat køen";
-    const version=await inspectQueue(total);
-    if(!Number.isSafeInteger(version)||version<=0)problem("queue");
+    const {size,version}=await inspectQueue();
+    if(size!==total||!Number.isSafeInteger(version)||version<=0)problem("queue");
+    if((await call(g.p,"getPlayMode")).startsWith("SHUFFLE"))problem("shuffle");
+    await checkSource();
     await call(av,"RemoveTrackRangeFromQueue",{
       InstanceID:0,UpdateID:version,StartingIndex:1,NumberOfTracks:first-1
     });
  }
- await inspectQueue(count);
+ if((await inspectQueue()).size!==count)problem("queue");
  await checkGroup(g);
- step="vælg kø";
- await call(g.p,"setAVTransportURI",{uri:"x-rincon-queue:"+g.leader.id+"#0",metadata:"",onlySetUri:true});
- step="vælg et tilfældigt nummer";
- const track=1+Math.floor(Math.random()*count);
- if(await call(g.p,"selectTrack",track)!==true)problem("seek");
- step="slå blandet afspilning til";
- await call(g.p,"setPlayMode","SHUFFLE_NOREPEAT");
- if(await call(g.p,"getPlayMode")!=="SHUFFLE_NOREPEAT")problem("shuffle");
- await checkGroup(g);
- step="start afspilning";
- if(await call(g.p,"play")!==true)problem("play");
- step="bekræft afspilning";
- return {track,count};
+ return count;
 }
 async function run(){
  const gs=await topology();
@@ -243,5 +301,5 @@ async function run(){
 context.set("busy",true);
 function done(reply){context.set("busy",false);context.set("cache",null);node.send(reply)}
 run().then(note=>done(result(200,{note})),err=>done(fail(err.message==="changed"?409:503,
- err.message==="changed"?"Gruppen eller lydstyrken er ændret. Tjek igen.":action==="list"?feedback(err):"Handlingen kunne ikke bekræftes. Tjek status.")));
+ err.message==="changed"?"Sonos har ændret sig. Kontrollér rum og afspilning.":action==="list"?feedback(err):"Handlingen kunne ikke bekræftes. Tjek status.")));
 return null;
