@@ -9,7 +9,7 @@ const weekPlanner=(()=>{
  const who=i=>esc(chefs[people[i]]);
  const label=a=>esc(a.name)+(a.start?' · '+a.start+(a.end?'–'+a.end:''):'');
  const missing=row=>people.map((k,i)=>row.home[i]==='0'?chefs[k]:'').filter(Boolean);
- let remainingOnly=false,marketBack='shop';
+ let byStore=true,remainingOnly=false,marketBack='shop';
  let from,tab,week,answers,profile,editing=null,serialNo=0,dirty=false,confirmClose=false,loading=false;
  function prompt(){
   const target=monday+7*D;
@@ -28,7 +28,7 @@ const weekPlanner=(()=>{
  by('routineOpen').onclick=()=>open(start(),'routine');
  function open(base,page){
   if(draft||saving||weekOpen())return;
-  remainingOnly=false;
+  byStore=true;remainingOnly=false;
   from=base;profile=person>=0?person:0;tab=page;week=null;editing=null;dirty=false;confirmClose=false;
   by('overlay').hidden=false;by('mealEdit').hidden=true;panel.hidden=false;document.body.style.overflow='hidden';
   body.replaceChildren();actions.replaceChildren();sheet.scrollTop=0;refresh()
@@ -182,8 +182,27 @@ const weekPlanner=(()=>{
  const quoteDetail=q=>'<p><b>'+esc(q.store+' · '+money(q.total))+'</b><br>'+esc(q.name)+' · '+q.packs+' × '+esc(packText(q))+'<br>'+esc(sourceText(q))+'</p>';
  function marketBar(){
   const m=week.shopping.market,n=m.offers.length;
-  const status=m.past?'Indkøbsdatoen er passeret':!m.count?'Ingen aktuelle priser':n?n+' tilbud'+(m.enabled?' til planlægning':' · fravalgt i forslag'):'Ingen tilbud til datoen';
+  const status=m.past?'Indkøbsdatoen er passeret':!m.count?'Ingen aktuelle priser':n?n+' tilbud'+(m.enabled?(m.ideas.length?' · '+m.ideas.length+' madidéer':' til planlægning'):' · fravalgt i forslag'):'Ingen tilbud til datoen';
   return '<div class="strategyBar marketBar"><div><b>'+m.stores.join(' og ')+' · '+compact(m.date)+'</b><small>'+status+'</small></div>'+btn('openMarket','Priser og tilbud')+'</div>'
+ }
+ function recipeIdeas(m){
+  if(!m.enabled||!m.offers.length)return '';
+  const intro='<h3>Madidéer fra tilbudsavisen</h3>';
+  if(!m.ideas.length)return intro+'<p>Ingen opskrifter matcher tilbud, antal og ledige dage.</p>';
+  return intro+m.ideas.map((idea,i)=>{
+   const q=idea.offer,changes=idea.picks.filter(p=>!p.keep);
+   const replaced=changes.filter(p=>week.rows[p.day].proposal);
+   const title=idea.fewer?'Del '+esc(q.key)+(idea.fewer===1?' · køb én pakke mindre':' · køb '+idea.fewer+' pakker mindre'):'Tilbud på '+esc(q.key);
+   const food=idea.picks.map(p=>'<div class="ideaMeal"><b>'+short[p.day]+'</b><div>'+esc(p.name)+
+    '<small>'+p.minutes+' min · '+week.rows[p.day].portions+' pers. · '+String(Math.round(p.amount*100)/100).replace('.',',')+' '+(q.unit||'stk.')+
+    (p.keep?' · allerede i planen':'')+'</small></div></div>').join('');
+   const label=(replaced.length?'Skift forslag':'Tilføj forslag')+' · '+changes.map(p=>short[p.day]).join(' + ');
+   return '<div class="offerIdea"><b>'+title+'</b>'+food+
+    '<p>'+esc(q.store)+' · '+esc(q.name)+'<br>Ugens køb · '+q.packs+' × '+esc(packText(q))+'<br>'+esc(sourceText(q))+'</p>'+
+    (idea.packSaving?'<p>Spar ca. '+money(idea.packSaving)+' på '+esc(q.key)+' i forhold til to separate køb.</p>':'')+
+    (replaced.length?'<small>Erstatter '+replaced.map(p=>esc(week.rows[p.day].recipe.name)).join(' og ')+'</small>':'')+
+    (changes.length?btn('useIdea',label,i,'weekPrimary'):'')+'</div>'
+  }).join('')
  }
  function market(){
   const m=week.shopping.market;
@@ -192,7 +211,7 @@ const weekPlanner=(()=>{
    '<label>Butikker<select id="tripStores"><option value="Lidl,Netto">Lidl og Netto</option><option>Lidl</option><option>Netto</option></select></label>'+
    '<label>Ugeforslag<select id="tripDeals"><option value="yes">Prioritér tilbud</option><option value="no">Se bort fra tilbud</option></select></label>'+
    '<p>Valgene gælder denne uge. Gem og vælg Nye forslag for at ændre et udkast. Låste retter bliver stående.</p>'+
-   '<h3>Tilbud til '+compact(m.date)+' · '+m.stores.join(' og ')+'</h3>'+
+   recipeIdeas(m)+'<h3>Tilbud til '+compact(m.date)+' · '+m.stores.join(' og ')+'</h3>'+
    (m.offers.map(q=>'<div class="marketRow"><div><b>'+esc(q.name)+'</b><small>'+esc(q.store+' · '+sourceText(q))+'</small></div><strong>'+esc(packText(q))+'</strong></div>').join('')||
     '<p>'+(m.past?'Vælg en ny indkøbsdag.':'Ingen sikre match endnu. Næste avis kan mangle.')+'</p>')+
    '<h3>Seneste opdatering</h3>'+m.sources.map(s=>'<p>'+esc(s.source==='Madpris'?'Madpris':'Tjek · '+s.source)+' · '+
@@ -211,6 +230,41 @@ const weekPlanner=(()=>{
    (b.limit===null?'':'<div class="budgetTrack"><i style="width:'+pct+'%"></i></div>')+
    '<div class="budgetNote"><b>'+budgetText(b)+'</b><span>'+[b.missing?b.missing+' uden pris':'',b.estimated?b.estimated+' med skøn':''].filter(Boolean).join(' · ')+'</span></div></div>'
  }
+ // Use the same groups and comparison scope for the screen and clipboard.
+ function tripView(){
+  const rows=visibleItems(),comparison=remainingOnly?week.shopping.remaining:week.shopping.comparison;
+  const split=!!comparison&&rows.some(x=>x.store);
+  const stores=split&&byStore?['Lidl','Netto','']:[null];
+  const groups=[];
+  for(const store of stores){
+   const lines=store===null?rows:rows.filter(x=>(x.store||'')===store);
+   if(!lines.length)continue;
+   const total=lines.reduce((acc,x)=>acc+(x.price||0),0),missing=lines.filter(x=>x.price===null).length;
+   const subtotal=missing===lines.length?'Uden pris':money(total)+(missing?' + '+missing+' uden pris':'');
+   const title=store===null?'':store||'Vælg selv butik';
+   const sections=week.shopping.sections.map(name=>({name,items:lines.filter(x=>x.section===name)})).filter(s=>s.items.length);
+   groups.push({title,subtotal,sections})
+  }
+  return {groups,comparison,split,count:rows.length}
+ }
+ function comparisonRows(view){
+  const c=view.comparison;
+  if(!c||!view.count)return [];
+  if(!c.count)return [['Ingen varer med pris i begge butikker endnu.']];
+  const scope=c.count+' af '+view.count+' varer med begge priser'+(remainingOnly?' · kun manglende varer':'');
+  return [[c.saving?'Spar ca. '+money(c.saving)+' i forhold til billigste butik':'Samme pris som i billigste butik'],
+   [scope],['Fordelt',money(c.mixed)],
+   ...['Lidl','Netto'].map(store=>['Kun '+store,money(c[store]),c[store]===c.mixed?'Samme pris':money(c[store]-c.mixed)+' mere'])]
+ }
+ function comparisonPanel(view){
+  const [[headline]=[],[scope]=[],...costs]=comparisonRows(view);
+  if(!headline)return '';
+  return '<div class="storeCompare"><div><b>'+headline+'</b>'+
+   (view.split?btn('groupStores',byStore?'Vis efter afdeling':'Del efter butik'):'')+'</div>'+
+   (scope?'<small>'+scope+'</small><div class="storeCosts">'+costs.map(([label,amount,saving])=>{
+    return '<div>'+label+'<strong>'+amount+'</strong>'+(saving?'<small>'+saving+'</small>':'')+'</div>'
+   }).join('')+'</div>':'')+'</div>'
+ }
  function shop(){
   const warnings=[],assumed=[];
   for(const [i,r] of week.rows.entries()){
@@ -218,37 +272,39 @@ const weekPlanner=(()=>{
    if(!r.recipe||!r.recipe.has)warnings.push(short[i]+' · '+esc(r.poll?'Afstemning':r.menu||r.recipe&&r.recipe.name||'Ingen ret'));
    if(missing(r).length)assumed.push(short[i]+' · '+esc(missing(r).join(', ')))
   }
-  const items=activeItems(),done=items.filter(x=>x.done).length;
+  const view=tripView(),items=activeItems(),done=items.filter(x=>x.done).length;
   function line(x){
    const i=week.items.indexOf(x),labels=x.days.map(d=>short[d]);
    if(x.staple)labels.push('Basis');
    if(x.quote&&x.entered===null)labels.push(esc(quoteText(x.quote)));
+   else if(x.store)labels.push(x.store);
+   if(x.store&&view.comparison)labels.push(x.other===null?'Kun én pris':x.other===x.price?'Samme pris':'Spar '+money(x.other-x.price));
    const cost=x.stock?'Har hjemme':x.price===null?'+ Pris':(x.entered===null?'Ca. ':'')+money(x.price);
    return '<div class="grocery">'+
     '<button data-week="'+(x.stock?'editLine':'check')+'" data-n="'+i+'" aria-pressed="'+(x.done||x.stock)+'">'+
     '<b>'+(x.stock?'–':x.done?'✓':'')+'</b><span>'+esc(x.name)+'<small>'+labels.join(' · ')+'</small></span><strong>'+esc(x.qty)+'</strong></button>'+
     btn('editLine',cost,i,'linePrice')+'</div>'
   }
-  const groups=week.shopping.sections.map(section=>{
-   const rows=items.filter(x=>x.section===section&&(!remainingOnly||!x.done));
-   if(!rows.length)return '';
+  const groups=view.groups.map(group=>
+   (group.title?'<h2 class="storeTitle">'+group.title+' <span>'+group.subtotal+'</span></h2>':'')+
+   group.sections.map(({name:section,items:rows})=>{
    const total=rows.reduce((n,x)=>n+(x.price||0),0),missing=rows.filter(x=>x.price===null).length;
    const count=remainingOnly?rows.length+(rows.length===1?' vare':' varer'):rows.filter(x=>x.done).length+' / '+rows.length;
    return '<h3>'+esc(section)+'<small>'+count+
     (missing===rows.length?'':' · '+money(total)+(missing?' + ?':''))+'</small></h3>'+rows.map(line).join('')
-  }).join('');
+  }).join('')).join('');
   const stock=week.items.filter(x=>x.stock);
   body.innerHTML='<div class="shopHead"><b>'+done+' af '+items.length+' i kurven</b><span>'+
    (week.rows.some(r=>r.proposal)?'Foreløbig · Forslag er medregnet':'Ugens indkøb')+'</span></div>'+
    (remainingOnly?'<div class="tripSummary"><b>Mangler '+(items.length-done)+'</b><span>I kurven · '+money(week.shopping.budget.cart)+
-     (week.shopping.budget.cartMissing?' + '+week.shopping.budget.cartMissing+' uden pris':'')+'</span></div>':
-   budgetPanel()+marketBar()+'<div class="shopTools">'+btn('pantry','Basisvarer · '+week.shopping.staples.length)+btn('budget','Budget')+btn('addStaple','+ Vare','','weekPrimary')+'</div>'+
+     (week.shopping.budget.cartMissing?' + '+week.shopping.budget.cartMissing+' uden pris':'')+'</span></div>'+comparisonPanel(view):
+   budgetPanel()+comparisonPanel(view)+marketBar()+'<div class="shopTools">'+btn('pantry','Basisvarer · '+week.shopping.staples.length)+btn('budget','Budget')+btn('addStaple','+ Vare','','weekPrimary')+'</div>'+
    (warnings.length?'<p class="weekWarning"><b>Mangler ingredienser</b> '+warnings.join(' / ')+'</p>':'')+
    (assumed.length?'<p class="weekWarning"><b>Ubesvaret · regnet med</b> '+assumed.join(' / ')+'</p>':'')+
    '<p class="weekLead">Tryk på varen for at lægge den i kurven. Tryk på prisen for at rette beløb, afdeling eller lagerstatus.</p>')+
    '<div id="groceries">'+(groups||'<p class="weekLead">'+(remainingOnly?'Ingen varer tilbage på listen.':'Ingen varer mangler. Tilføj en basisvare eller vælg ugens retter.')+'</p>')+
    (!remainingOnly&&stock.length?'<h3>Har hjemme <small>Tæller ikke med</small></h3>'+stock.map(line).join(''):'')+'</div>'+
-   (remainingOnly?'':'<p class="weekLead">Hele varer rundes op efter sammenlægning. Tjek varer uden mængde. Ca. er et skøn ud fra dine egne priser.</p>');
+   (remainingOnly?'':'<p class="weekLead">Hele varer rundes op efter sammenlægning. Tjek varer uden mængde. Skøn bygger på butikspriser eller dine egne priser. Besparelsen gælder kun varer med to priser og er før transport.</p>');
   actions.innerHTML=btn('remaining',remainingOnly?'Vis alle':'Kun mangler')+(visibleItems().length?btn('copy',remainingOnly?'Kopiér':'Kopiér liste','','weekPrimary'):'')
  }
  function shopForm(html,save,remove=false){
@@ -311,11 +367,16 @@ const weekPlanner=(()=>{
   by('lineSection').value=x.customSection
  }
  function shoppingAction(act,n,b){
+  if(act==='groupStores'){byStore=!byStore;draw();return}
   if(act==='remaining'){remainingOnly=!remainingOnly;sheet.scrollTop=0;draw();return}
   const s=week.shopping,openForm=(page,index)=>{
    editing=index;tab=page;sheet.scrollTop=0;draw()
   };
   if(act==='openMarket'){marketBack=tab;openForm('market',null)}
+  if(act==='useIdea'){
+   if(dirty)return note('Gem indkøbsdagen og butikkerne først.');
+   write('offerIdea',{idea:JSON.stringify(s.market.ideas[n])},'Tilføjet til ugeforslaget','menus')
+  }
   if(act==='saveMarket'){
    const trip=by('tripDate');
    if(!trip.value||!trip.checkValidity())return note('Vælg en dag i ugen eller ugen før.');
@@ -346,17 +407,17 @@ const weekPlanner=(()=>{
   }
  }
  async function copyList(){
-  const b=week.shopping.budget,lines=[];
-  for(const section of week.shopping.sections){
-   const rows=visibleItems().filter(x=>x.section===section);
-   if(rows.length)lines.push(section,...rows.map(x=>(x.done?'☑ ':'☐ ')+[x.qty,x.name].filter(Boolean).join(' ')+
-    (x.price===null?'':' · '+(x.entered===null?'ca. ':'')+money(x.price))+(x.quote&&x.entered===null?' · '+quoteText(x.quote):'')),'')
+  const b=week.shopping.budget,view=tripView(),lines=[];
+  for(const group of view.groups){
+   if(group.title)lines.push(group.title+' · '+group.subtotal);
+   for(const {name,items} of group.sections)lines.push(name,...items.map(x=>(x.done?'☑ ':'☐ ')+[x.qty,x.name].filter(Boolean).join(' ')+
+    (x.price===null?'':' · '+(x.entered===null?'ca. ':'')+money(x.price))+(x.quote&&x.entered===null?' · '+quoteText(x.quote):x.store?' · '+x.store:'')),'')
   }
   const warnings=[...body.querySelectorAll('.weekWarning')].map(e=>e.textContent);
   const value=['Indkøb · '+by('editorDay').textContent,body.querySelector('.shopHead span').textContent,
    'Indkøb '+compact(week.shopping.market.date)+' · '+week.shopping.market.stores.join(' og '),
    'Hele listen · varer med pris · '+money(b.total)+' · '+b.missing+' uden pris'+(b.estimated?' · '+b.estimated+' med skøn':''),
-   ...(b.limit===null?[]:['Budget · '+money(b.limit)+' · '+budgetText(b)]),...warnings,'',...lines].join('\n');
+   ...(b.limit===null?[]:['Budget · '+money(b.limit)+' · '+budgetText(b)]),...comparisonRows(view).map(row=>row.join(' · ')),...warnings,'',...lines].join('\n');
   // The trusted LAN page can be HTTP. Keep a selectable copy for that case.
   try{
    await navigator.clipboard.writeText(value);

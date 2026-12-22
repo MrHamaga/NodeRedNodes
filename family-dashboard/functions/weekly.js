@@ -60,6 +60,23 @@ function weekModel(from,now){
 function publicWeek(from,rows){
  explainWeek(rows);
  const {items,shopping}=groceries(from,rows);
+ shopping.market.ideas=offerIdeas(rows);
+ if(shopping.market.enabled){
+  for(const item of items){
+   const q=item.quote;
+   if(!q||!q.offer||item.entered!==null)continue;
+   for(const i of item.days){
+    const row=rows[i];
+    if(!row.leftover&&row.date>=shopping.market.date)
+     row.reasons.push("Tilbud hos "+q.store+" · "+q.key)
+   }
+  }
+  for(const idea of shopping.market.ideas){
+   if(idea.fewer&&idea.picks.every(x=>x.keep)){
+    for(const pick of idea.picks)rows[pick.day].reasons.push("Deler "+idea.offer.key+" med "+["man.","tir.","ons.","tor.","fre.","lør.","søn."][idea.picks.find(x=>x!==pick).day])
+   }
+  }
+ }
  return {from,shopping,routines:routines(),preferences:preferences(),strategy:strategy(),items,rows:rows.map(r=>Object.assign({},r,{recipe:r.recipe?
   {id:r.recipe.id,name:r.recipe.name,minutes:r.recipe.minutes,rev:r.recipe.rev,has:!!r.recipe.ingredients.trim()}:null}))}
 }
@@ -124,6 +141,14 @@ function updateWeek(a){
  if(["market","check","line","need","staple","deleteStaple","budget","defaultBudget"].includes(a.op))
   return updateShopping(a,rows);
  if(!Array.isArray(a.revs)||rows.some((r,i)=>r.rev!==a.revs[i]))return conflict();
+ if(a.op==="offerIdea"){
+  const idea=offerIdeas(rows).find(x=>JSON.stringify(x)===a.idea);
+  if(!idea||!idea.picks.some(x=>!x.keep))return conflict();
+  return saveDays(idea.picks.filter(x=>!x.keep).map(x=>{
+   const row=rows[x.day];
+   return Object.assign({},p[row.date]||blank(row.date),{rev:row.rev+1,proposal:x.id})
+  }))
+ }
  if(a.op==="generate")return saveDays(suggestWeek(rows));
  if(a.op==="replan")return saveDays(suggestWeek(rows,undefined,true));
  if(Number.isInteger(a.day)&&rows[a.day]&&rows[a.day].proposal){

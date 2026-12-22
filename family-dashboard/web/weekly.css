@@ -135,3 +135,23 @@
  .marketRow strong{min-width:92px}
  #planForm input[type=date]{min-width:0}
 }
+.storeCompare{margin:10px 0;padding:10px 12px;border:1px solid #b5d7ca;border-radius:14px;background:#f4faf6;color:#16483a}
+.storeCompare>div:first-child,#groceries .storeTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.storeCompare button{flex-shrink:0}
+.storeCosts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;font-size:14px}
+.storeCosts>div{border-left:2px solid #c0d8ce;padding-left:8px;overflow-wrap:anywhere}
+.storeCosts>div:first-child{border-color:#16715b}
+.storeCosts strong{display:block;font-variant-numeric:tabular-nums;font-size:17px}
+#groceries .storeTitle{grid-column:1/-1;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#154f4a;color:white;font-size:19px}
+#groceries .storeTitle span{font-size:15px;text-align:right}
+@media(max-width:480px){
+ .storeCompare{padding:9px}
+ .storeCosts{gap:4px;font-size:13px}
+ .storeCosts strong{font-size:15px}
+ .storeCosts>div{padding-left:5px}
+}
+.offerIdea{padding:12px 14px;margin:10px 0;border-radius:12px;background:#edf5ee;border:1px solid #c0d8ce;color:#163c39;overflow-wrap:anywhere}
+.ideaMeal{display:grid;grid-template-columns:42px minmax(0,1fr);margin:10px 0}
+.offerIdea small{display:block;color:#365950}
+#planForm .offerIdea p{border-top:1px solid #c0d8ce;padding-top:8px;font-size:14px}
+.offerIdea button{margin-top:5px;width:100%}

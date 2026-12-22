@@ -20,11 +20,50 @@ function pantry(){
 function basket(from){
  return Object.assign({kind:"checks",key:from,rev:0,items:[],stock:[],extra:[],lines:[],limit:null},weekly[from])
 }
+// Compare identical subsets. A single known price can guide the trip but
+// cannot establish a saving. Entered prices carry no store information.
+function compareStores(items){
+ const totals={count:0,mixed:0,Lidl:0,Netto:0,saving:null};
+ for(const item of items){
+  if(!item.store||item.other==null)continue;
+  totals.count++;
+  totals.mixed+=item.price;
+  totals.Lidl+=item.store==="Lidl"?item.price:item.other;
+  totals.Netto+=item.store==="Netto"?item.price:item.other
+ }
+ if(totals.count)totals.saving=Math.min(totals.Lidl,totals.Netto)-totals.mixed;
+ return totals
+}
+function assignStores(items){
+ const ties=[],counts={Lidl:0,Netto:0};
+ for(const item of items){
+  if(item.stock||item.entered!==null)continue;
+  if(item.quote){
+   if(item.alternative&&item.alternative.total===item.price){
+    ties.push(item);continue
+   }
+   item.store=item.quote.store;
+   item.other=item.alternative?item.alternative.total:null
+  }
+  if(item.store)counts[item.store]++
+ }
+ // Put equal prices where more of the trip is already going.
+ const preferred=counts.Netto>counts.Lidl?"Netto":"Lidl";
+ for(const item of ties){
+  if(item.quote.store!==preferred){
+   const tmp=item.quote;item.quote=item.alternative;item.alternative=tmp
+  }
+  item.store=preferred;item.other=item.price
+ }
+}
+function staplesFor(from){
+ const list=basket(from);
+ return pantry().items.filter(x=>x.from===from||x.repeat&&x.from<from||list.extra.includes(x.id))
+}
 function groceries(from,rows){
  const base=pantry(),list=basket(from);
  const market=marketFor(from);
- const extras=base.items.filter(x=>x.from===from||x.repeat&&x.from<from||list.extra.includes(x.id));
- const items=shoppingList(rows,list.items,extras);
+ const items=shoppingList(rows,list.items,staplesFor(from));
  const saved=new Map(list.lines.map(x=>[x.id,x]));
  const past=new Map();
  for(const date of Object.keys(weekly).filter(k=>k<from&&weekly[k].kind==="checks").sort()){
@@ -42,7 +81,12 @@ function groceries(from,rows){
   item.customSection=line?line.section:"";
   item.entered=line?line.price:null;
   if(item.estimate===undefined)item.estimate=past.has(item.id)?past.get(item.id):null;
-  if(item.done&&line&&line.snapshot!=null)item.estimate=line.snapshot;
+  if(item.done&&line&&line.snapshot!=null){
+   item.estimate=line.snapshot;
+   if(line.store&&item.entered===null&&!item.stock){
+    item.store=line.store;item.other=line.other
+   }
+  }
   if(!item.done&&!item.stock){
    item.quote=market.quote(item);
    if(item.quote){
@@ -63,6 +107,11 @@ function groceries(from,rows){
  }
  items.sort((a,b)=>shopSections.indexOf(a.section)-shopSections.indexOf(b.section)||a.name.localeCompare(b.name,"da"));
  const shopping={market:market.info,budget,sections:shopSections,units:stapleUnits,staples:base.items,pantryRev:base.rev,rev:list.rev};
+ assignStores(items);
+ if(market.info.stores.length===2){
+  shopping.comparison=compareStores(items);
+  shopping.remaining=compareStores(items.filter(item=>!item.done))
+ }
  return {items,shopping}
 }
 function updateShopping(a,rows){
@@ -106,26 +155,27 @@ function updateShopping(a,rows){
  }else{
   const item=groceries(a.from,rows).items.find(x=>x.id===a.id);
   if(!item)return conflict();
+  const current=list.lines.find(x=>x.id===item.id);
+  const entry={id:item.id,price:current?current.price:null,section:current?current.section:""};
   if(a.op==="check"){
    if(typeof a.done!=="boolean"||item.stock)return conflict();
-   list.items=list.items.filter(id=>id!==a.id);
-   if(a.done)list.items.push(a.id)
   }else if(a.op==="line"){
    if(a.rev!==list.rev||a.pantryRev!==base.rev)return conflict();
    if(!validMoney(a.price)||typeof a.done!=="boolean"||typeof a.stock!=="boolean"||a.stock&&a.done||a.section!==""&&!shopSections.includes(a.section))return bad();
-   list.lines=list.lines.filter(x=>x.id!==a.id);
-   if(a.price!==null||a.section)list.lines.push({id:a.id,price:a.price,section:a.section});
+   entry.price=a.price;entry.section=a.section;
    list.stock=list.stock.filter(id=>id!==a.id);
-   list.items=list.items.filter(id=>id!==a.id);
-   if(a.done)list.items.push(a.id);
    if(a.stock)list.stock.push(a.id)
   }else return bad()
-  // Keep the estimate at checkout separate from an actual entered price.
-  if(a.done&&item.estimate!==null&&validMoney(item.estimate)){
-   const current=list.lines.find(x=>x.id===item.id);
-   if(!current)list.lines.push({id:item.id,price:null,section:"",snapshot:item.estimate});
-   else if(current.price===null)list.lines=list.lines.map(x=>x===current?Object.assign({},x,{snapshot:item.estimate}):x)
+  list.items=list.items.filter(id=>id!==a.id);
+  if(a.done)list.items.push(a.id);
+  // Freeze both pack totals on checkout, independently of purchase history.
+  // Removing the check also removes the snapshot, even after quotes expire.
+  if(a.done&&entry.price===null&&item.estimate!==null&&validMoney(item.estimate)){
+   entry.snapshot=item.estimate;
+   if(item.store){entry.store=item.store;entry.other=item.other}
   }
+  list.lines=list.lines.filter(x=>x.id!==item.id);
+  if(entry.price!==null||entry.section||entry.snapshot!=null)list.lines.push(entry)
  }
  list.rev++;
  return saveWeekEntry(list)

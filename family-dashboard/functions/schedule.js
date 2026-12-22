@@ -26,6 +26,8 @@ function validBasket(entry){
   (entry.extra===undefined||list(entry.extra,x=>Number.isSafeInteger(x)&&x>0))&&
   (entry.lines===undefined||list(entry.lines,x=>x&&key(x.id)&&validMoney(x.price)&&
     (x.snapshot===undefined||validMoney(x.snapshot))&&
+    (x.store===undefined||["Lidl","Netto"].includes(x.store)&&x.price===null&&x.snapshot!=null&&
+      validMoney(x.other)&&(x.other===null||x.other>=x.snapshot))&&
     (x.section===""||shopSections.includes(x.section))))
 }
 function validSchedule(entry){

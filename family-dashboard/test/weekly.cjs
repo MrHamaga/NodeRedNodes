@@ -352,6 +352,112 @@ function marketTests(){
  console.log('PASS dated Lidl and Netto, whole packs, manual prices, stale cache, Sunday ranking and exclusions')
 }
 marketTests();
+function splitBasket(){
+ weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-27T10:00:00Z');
+ samplePrices();
+ const add=(name,quantity=1,unit='stk')=>assert.equal(post('staple',{rev:get().shopping.pantryRev,id:0,
+  name,quantity,unit,section:'',price:null,repeat:false}),200);
+ add('Kartofler',3,'kg');add('Æg',9);add('Agurk');add('Lime');add('Te');
+ const offer=(store,key,size,price)=>flow.get('market')[store].items.push({
+  store,key,name:key,size,unit:'',price,start:'2026-12-27',end:from,offer:true});
+ offer('Lidl','æg',8,1600);offer('Netto','æg',10,2000);
+ offer('Lidl','agurk',1,700);offer('Netto','agurk',1,700);offer('Netto','lime',1,300);
+}
+function splitTests(){
+ splitBasket();
+ const find=name=>get().items.find(x=>x.name===name);
+ assert.equal(find('Kartofler').store,'Lidl');
+ assert.equal(find('Æg').store,'Netto');
+ assert.equal(find('Agurk').store,'Netto');
+ assert.equal(find('Agurk').quote.store,'Netto');
+ assert.equal(find('Lime').other,null);
+ assert(!find('Te').store);
+ const expected={count:3,mixed:5290,Lidl:6490,Netto:6000,saving:710};
+ assert.deepEqual(get().shopping.comparison,expected);
+ assert.equal(get().shopping.budget.total,5590);assert.equal(get().shopping.budget.missing,1);
+ const id=find('Kartofler').id;
+ assert.equal(post('check',{id,done:true}),200);
+ assert.deepEqual(get().shopping.comparison,expected);
+ assert.deepEqual(get().shopping.remaining,{count:2,mixed:2700,Lidl:3900,Netto:2700,saving:0});
+ restart();
+ assert.equal(find('Kartofler').store,'Lidl');
+ assert.deepEqual(get().shopping.comparison,{count:1,mixed:2590,Lidl:2590,Netto:3300,saving:0});
+ assert.equal(get().shopping.remaining.saving,null);
+ assert.equal(post('check',{id,done:false}),200);
+ assert.equal(post('check',{id,done:true}),200);
+ assert.equal(get().shopping.comparison.saving,null);
+ assert.equal(find('Kartofler').price,null);
+ splitBasket();
+ const edit=(name,changes)=>post('line',{id:find(name).id,rev:get().shopping.rev,pantryRev:get().shopping.pantryRev,
+  price:null,section:'',stock:false,done:false,...changes});
+ assert.equal(edit('Kartofler',{stock:true}),200);
+ assert.equal(edit('Æg',{price:1995}),200);
+ assert(!find('Æg').store);assert(!find('Kartofler').store);
+ assert.deepEqual(get().shopping.comparison,{count:1,mixed:700,Lidl:700,Netto:700,saving:0});
+ assert.equal(post('market',{rev:get().shopping.rev,stores:['Netto'],trip:'2026-12-27',deals:true}),200);
+ assert(!get().shopping.comparison);
+ console.log('PASS store allocation, pack rounding, ties, equal baskets, coverage, checkout snapshots and single-store selection')
+}
+splitTests();
+function offerWeek(){
+ weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-27T10:00:00Z');samplePrices()
+}
+function offerTests(){
+ offerWeek();
+ const ideas=()=>get().shopping.market.ideas;
+ const pair=ideas().find(x=>x.fewer);
+ assert(pair);assert.equal(pair.offer.packs,1);assert.equal(pair.packSaving,905);
+ assert.deepEqual(pair.picks.map(x=>x.id).sort((a,b)=>a-b),[3,13]);
+ const use=idea=>post('offerIdea',{idea:JSON.stringify(idea),revs:get().rows.map(r=>r.rev)});
+ assert.equal(use({...pair,offer:{...pair.offer,price:1}}),409);
+ flow.get('market').Lidl.items[0].end='2026-12-26';
+ assert.equal(use(pair),409);
+ samplePrices();
+ assert.equal(use(pair),200);
+ const w=get();
+ assert.equal(w.rows.filter(x=>x.proposal).length,2);
+ assert(w.rows.filter(x=>x.proposal).every(x=>!x.menu&&x.reasons.some(reason=>reason.includes('Deler kartofler'))));
+ assert.equal(w.items.find(x=>x.name==='kartofler').price,1295);
+ assert.equal(use(pair),409);
+ offerWeek();
+ flow.get('market').Madpris.items[0].price=1500;
+ assert.equal(post('taste',{person:1,rev:0,likes:'',dislikes:'',avoid:'grisekød'}),200);
+ assert(ideas().length&&ideas().every(x=>x.picks.every(p=>p.id!==13)));
+ offerWeek();
+ flow.get('market').Lidl.items[0].size=1000;
+ assert(!ideas().some(x=>x.fewer));
+ offerWeek();
+ assert.equal(post('routine',{person:1,rev:0,items:[routine(0,'Sport')]}),200);
+ assert(ideas().every(x=>x.picks.every(p=>p.day!==0)));
+ flow.get('market').Madpris.items[0].price=1500;
+ const one=ideas().find(x=>x.picks.length===1);
+ assert.equal(use(one),200);
+ const day=one.picks[0].day;
+ assert.equal(post('lock',{day,revs:get().rows.map(r=>r.rev)}),200);
+ const linked=ideas().find(x=>x.fewer);
+ assert(linked.picks.some(x=>x.day===day&&x.keep));
+ assert.equal(use(linked),200);assert(get().rows[day].locked);
+ assert.equal(post('market',{rev:0,stores:['Lidl','Netto'],trip:'2026-12-27',deals:false}),200);
+ assert.deepEqual(ideas(),[]);
+ function rankedPair(enabled){
+  offerWeek();
+  const base=flow.get('recipes')[1];
+  flow.set('recipes',{
+   1:{...base,id:1,name:'Suppe',ingredients:'800 g kartofler'},
+   2:{...base,id:2,name:'Mos',ingredients:'1800 g kartofler'},
+   3:{...base,id:3,name:'Salat',ingredients:'800 g kartofler'}
+  });
+  record(0,{menu:'Suppe',recipeId:1});
+  for(let i=2;i<7;i++)record(i,{home:'2222'});
+  assert.equal(post('market',{rev:0,stores:['Lidl','Netto'],trip:'2026-12-27',deals:enabled}),200);
+  tick('2026-12-27T13:00:00Z');
+  return get().rows[1].proposal
+ }
+ assert.equal(rankedPair(false),2);
+ assert.equal(rankedPair(true),3);
+ console.log('PASS offer recipes, shared packs across days, live revalidation, locked meals, quick nights and exclusions')
+}
+offerTests();
 if(process.argv.includes('--ui'))(async()=>{
  setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
  const browser=await require('playwright').chromium.launch();
@@ -462,6 +568,33 @@ if(process.argv.includes('--ui'))(async()=>{
  await page.evaluate(fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','utf8'));
  await page.evaluate(()=>familieTv.key('Back'));
  assert(await page.isHidden('#overlay'));
+ splitBasket();
+ await page.reload();await page.click('#weeklyPrompt');await page.waitForSelector('.replyCell');await action('shop');
+ await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.listCopy=text}}})});
+ await page.waitForSelector('.storeTitle');
+ await snap('split');
+ await page.setViewportSize({width:390,height:844});await snap('split-phone');
+ assert.match(await page.innerText('.storeCompare'),/Spar ca. 7,10 kr/);
+ assert.equal(await page.locator('.storeTitle').count(),3);
+ await action('copy');
+ const splitCopy=await page.evaluate(()=>window.listCopy);
+ assert.match(splitCopy,/Fordelt · 52,90 kr.[\s\S]*Kun Lidl · 64,90 kr.[\s\S]*Kun Netto · 60 kr./);
+ assert.match(splitCopy,/Lidl · 25,90 kr.[\s\S]*Kartofler[\s\S]*Netto · 30 kr.[\s\S]*Æg[\s\S]*Vælg selv butik[\s\S]*Te/);
+ await action('groupStores');assert.equal(await page.locator('.storeTitle').count(),0);
+ await action('groupStores');
+ await page.locator('.grocery').filter({hasText:'Kartofler'}).locator('[data-week=check]').click();
+ await page.waitForSelector('#groceries [aria-pressed=true]');
+ await action('remaining');assert.match(await page.innerText('.storeCompare'),/Samme pris/);
+ await action('copy');assert(!(await page.evaluate(()=>window.listCopy)).includes('Kartofler'));
+ assert.equal(await page.locator('.storeTitle').first().evaluate(h=>getComputedStyle(h).display),'flex');
+ await snap('split-trip');
+ offerWeek();await page.reload();await page.click('#weeklyPrompt');await page.waitForSelector('.replyCell');
+ await action('menus');await action('openMarket');
+ await page.locator('.offerIdea').first().scrollIntoViewIfNeeded();await snap('offer-pair');
+ assert.match(await page.locator('.offerIdea').first().innerText(),/én pakke mindre/);
+ await action('useIdea');await saved('Tilføjet til ugeforslaget');
+ assert.equal(get().rows.filter(x=>x.proposal).length,2);
+ assert.match(await page.innerText('#weekBody'),/Deler kartofler/);
  assert.deepEqual(errors,[]);
  console.log('PASS weekly attendance, draft approval, shopping, recurring profile entries, mobile layout and TV Back')
  }finally{await browser.close()}
