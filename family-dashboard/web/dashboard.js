@@ -4,7 +4,8 @@ const bg=['#b5dfd0','#f4c2b1','#c4d6f1','#f8da92'],shirts=['#20655f','#973f4a','
 const arrow='<svg class="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const food='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 5v9a6 6 0 0012 0V5M11 5v30M31 35V5q-8 5-7 18h7"/></svg>';
 const missingCook='<svg class="missingCook" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 18v-3a5 5 0 0 1 1-10 7 7 0 0 1 12 0 5 5 0 0 1 1 10v3zM5 19.5h14V21q0 1-1 1H6q-1 0-1-1Z"/><path d="M9.3 8a2.8 2.8 0 1 1 4.1 2.5Q12 11 12 12.5M12 15.4v.1" fill="none" stroke="var(--hat-ink,#282521)" stroke-width="2.1" stroke-linecap="round"/></svg>';
-const needsCook=day=>ready&&online&&!day.cook;
+const needsCook=day=>ready&&online&&!day.cook&&day.home!=='2222';
+let previousCooks=[],reminderHour=-1;
 let pix={};const portraits={};
 function avatar(i,size){if(portraits[people[i]])return '<span class="avatar '+(size||'')+'"><img alt="" src="'+portraits[people[i]]+'"></span>';
  const hair=['<path d="M21 43Q14 15 38 14Q50 4 69 14Q83 20 78 44L71 37 67 28Q41 36 29 30L26 43Z" fill="#624634"/>','<path d="M21 46Q13 11 49 9Q85 9 79 46Q61 41 52 24Q41 40 21 46" fill="#8d512e"/>','<path d="M21 44Q14 30 23 23Q20 11 35 13Q44 2 54 11Q69 4 73 19Q86 18 77 44L71 34Q59 39 52 31Q43 39 30 34L26 44Z" fill="#543328"/>','<path d="M21 46Q13 12 46 12Q66 9 77 28L74 44 66 29Q52 39 26 35L25 46" fill="#82512b"/><path d="M18 32Q18 7 48 7Q74 7 77 28L71 31Z" fill="#315a65"/><path d="M16 32Q53 19 90 30Q87 37 67 34Z" fill="#174049"/>'][i];
@@ -28,6 +29,7 @@ function clock(){
  dashboardTheme.tick(time,p);
  const t=Date.UTC(+p.year,+p.month-1,+p.day);
  if(t!==today){today=t;monday=t-D*index(t);by('date').textContent=desc(t);if(!draft)show('home')}
+ if(reminderHour!==+p.hour){reminderHour=+p.hour;if(ready&&view==='home')render()}
 }
 const replyIcons = [
  '<path d="M3.5 10 12 3l8.5 7v11h-6v-7h-5v7h-6z"/>',
@@ -69,14 +71,16 @@ function replyToday(i,answer){
 }
 function renderSupper(a,who){
  renderMembers(a);
- const title=!ready?'Henter plan…':!a.cook?'Hvem laver mad?':who>=0?chefs[a.cook]+' laver mad':chefs[a.cook];
+ const title=!ready?'Henter plan…':!a.cook?(a.home==='2222'?'Ingen spiser hjemme':'Hvem laver mad?'):who>=0?chefs[a.cook]+' laver mad':chefs[a.cook];
  const menu=a.menu?'<small class="cut dish">'+esc(a.menu)+'</small>':'';
  const summary=!online?'Afventer forbindelse':diners(a).replace('Ubesvaret','4 mangler svar').replace(' ?',' mangler svar');
  by('meal').innerHTML=(who>=0?avatar(who,'mid'):food)+'<span class="grow"><span class="label">Aftensmad i dag</span><strong class="cut">'+title+'</strong>'+menu+'<small class="cut">'+summary+'</small></span>'+arrow;
+ by('todayWheel').hidden=!needsCook(a);
+ if(ready&&online)by('meal').querySelector('.label').textContent=dinnerReminder(a,reminderHour);
  const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online;
  t.disabled=!known;
  t.classList.toggle('missing',needsCook(next));
- t.textContent='I morgen · '+(!known?'Afventer madplan':!next.cook?'Vælg en madansvarlig':chefs[next.cook]+(next.menu?' · '+next.menu:''))
+ t.textContent='I morgen · '+(!known?'Afventer madplan':!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:''))
 }
 function render(){
  const base=start();
@@ -125,11 +129,15 @@ function readPlan(){
   if(s!==serial||b!==start())return;
   connect(status===200&&r&&r.days);
   if(!online){render();return}
-  const changed=!ready||!wasOnline||lastStart!==b||JSON.stringify(data)!==JSON.stringify(r.days);
+  const changed=!ready||!wasOnline||lastStart!==b||JSON.stringify(data)!==JSON.stringify(r.days)||JSON.stringify(previousCooks)!==JSON.stringify(r.previous||[]);
+  previousCooks=r.previous||[];
   ready=true;data=r.days;lastStart=b;if(changed)render()
+  if(draft)refreshCookHelp();
+  checkWheelRequest()
  },b)
 }
 function drawOptions(){
+ refreshCookHelp();
  const choose=(k,i)=>'<button data-do="cook" data-val="'+k+'" class="'+(i>=0?'pick':'opt')+(draft.cook===k?' active':'')+'" aria-pressed="'+(draft.cook===k)+'">'+(i>=0?avatar(i,'sm'):'')+chefs[k]+'</button>';
  by('picks').innerHTML=people.map(choose).join('');by('others').innerHTML=['','takeaway','ude'].map(k=>choose(k,-1)).join('');
  by('attendance').innerHTML=people.map((k,i)=>'<button class="answer a'+draft.home[i]+'" data-do="answer" data-val="'+i+'"><b>'+chefs[k]+'</b> <span>'+states[+draft.home[i]]+'</span></button>').join('');
@@ -140,7 +148,10 @@ function edit(i){
  by('editorDay').textContent=desc(t);by('menu').value=draft.menu;by('error').textContent='';by('save').disabled=false;
  drawOptions();by('overlay').hidden=false;document.body.style.overflow='hidden';document.querySelector('.sheet').scrollTop=0;by('notice').hidden=true
 }
-function closeSheet(){by('overlay').hidden=true;document.body.style.overflow='';draft=null;clock();readPlan()}
+function closeSheet(){
+ if(!by('wheel').hidden){leaveWheel();return}
+ by('overlay').hidden=true;document.body.style.overflow='';draft=null;clock();readPlan()
+}
 function save(){
  if(!draft||saving||by('save').disabled)return;
  draft.menu=by('menu').value.trim();saving=true;serial++;by('save').disabled=true;by('save').textContent='Gemmer…';
@@ -152,9 +163,11 @@ function save(){
  })
 }
 function ping(tap){
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=lyrics22&tap='+(tap||''));x.timeout=5000;
+ const tv=window.familieTv&&!document.hidden;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=wheel23&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload();
+   if(tv&&x.responseText==='wheel')requestTvWheel();
    if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()
  };
  x.send()
@@ -469,7 +482,9 @@ async function pullCalendar(){
   cal=next;calendarFailed=false
  }catch(e){calendarFailed=true}
  finally{clearTimeout(timer)}
- showCalendar()
+ showCalendar();
+ if(ready&&view==='home')render();
+ if(draft)refreshCookHelp()
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullCalendar()});
 pullCalendar();setInterval(()=>{if(!document.hidden)pullCalendar()},60000);

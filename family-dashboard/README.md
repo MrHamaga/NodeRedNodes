@@ -4,6 +4,14 @@ A Danish touchscreen dashboard for four people. It combines meal planning, atten
 
 The home date strip starts today and shows the next six days. It advances at midnight in Copenhagen. The strip and weekly planner show the cook’s avatar on assigned days and a chef’s hat with a question mark when someone still needs to volunteer. Takeaway and Spise ude count as planned and have no icon. Tap a date to edit that day's meal. The week number opens the Monday–Sunday meal planner.
 
+## Madhjulet and dinner reminders
+
+The dinner card prompts for unanswered attendance from 08:00, a cook from 12:00 and a missing menu for an assigned cook from 14:00 until 20:00 Copenhagen time. Set the three start times or disable each under **Tema og billeder** on each device. These are on-screen prompts only. Takeaway, Spise ude and four away replies need no reminder.
+
+Open **Madhjulet** on the home screen or in an unassigned day from today onward. **Forslag** proposes a confirmed diner with the fewest weighted turns. The previous seven planned days count once each and yesterday counts two extra times. **Retfærdigt** uses a weight of 1 divided by one plus this count. **Tilfældigt** gives equal chances. Turn on **Lyd** for a short chime.
+
+The initial selection prefers confirmed diners. If none are available, unanswered profiles can participate. Timed personal appointments overlapping 16:30–18:30 on a fresh calendar start unchecked. Shared or all-day events do not exclude anyone. Tap names to adjust the draw. Away profiles cannot be selected until their attendance changes. **Spring over** removes a winner for the current draw. **Vælg** fills in the day editor. Only **Gem** saves a change, with the usual check for edits on another device.
+
 ## Appearance
 
 **Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.

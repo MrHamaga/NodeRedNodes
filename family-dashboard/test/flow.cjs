@@ -45,6 +45,22 @@ assert.equal(run('Bekræft gemt',pending).statusCode,200);
 assert.equal(write()[0].statusCode,409);
 req.method='GET';
 assert.equal(run('Tjek dag og version',{req})[0].payload.days[meal.date].menu,'Suppe');
+const prior=run('Tjek dag og version',{req:{...req,query:{from:'2026-02-03'}}})[0].payload;
+assert.deepEqual(prior.previous,['','','','','','',meal.cook]);
+assert.deepEqual(prior.days,{});
+const pulse=(ip,headers={},tv='1')=>run('Tjek forbindelse',{req:{
+  query:{v:'wheel23',tv},socket:{remoteAddress:ip},headers
+}}).payload;
+const button={host:'127.0.0.1:1880','x-familie-button':'wheel'};
+assert.equal(pulse('192.0.2.1',button),'ok');
+assert.equal(pulse('127.0.0.1',{...button,origin:'http://example.invalid'}),'ok');
+assert.equal(pulse('127.0.0.1',button),'queued');
+assert.equal(pulse(site.display),'ok');
+assert.equal(pulse('192.0.2.1',{},''),'ok');
+assert.equal(pulse('192.0.2.1'),'wheel');
+assert.equal(pulse('192.0.2.1'),'ok');
+flow.set('wheelUntil',Date.now()-1);
+assert.equal(pulse('192.0.2.1'),'ok');
 run('Kontrollér aftaler',{payload:JSON.stringify({version:1,mode:'time',from:meal.date,
   until:'2026-02-09',at:'2026-02-02T00:00:00Z',events:[[0,meal.date,'2026-02-03','Example']]})});
 assert.equal(run('Familiens kalender',{req}).payload.events[0][3],'');

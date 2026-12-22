@@ -5,10 +5,10 @@ export function createTrigger(launch, now = Date.now) {
   return {
     reconnect() { readyAt = now() + 3000; },
     async press(count) {
-      if (busy || count !== 1 || now() < readyAt) return;
+      if (busy || (count !== 1 && count !== 2) || now() < readyAt) return;
       readyAt = now() + 6000;
       busy = true;
-      try { await launch(); }
+      try { await launch(count); }
       finally { busy = false; }
     }
   };

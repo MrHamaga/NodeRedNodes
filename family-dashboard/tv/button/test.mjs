@@ -6,6 +6,7 @@ import {RemoteKeyCode} from '@kud/androidtv-remote';
 import {dashboardUrl} from '../config.mjs';
 import {validate} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
+import {queueWheel} from './wheel.mjs';
 import {appId, link, networkWake, onConnected} from './wake.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -35,7 +36,7 @@ test('reject invalid addresses and switch settings', () => {
   }
 });
 
-test('ignore stale, disconnected, multiple, overlapping and repeated presses', async () => {
+test('ignore stale, disconnected, unsupported, overlapping and repeated presses', async () => {
   let now = 0, connected = false, calls = 0, release, emit;
   const trigger = createTrigger(() => new Promise(resolve => {calls++; release = resolve;}), () => now);
   const event = {on: cb => {emit = count => cb({totalNumberOfPressesCounted:count});}};
@@ -47,7 +48,7 @@ test('ignore stale, disconnected, multiple, overlapping and repeated presses', a
   trigger.reconnect();
   emit(1);
   now += 3100;
-  emit(2);
+  emit(3);
   assert.equal(calls, 0);
   emit(1);
   now += 8000;
@@ -60,6 +61,22 @@ test('ignore stale, disconnected, multiple, overlapping and repeated presses', a
   await Promise.resolve();
   emit(1);
   assert.equal(calls, 2);
+});
+
+test('only a double press requests the wheel before launch', async () => {
+  let now=0;
+  const actions=[];
+  const trigger=createTrigger(async count=>{
+    if(count===2)await queueWheel(async (url,options)=>{
+      assert.equal(url,'http://127.0.0.1:1880/familie/puls');
+      actions.push(options.headers['X-Familie-Button']);
+      return new Response('queued');
+    });
+    actions.push('show');
+  },()=>now);
+  for(const count of [1,2,3]){now+=7000;await trigger.press(count)}
+  assert.deepEqual(actions,['show','wheel','show']);
+  await assert.rejects(queueWheel(()=>new Response('ok')));
 });
 
 test('release busy state after a failed launch', async () => {

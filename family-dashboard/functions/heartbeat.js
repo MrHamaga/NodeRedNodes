@@ -1,11 +1,27 @@
 const q=msg.req.query||{};
 const ip=String(msg.req.socket.remoteAddress||"").replace(/^::ffff:/,"");
+// Only the Pi's local controller can queue a TV action. No meal is changed.
+const h=msg.req.headers||{};
+if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && h["x-familie-button"]==="wheel"){
+ flow.set("wheelUntil",Date.now()+30000);
+ msg.headers={"Cache-Control":"no-store"};
+ msg.payload="queued";
+ return msg;
+}
+if(q.tv==="1" && q.v==="wheel23" && ip!=="__DISPLAY__"){
+ msg.headers={"Cache-Control":"no-store"};
+ if(flow.get("wheelUntil")>Date.now()){
+   flow.set("wheelUntil",0);
+   msg.payload="wheel";
+   return msg;
+ }
+}
 if (ip==="__DISPLAY__") {
  msg.headers={"X-Familie-Display":"hub"};
  const now=Date.now();flow.set("seen",now);
  if(!q.v)flow.set("legacy",now);
  if(q.tap==="touch"||q.tap==="click"){flow.set("tap",q.tap+" "+new Date(now).toISOString())}
  const tap=flow.get("tap");
- node.status({fill:"green",shape:"dot",text: (q.v==="lyrics22"?"lyrics22":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
+ node.status({fill:"green",shape:"dot",text: (q.v==="wheel23"?"wheel23":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
 }
-msg.payload = q.v && q.v!=="lyrics22"?"reload":"ok";return msg;
+msg.payload = q.v && q.v!=="wheel23"?"reload":"ok";return msg;

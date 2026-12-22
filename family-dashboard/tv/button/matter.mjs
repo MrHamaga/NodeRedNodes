@@ -7,6 +7,7 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {controllerConfig, readCode} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
+import {queueWheel} from './wheel.mjs';
 
 const action = process.argv[2];
 if (!['pair','list','listen'].includes(action)) throw Error('Usage: node matter.mjs pair|list|listen');
@@ -24,7 +25,8 @@ async function pair() {
   }
 }
 
-async function launch() {
+async function launch(count) {
+  if (count === 2) await queueWheel();
   // A separate process bounds the lifetime of reconnects and TV sockets.
   const cli = fileURLToPath(new URL('remote.mjs', import.meta.url));
   const {stdout} = await promisify(execFile)(process.execPath, [cli,'show'], {timeout:25000});

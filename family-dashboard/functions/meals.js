@@ -19,7 +19,12 @@ if(r.method==="GET"){
  let days={};let start=Date.parse(from+"T00:00:00Z");
  for(let i=0;i<7;i++){let k=new Date(start+i*86400000).toISOString().slice(0,10);if(p[k])days[k]=p[k]}
  if(ip==="__DISPLAY__")node.status({fill:"green",shape:"dot",text:"Display · "+new Date().toISOString()});
- return reply(200,{days:days});
+ // Before the requested week, only cook IDs are needed for rotation.
+ const previous=Array.from({length:7},(_,i)=>{
+   const day=p[new Date(start-(7-i)*86400000).toISOString().slice(0,10)];
+   return day?day.cook:"";
+ });
+ return reply(200,{days:days,previous:previous});
 }
 if(!/^application\/json\b/i.test(h["content-type"]||"")||!valid(msg.payload))return reply(400,{error:"Tjek dato og felter"});
 if(flow.get("pending"))return reply(503,{error:"Vent et øjeblik, og prøv igen"});
