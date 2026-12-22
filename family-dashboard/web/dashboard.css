@@ -400,6 +400,8 @@ input{display:block;width:100%;background:#fff;border:1px solid #b5c7be;border-r
 #sound .sLevel input{min-width:50px;width:65px;flex:1;height:32px;accent-color:var(--ink)}
 #sound .sLevel output{min-width:23px;font-weight:700}
 /* Keep the TV cursor in one vertical column across groups and themes. */
+/* Place Stop alle above the first slider, just left of Morgenradio. */
+#sound.tvLevels .sQuick{justify-content:flex-end;padding-right:22%}
 #sound.tvLevels #sGrid{grid-template-columns:minmax(0,1fr)}
 #sound.tvLevels #sGrid::before{content:"← →  Lydstyrke      ↑ ↓  Skift rum";white-space:pre;font-size:17px;font-weight:600;padding:4px 0 8px}
 #sound.tvLevels #sGrid .sCard{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);column-gap:18px}

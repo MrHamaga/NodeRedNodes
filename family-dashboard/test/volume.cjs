@@ -62,6 +62,13 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
    await page.evaluate(remote);
    await open();
    assert.equal(await key('Down',2),first,theme);
+   assert.equal(await key('Up'),'sStop',theme);
+   assert.equal(await key('Right'),'sRadio',theme);
+   assert.equal(await key('Left'),'sStop',theme);
+   assert.equal(await key('OK'),'sNo',theme);
+   assert.match(await page.textContent('#sQuestion'),/Stop alle/);
+   assert.equal(await key('Back'),'sStop',theme);
+   assert.equal(await key('Down'),first,theme);
    assert.equal(await key('Down'),second,theme);
    assert.equal(await key('Down'),third,theme);
    assert.equal(await key('Up',2),first,theme);
