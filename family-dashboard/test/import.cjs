@@ -24,7 +24,7 @@ const server = http.createServer((req,res) => {
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   const host = '127.0.0.1:' + server.address().port;
-  const {nodes,html} = build({...site,server:host});
+  const {nodes,html} = build({...site,server:host,display:'127.0.0.1'});
   const data = root.replaceAll('\\','/');
   for (const n of nodes) {
     if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
@@ -54,7 +54,23 @@ async function main() {
       await wait(300);
     }
     assert.equal((await (await request('')).text()).trim(),html.trim());
-    assert.equal(await (await request('/puls?v=mix4')).text(),'ok');
+    assert.equal(await (await request('/puls?v=mix4')).text(),'reload');
+    assert.equal(await (await request('/puls?v=foto5')).text(),'reload');
+    assert.equal(await (await request('/puls?v=play6')).text(),'reload');
+    assert.equal(await (await request('/puls?v=art7')).text(),'reload');
+    assert.equal(await (await request('/puls?v=theme8')).text(),'reload');
+    assert.equal(await (await request('/puls?v=blue9')).text(),'reload');
+    assert.equal(await (await request('/puls?v=gray10')).text(),'reload');
+    assert.equal(await (await request('/puls?v=hub11')).text(),'reload');
+    assert.equal(await (await request('/puls?v=gray12')).text(),'reload');
+    assert.equal(await (await request('/puls?v=jul13')).text(),'reload');
+    assert.equal(await (await request('/puls?v=season14')).text(),'reload');
+    assert.equal(await (await request('/puls?v=motion15')).text(),'reload');
+    assert.equal(await (await request('/puls?v=days16')).text(),'reload');
+    assert.equal(await (await request('/puls?v=chef18')).text(),'reload');
+    const heartbeat=await request('/puls?v=frame19');
+    assert.equal(await heartbeat.text(),'ok');
+    assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
     assert.deepEqual((await (await request('/fotos')).json()).items,{});
     assert.equal((await (await request('/kalender')).json()).events[0][3],'Example');

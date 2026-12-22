@@ -25,6 +25,10 @@ Jul shares Grå’s layout with a burgundy header and a harbour at dusk. **Pynt*
 
 With both settings on Auto, the fireworks continue when the layout changes to Grå on January 1. Snow drifts slowly down the edges during Jul and Vinter. Nytår alternates small fireworks about 11 seconds apart. Winamp uses only the right edge to leave the clock clear. Decorations stay above the Sonos player, pause behind dialogs and remain still when the device requests reduced motion. The full-screen viewer shows the original photo without decorations.
 
+The configured Nest Hub switches to a full-screen photo frame after two idle minutes on the home screen. Tap anywhere to return. Under **Tema og billeder → Fotoramme**, choose 1, 2, 5 or 10 minutes, or **Fra**. The choice is local to the display and lasts until reload if storage is unavailable. The heartbeat identifies the Hub by the configured display address. Other devices keep their normal layout.
+
+The frame uses the existing local background rotation, clock, weather and next upcoming calendar event. It respects calendar privacy, hides stale appointments and leaves open dialogs alone. With no background photos the dashboard stays visible. Google Photos albums are not synced. Winter and Christmas each use six distinct snow crystals that change between falls, with static crystals for reduced motion.
+
 The Winamp spectrum is decorative. The adjacent meter follows the displayed Sonos group's average volume. All artwork, styles and theme logic are embedded by the existing build. No new routes or external assets are needed.
 
 ## Build and test

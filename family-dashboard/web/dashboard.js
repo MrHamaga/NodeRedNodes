@@ -152,8 +152,12 @@ function save(){
  })
 }
 function ping(tap){
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=mix4&tap='+(tap||''));x.timeout=5000;
- x.onload=()=>{if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload()};x.send()
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=frame19&tap='+(tap||''));x.timeout=5000;
+ x.onload=()=>{
+   if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload();
+   if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()
+ };
+ x.send()
 }
 function autoHome(){clearTimeout(backTimer);if(Math.max(innerWidth,innerHeight)>850&&innerWidth>innerHeight)backTimer=setTimeout(()=>{if(!draft&&!saving&&view!=='home')show('home')},90000)}
 document.addEventListener('touchstart',()=>{autoHome()},{passive:true});

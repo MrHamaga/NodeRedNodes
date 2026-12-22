@@ -7,7 +7,7 @@
 @@gray.css@@
 @@jul.css@@
 @@seasons.css@@
-</style>
+@@idle.css@@</style>
 <script>@@themes.js@@</script></head><body>
 <header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
 <span id="status" role="status">Forbinder</span>
@@ -28,6 +28,10 @@
 <main id="home"><div class="hero">
 @@harbour.svg@@
 @@garland.svg@@
+<button id="wakeHub" hidden aria-label="Vis dashboard">
+  <span id="frameToday"><time id="frameClock"></time><span id="frameWeather"></span><span id="frameDate"></span></span>
+  <span id="frameNext"><span id="frameWhen"></span><span id="frameEvent"></span></span>
+</button>
 <canvas id="pixelScene" width="270" height="71" aria-hidden="true"></canvas>
 <div id="nowPlaying" hidden role="group" aria-label="Sonos">
 <button id="playingInfo" aria-haspopup="dialog" aria-controls="sonosPanel">
@@ -100,6 +104,15 @@
     <option value="summer">Sommer</option>
   </select>
 </label>
+<label id="frameLabel" for="frameDelay" hidden>Fotoramme
+  <select id="frameDelay">
+    <option value="0">Fra</option>
+    <option value="1">Efter 1 minut</option>
+    <option value="2" selected>Efter 2 minutter</option>
+    <option value="5">Efter 5 minutter</option>
+    <option value="10">Efter 10 minutter</option>
+  </select>
+</label>
 <p id="themeStatus" role="status" hidden></p>
 <p>Vælg på din telefon. Små kopier gemmes på din Pi og deles med alle på hjemmenetværket.</p>
 <h2>Baggrunde</h2><p>Vælg ét eller flere fotos fra Google Fotos i telefonens billedvælger. Baggrunden skifter hvert minut. Tryk på billedet for at se det i fuld størrelse.</p>
@@ -113,6 +126,7 @@
 <div id="lightbox" class="overlay" hidden><img alt="Familiens billede" id="largePic"><button class="close" id="hidePic" aria-label="Luk stort billede">×</button><button style="left:12px" id="oldPic" aria-label="Forrige billede">‹</button><button style="right:12px" id="newPic" aria-label="Næste billede">›</button></div><div id="wxView" class="overlay" hidden><section class="sheet" id="detailBox" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
 <div class="bar"><h1 id="wxTitle">Vejret i __CITY__</h1><button class="close" id="wxClose" aria-label="Luk vejret">✕</button></div>
 <div id="nowWx"></div><div id="wxHours"></div><div class="wxByline"><span id="wxInfo"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Afrundede værdier</div></section></div><div id="agenda" class="overlay" hidden><section id="agendaBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle"><div class="bar"><h1 id="calTitle">Familiekalender</h1><button class="close" id="closeAgenda" aria-label="Luk kalender">✕</button></div><div id="calNote"></div><div id="calFilters"></div><div id="calList"></div></section></div><script>dashboardTheme.init();
+@@idle.js@@
 @@dashboard.js@@</script><div id="radioPanel" class="overlay" hidden>
 <section id="radioSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radioHeading">
 <div class="bar"><h1 id="radioHeading">Morgenradio</h1><button class="close" id="radioClose" aria-label="Luk morgenradio">✕</button></div>

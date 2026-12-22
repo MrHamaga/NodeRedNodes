@@ -125,7 +125,26 @@ async function test(nodes,selected){
  assert.deepStrictEqual(run(get,{req}).payload.extra,extra);
  assert.equal(run(pulse,{req}).payload,"ok");
  req.query.v="dag3";assert.equal(run(pulse,{req}).payload,"reload");
- req.query.v="mix4";assert.equal(run(pulse,{req}).payload,"ok");
+ req.query.v="mix4";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="foto5";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="play6";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="art7";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="theme8";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="blue9";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="gray10";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="hub11";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="gray12";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="jul13";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="season14";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="motion15";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="days16";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="chef18";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="frame19";assert.equal(run(pulse,{req}).payload,"ok");
+ assert.equal(run(pulse,{req}).headers,undefined);
+ const hub={...req,socket:{remoteAddress:'::ffff:127.0.0.2'}};
+ const response=new Function('msg','node','flow',pulse.src)({req:hub},{status(){}},ctx);
+ assert.equal(response.headers['X-Familie-Display'],'hub');
+ assert(data.seen);
  const scenario=o=>simulate(handler.src,Object.assign({extra,id:selected[1][1],count:7,prior:5,random:0.6},o));
  const quick=(action,body={},opts={})=>scenario({quick:{action,...body},...opts});
  for(const action of ['pause','play','next']){

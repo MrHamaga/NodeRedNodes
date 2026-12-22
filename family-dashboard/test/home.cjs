@@ -95,9 +95,11 @@ const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TIT
  await page.route('**/familie/fotos?id=b1234567890',r=>r.fulfill({contentType:'image/jpeg',body:portrait}));
  await page.evaluate(()=>updateImages({b1234567890:{v:1}}));
  await page.waitForSelector('.photo.portrait #scenery',{timeout:3000});
+ assert(await page.locator('#frameLabel').evaluate(el=>el.hidden));
  assert.equal(await page.locator('#scenery').evaluate(el=>getComputedStyle(el).objectFit),'contain');
  await page.locator('#scenery').press('Enter');await page.waitForSelector('#largePic');
  await page.click('#hidePic');await page.evaluate(()=>updateImages({}));
+ await require('./idle.cjs')(page,time);
  for(const [width,height] of [[1024,600],[1280,800],[800,480],[390,844],[360,800],[320,640]]){
   await page.setViewportSize({width,height});
   const metrics=await page.evaluate(()=>{
