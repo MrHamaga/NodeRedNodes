@@ -1,0 +1,71 @@
+#home #weeklyPrompt{position:absolute;z-index:3;left:4%;bottom:calc(var(--strip,0px) + 10px);max-width:92%;display:grid;text-align:left;background:#fff2ce;color:#223f38;border-radius:13px;border:1px solid #efcc7f;padding:7px 14px;font-size:clamp(14px,1.55vw,19px);box-shadow:0 3px 14px #18352730}
+#weeklyPrompt span{font-size:.87em}
+.hero.hasPlayer{--strip:65px}
+#home .framing #weeklyPrompt{display:none!important}
+.weekTools,#weekFooter,#weekActions,#weekPager,#weekNav,.shopHead,.routineRow,.routineNames{display:flex;align-items:center;gap:7px}
+#plan .weekTools button,#overlay #weekly button{min-width:0;min-height:44px;background:#edf3ec;color:#143f36;border:1px solid #c9d8cd;border-radius:12px;padding:7px 12px;font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+#plan #weeklyOpen,#overlay #weekly .weekPrimary,#overlay #weekNav [aria-pressed=true]{background:#154f4a;color:white;border-color:#154f4a}
+#plan .routineNote{display:block;color:inherit;font-size:14px}
+#overlay .sheet:has(#weekly:not([hidden])){width:min(980px,100%);background:#faf9f2;color:#123e38;padding:10px 20px 0}
+#overlay .sheet:has(#weekly:not([hidden])) h1{color:#123e38}
+#weekly{font-size:16px;line-height:1.32}
+#weekNav,.routineNames{margin:8px 0}
+#weekNav button,.routineNames button{flex:1}
+#weekFooter,.shopHead,.routineRow{justify-content:space-between}
+#weekFooter{position:sticky;bottom:0;padding:10px 0;background:#faf9f2;z-index:3;border-top:1px solid #cdd9cc;margin-top:8px}
+#weekActions{margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
+#weekAlert:not(:empty),.weekWarning{background:#ffebbe;color:#634019;font-size:14px;padding:7px 10px;margin:6px 0;border-radius:8px}
+#weekAlert:not(:empty){position:sticky;top:0;z-index:2}
+.weekLead{margin:10px 0;font-size:15px}
+.replyGrid{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));align-items:stretch;gap:5px;text-align:center}
+.replyGrid>strong,.weekDate{align-self:center}
+.replyHead,.weekDate{display:grid;gap:2px;min-width:0}
+.weekDate span,#weekly small{font-size:13px;font-weight:400;color:#3e6059}
+#overlay #weekly .replyCell{background:#f8edcf;border-color:#eddbac;color:#604016;display:grid;align-content:center;gap:2px}
+#overlay #weekly [data-reply="1"]{background:#d6eddf;border-color:#a1cdb3;color:#144834}
+#overlay #weekly [data-reply="2"]{background:#e5e9ef;border-color:#cdd5df;color:#485365}
+#overlay #weekly .replyHead button{padding:4px;min-height:38px;font-size:13px}
+#overlay #weekPager button{min-width:40px}
+#weekly .replyCell small{color:inherit;line-height:1.1}
+.weekDish{display:grid;grid-template-columns:54px minmax(0,1fr) 100px;align-items:center;gap:10px;border-top:1px solid #cbd9ce;padding:8px 12px}
+.weekDish.suggested{background:#e6f1e9}
+.weekDish strong,.routineRow b{overflow-wrap:anywhere}
+.weekDish span,.weekDish small,.routineRow small,#groceries small{display:block;font-size:14px}
+#weekly .weekDish small{color:#81511b}
+.shopHead,.routineRow{padding:12px 0}
+.routineRow{border-bottom:1px solid #cdd9cc}
+#groceries,#routineForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#weekly #weekCopy{width:100%;height:130px;padding:10px;font:inherit}
+#overlay #groceries button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:white;min-height:55px}
+#groceries button b{display:grid;place-items:center;width:24px;height:24px;border:2px solid #709387;border-radius:7px}
+#overlay #groceries button[aria-pressed=true]{background:#e2eee2;color:#47675d}
+#groceries [aria-pressed=true] b{background:#155748;color:white}
+#groceries [aria-pressed=true] span{text-decoration:line-through}
+#overlay #routineForm label{color:inherit;min-width:0;margin:6px 0}
+#overlay #routineForm :is(input,select){display:block;font:inherit;width:100%;height:44px;margin-top:6px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:6px}
+@media(min-width:741px) and (max-width:960px){#plan .bar{gap:6px}#plan .weekTools button,#plan #profileCal{padding:6px;font-size:13px}#plan #person{gap:5px;flex-wrap:wrap}}
+@media(max-height:650px){
+ #overlay .sheet:has(#weekly:not([hidden])){padding-top:2px}
+ #weekNav,.weekLead{margin:4px 0}
+ .replyGrid{gap:3px}
+ #overlay #weekly .replyCell{min-height:35px;padding:4px}
+ #weekFooter{margin-top:5px;padding:5px 0}
+ .weekDish{padding:5px 8px}
+}
+@media(max-width:740px){
+ #overlay .sheet:has(#weekly:not([hidden])){padding:6px 9px 0}
+ #weekly,.weekLead,.shopHead{font-size:14px}
+ #weekNav,.routineNames,#weekFooter,#weekPager,#weekActions{gap:4px}
+ #overlay #weekly button,#plan .weekTools button{font-size:13px;padding:5px}
+ #weekNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #plan .weekTools{width:100%}#plan .weekTools button{flex:1}
+ .replyGrid{grid-template-columns:36px repeat(4,minmax(0,1fr));gap:3px}
+ .replyHead b{font-size:12px}
+ #overlay #weekly .replyCell{padding:5px 2px;font-size:12px}
+ #weekly .replyCell small,.weekDate span{font-size:11px}
+ .weekDish{grid-template-columns:34px minmax(0,1fr) 62px;gap:5px;padding:7px 0}
+ .weekDish small,.weekDish span{font-size:12px}
+ #groceries{grid-template-columns:minmax(0,1fr)}
+ #routineForm label:last-child{grid-column:1/-1}
+ #home #weeklyPrompt{font-size:13px;padding:5px 9px}
+}

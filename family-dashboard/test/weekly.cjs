@@ -1,0 +1,153 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {nodes,html}=require('../build.cjs').build();
+const site=require('../site.example.json'),profiles=site.people.map(x=>x.id);
+const functions=new Map(nodes.filter(n=>n.func).map(n=>[n.name,new Function('msg','node','flow','Date',n.func)]));
+let now,serial=0;
+class Clock extends Date{static now(){return now}}
+const flow=new Map(),weeklyLog=[],mealLog=[];
+function run(name,msg){return functions.get(name)(msg,{status(){}},flow,Clock)}
+function restart(){
+ flow.clear();
+ run('Indlæs madplan',{payload:mealLog.join('\n')});
+ run('Indlæs opskrifter',{payload:''});
+ run('Indlæs ugeplan',{payload:weeklyLog.join('\n')});
+ assert(flow.get('ready')&&flow.get('weekData')&&flow.get('recipes'));
+}
+function api(payload,query={},timer=false,fail=false){
+ const req=timer?undefined:{headers:{'x-familie':'1','content-type':'application/json',host:site.server},
+  socket:{remoteAddress:'127.0.0.1'},method:payload?'POST':'GET',query};
+ const result=run('Tjek dag og version',{_msgid:String(++serial),req,payload,topic:timer?'weekly-clock':''});
+ if(!result)return;
+ const [res,meal,,weekly]=result;
+ if(res)return res;
+ const write=meal||weekly;
+ if(fail)write.error={code:'DISK'};else (meal?mealLog:weeklyLog).push(write.payload);
+ return run(meal?'Bekræft gemt':'Bekræft ugeændring',write)
+}
+const tick=stamp=>{now=Date.parse(stamp);api(null,{},true)};
+const from='2026-12-28',days=Array.from({length:7},(_,i)=>new Date(Date.parse(from)+i*86400000).toISOString().slice(0,10));
+const get=()=>api(null,{from,weekly:'1'}).payload;
+const post=(op,fields={})=>api({action:'week',from,op,...fields}).statusCode;
+const record=(i,update)=>assert.equal(api({date:days[i],home:'0000',menu:'',cook:'',rev:0,...update}).statusCode,200);
+const routine=(day,name)=>({name,day,start:'',end:'',skip:true});
+const choices=w=>({revs:w.rows.map(r=>r.rev),choices:w.rows.map(r=>r.proposal?{id:r.proposal,rev:r.recipe.rev,chef:r.chef}:null)});
+function setup(){
+ weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-25T10:00:00Z');
+ assert.equal(post('routine',{person:0,rev:0,items:[routine(0,'Håndbold'),routine(3,'Løb')]}),200);
+ assert.equal(post('routine',{person:2,rev:0,items:[routine(0,'Musik'),routine(1,'Dans')]}),200);
+ assert.equal(post('routine',{person:0,rev:0,items:[]}),409);
+ assert.equal(post('routine',{person:3,rev:0,items:[{...routine(0,'Tennis'),start:'26:10'}]}),400);
+ record(0,{home:'1110'});record(1,{home:'0212'});record(2,{home:'1102',menu:'Pasta med tomat og mozzarella',cook:profiles[1]});
+ record(4,{cook:'takeaway'});record(5,{home:'2222'});
+ assert.equal(api({date:days[6],rev:0,action:'poll',ids:[1,2]}).statusCode,200);
+}
+setup();
+tick('2026-12-27T12:59:59Z');
+assert(!get().rows.some(r=>r.proposal));
+tick('2026-12-27T13:00:00Z');
+const initial=mealLog.length;
+tick('2026-12-27T13:01:00Z');assert.equal(mealLog.length,initial);
+restart();
+const w=get();
+assert.deepEqual(w.rows.map(r=>!!r.proposal),[true,true,false,true,false,false,false]);
+assert.equal(w.rows[0].chef,profiles[1]);assert.equal(w.rows[1].chef,'');
+assert.equal(w.rows[0].portions,4);assert.equal(w.rows[1].portions,2);assert.equal(w.rows[5].portions,0);
+assert(w.rows[0].recipe.minutes<=25);
+assert.equal(new Set(w.rows.filter(r=>r.recipe).map(r=>r.recipe.id)).size,4);
+assert(w.rows[6].poll);
+assert.equal(post('swap',{day:0,...choices(w)}),200);
+assert.notEqual(get().rows[0].proposal,w.rows[0].proposal);
+assert.equal(post('approve',choices(w)),409);
+const edit={day:0,person:3,before:'0',value:'2'};
+assert.equal(post('answers',{edits:[edit]}),200);
+assert.equal(post('answers',{edits:[{...edit,day:1,person:0},edit]}),409);
+assert.equal(get().rows[1].home,'0212');
+assert.equal(get().rows[0].portions,3);
+assert.equal(post('approve',choices(get())),200);restart();
+assert.equal(get().rows[0].cook,profiles[1]);assert.equal(get().rows[0].home,'1112');
+assert.equal(get().rows[2].menu,'Pasta med tomat og mozzarella');
+assert.equal(get().rows[6].poll,true);
+const first=get().items[0];
+assert.equal(post('check',{id:first.id,done:true}),200);
+restart();assert.equal(get().items[0].done,true);
+assert.equal(post('check',{id:'fake',done:true}),409);
+const shop=new Function(fs.readFileSync('functions/recipes.js','utf8')+fs.readFileSync('functions/shopping.js','utf8')+'\nreturn shoppingList;')();
+const rows=['500 g ris\n2 dl mælk\n1 dåse majs\n1/2 løg\nSalt','1 kg Ris\n0,4 l mælk\n1 dåse majs\n1 løg\nsalt'].map(ingredients=>({recipe:{servings:4,ingredients},portions:2}));
+const find=(items,name)=>items.find(item=>item.name===name);
+const items=shop(rows,[]);
+assert.equal(items.length,5);
+assert.equal(find(items,'ris').qty,'750 g');
+assert.equal(find(items,'majs').qty,'1 dåse');
+assert.equal(find(items,'mælk').qty,'300 ml');
+assert.equal(find(items,'løg').qty,'1 stk.');
+assert.equal(find(shop([rows[0]],[find(items,'ris').id]),'ris').done,false);
+mealLog.length=0;restart();
+tick('2027-03-28T11:59:00Z');assert.equal(mealLog.length,0);
+tick('2027-03-28T12:00:00Z');assert.equal(Object.keys(flow.get('dinners')).length,7);
+assert.ok(flow.get('dinners')['2027-03-29'].proposal);
+console.log('PASS Copenhagen schedule and DST, protected days, swaps, attendance, conflicts, cook exclusions, portions and shared shopping');
+if(process.argv.includes('--ui'))(async()=>{
+ setup();now=Date.parse('2026-12-27T10:00:00Z');
+ const browser=await require('playwright').chromium.launch();
+ const errors=[];
+ try{
+ const page=await browser.newPage({viewport:{width:1024,height:600},timezoneId:'Europe/Copenhagen'});
+ page.setDefaultTimeout(5000);
+ page.on('pageerror',err=>errors.push(String(err)));
+ await page.clock.setFixedTime(new Date(now));
+ await page.route('**/*',route=>{
+  const req=route.request(),url=new URL(req.url()),p=url.pathname;
+  if(p==='/familie')return route.fulfill({contentType:'text/html',body:html});
+  if(p.endsWith('puls'))return route.fulfill({body:'ok'});
+  if(p.endsWith('fotos'))return route.fulfill({json:{items:{}}});
+  if(p.endsWith('kalender'))return route.fulfill({json:{mode:'off'}});
+  if(p.endsWith('madplan')){
+   const res=api(req.method()==='POST'?req.postDataJSON():null,Object.fromEntries(url.searchParams));
+   return route.fulfill({status:res.statusCode,json:res.payload})
+  }
+  return route.fulfill({status:404,body:''})
+ });
+ const action=name=>page.locator('[data-week="'+name+'"]').first().click();
+ const saved=async name=>page.waitForSelector('#weekAlert:text("'+name+'")');
+ const snap=async label=>{
+  assert(await page.evaluate(()=>{const s=document.querySelector('#overlay .sheet');return s.scrollWidth<=s.clientWidth+1}));
+  if(process.env.PREVIEW)await page.screenshot({path:'dist/week-'+label+'.png'})
+ };
+ await page.goto('http://127.0.0.1/familie');
+ await page.waitForSelector('#weeklyPrompt');
+ await snap('home');
+ await page.click('#weeklyPrompt');await page.waitForSelector('.replyCell');
+ assert.match(await page.innerText('#weekBody'),/Håndbold/);
+ await snap('attendance');
+ await page.setViewportSize({width:390,height:844});await snap('phone');
+ await action('fill');await action('saveAnswers');await saved('Svar gemt');
+ assert.equal(get().rows[1].home,'1212');
+ assert.equal(get().rows[5].home,'2222');
+ await action('menus');await action('generate');await saved('Ugeforslag klar');
+ await page.setViewportSize({width:800,height:480});await snap('small');
+ await page.setViewportSize({width:1280,height:720});await snap('draft');
+ await action('swap');await saved('Retten er skiftet');
+ await action('approve');await saved('Ugeplan gemt');
+ await action('shop');await page.waitForSelector('#groceries button');
+ await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.listCopy=text}}})});
+ await action('copy');assert.match(await page.evaluate(()=>window.listCopy),/Indkøb · Uge 53[\s\S]*penne/);
+ await snap('shop');await action('check');
+ await page.waitForSelector('#groceries [aria-pressed=true]');
+ assert.equal(get().items[0].done,true);
+ await page.click('#overlay .close');
+ await page.click('.member .who');await page.click('#routineOpen');
+ await page.waitForSelector('.routineRow');
+ await action('add');await page.fill('#activityName','Tennis');
+ await page.selectOption('#activityDay','4');
+ await page.fill('#activityStart','17:00');await action('saveRoutine');await saved('Aftalen er gemt');
+ await snap('routine');
+ restart();assert.equal(get().routines[0].items[2].name,'Tennis');
+ await page.evaluate(fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','utf8'));
+ await page.evaluate(()=>familieTv.key('Back'));
+ assert(await page.isHidden('#overlay'));
+ assert.deepEqual(errors,[]);
+ console.log('PASS weekly attendance, draft approval, shopping, recurring profile entries, mobile layout and TV Back')
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

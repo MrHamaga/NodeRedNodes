@@ -27,6 +27,7 @@ async function main() {
   const {nodes,html} = build({...site,server:host,display:'127.0.0.1'});
   const data = root.replaceAll('\\','/');
   for (const n of nodes) {
+    if(n.type==='inject'&&n.topic==='weekly-clock'){n.once=false;n.repeat=''}
     if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
     if (n.type === 'exec') {
       write('photos.cjs', n.command.slice(9,-1).replace(site.dataDir,data));
@@ -39,6 +40,7 @@ async function main() {
     events:[[0,date,'2026-02-03','Example']],from:date,until:'2026-02-08'}));
   write('familie-madplan-v1.jsonl','');
   write('familie-opskrifter-v1.jsonl','');
+  write('familie-uge-v1.jsonl','');
   write('flows.json', JSON.stringify(nodes));
   RED.init(server,{userDir:root,flowFile:'flows.json',httpAdminRoot:false,disableEditor:true,
     functionExternalModules:false,logging:{console:{level:'warn'}},diagnostics:{enabled:false}});
@@ -76,7 +78,8 @@ async function main() {
     assert.equal(await (await request('/puls?v=wheel23')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
-    const heartbeat=await request('/puls?v=recipes25');
+    assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
+    const heartbeat=await request('/puls?v=weekly26');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
@@ -106,6 +109,23 @@ async function main() {
     const vote=await (await request('/madplan',{date:'2026-02-03',action:'vote',pollId:poll.day.poll.id,person:0,choice:1})).json();
     assert.deepEqual(vote.day.poll.votes,[1,-1,-1,-1]);
     assert.equal(JSON.parse(fs.readFileSync(path.join(root,'familie-opskrifter-v1.jsonl'),'utf8')).name,recipe.name);
+    const from='2035-01-01';
+    const week=async()=> (await request('/madplan?weekly=1&from='+from)).json();
+    const change=(op,data)=>request('/madplan',{action:'week',from,op,...data});
+    const activity={name:'Motion',start:'',end:'',day:0,skip:true};
+    assert.equal((await change('routine',{person:0,rev:0,items:[activity]})).status,200);
+    const edits=[0,1].map(day=>({day,person:0,before:'0',value:'1'}));
+    assert.equal((await change('answers',{edits})).status,200);
+    assert.equal((await change('generate',{revs:(await week()).rows.map(r=>r.rev)})).status,200);
+    const model=await week();
+    assert.equal(model.rows[0].chef,'');assert.equal(model.rows[1].chef,id);
+    assert.equal(model.rows.filter(r=>r.proposal).length,7);
+    assert.equal((await change('check',{id:model.items[0].id,done:true})).status,200);
+    assert((await week()).items[0].done);
+    for(const file of ['familie-madplan-v1.jsonl','familie-uge-v1.jsonl']){
+      const entries=fs.readFileSync(path.join(root,file),'utf8').trim().split('\n').map(line=>JSON.parse(line));
+      assert.equal(entries.length,file.includes('madplan')?12:2);
+    }
     console.log('PASS imported example and exercised all eight routes on loopback');
   } finally { await RED.stop(); }
 }

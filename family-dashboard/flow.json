@@ -202,9 +202,12 @@
       ],
       [
         "da54b04d00000044"
+      ],
+      [
+        "da54b04d00000051"
       ]
     ],
-    "outputs": 3,
+    "outputs": 4,
     "noerr": 0,
     "z": "da54b04d00000000",
     "source": "meals.js"
@@ -693,6 +696,43 @@
     "id": "da54b04d00000046", "type": "catch", "name": "Fejl på opskrift",
     "x": 625, "y": 280, "wires": [["da54b04d00000045"]],
     "scope": ["da54b04d00000044"], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000047", "type": "inject", "name": "Ugeforslag · søndag kl. 14",
+    "x": 180, "y": 670, "wires": [["da54b04d00000012"]],
+    "once": true, "onceDelay": 5, "repeat": "60", "topic": "weekly-clock", "payloadType": "date", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000048", "type": "inject", "name": "Ved start · ugeplan",
+    "x": 155, "y": 1740, "wires": [["da54b04d00000049"]],
+    "once": true, "onceDelay": 0.4, "payloadType": "date", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000049", "type": "file in", "name": "Læs ugeplan",
+    "x": 400, "y": 1740, "wires": [["da54b04d00000050"]],
+    "filename": "__DATA__/familie-uge-v1.jsonl", "format": "utf8", "chunk": false,
+    "sendError": true, "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000050", "type": "function", "name": "Indlæs ugeplan",
+    "x": 685, "y": 1740, "wires": [], "outputs": 0, "source": "load-week.js",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000051", "type": "file", "name": "Gem ugeændring",
+    "x": 625, "y": 1850, "wires": [["da54b04d00000052"]],
+    "filename": "__DATA__/familie-uge-v1.jsonl", "appendNewline": true,
+    "createDir": false, "overwriteFile": "false", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000052", "type": "function", "name": "Bekræft ugeændring",
+    "x": 880, "y": 1850, "wires": [["da54b04d00000015"]], "outputs": 1,
+    "source": "save-week.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000053", "type": "catch", "name": "Fejl på ugeplan",
+    "x": 625, "y": 1910, "wires": [["da54b04d00000052"]],
+    "scope": ["da54b04d00000051"], "z": "da54b04d00000000"
   },
   {
     "id": "da54b04d00000040",

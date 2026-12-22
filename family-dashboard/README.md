@@ -22,6 +22,18 @@ On a day without a menu, **Afstemning** lets you select two or three dishes or u
 
 Each day stores its active ballot in the meal log. Recipes are saved separately in `familie-opskrifter-v1.jsonl`. Keep both files private and back them up together. The recipe book loads only when opened and uses the existing meal endpoint.
 
+## Next week's dinners and shopping
+
+From Friday through Sunday the home screen shows a shortcut to the following Monday–Sunday week. Open **Madplan → Ugeplan og indkøb** any time, then use **Næste uge** to look ahead. On **Deltagelse**, tap each reply or use **Resten hjemme** under one name to fill only their unanswered days. **Gem svar** shares the changes. Replies are due Sunday at 12:00 Copenhagen time. Late changes are welcome.
+
+The Pi checks every minute and drafts missing meals from Sunday at 14:00, with a catch-up window until Monday at 08:00. No screen needs to stay open. **Lav ugeforslag** lets you plan earlier. The planner preserves confirmed menus, cooks, open polls, meals out, takeaway and nights when everyone is away. It favours variety, recent cooking history and quick meals on busy days. Only confirmed diners without cooking conflicts are suggested as cooks. Review the proposed cooks and dishes on **Ugeforslag**, use **Skift ret** where needed and approve the proposals together. A day without an eligible cook stays unassigned.
+
+Select a person's name and open **Faste aftaler** to add, edit or remove weekly activities. Times are optional. **Spring over som kok** excludes that person from automatic suggestions on that weekday. Attendance remains a separate choice. Activities are stored on the Pi and displayed in the weekly planner.
+
+**Indkøb** includes the draft and confirmed meals. Unknown diners count as one portion each and are listed by name. Takeaway, meals out and all-away days need no groceries. Missing recipes, empty ingredient lists and open votes are flagged for review. Use one ingredient per line, for example `300 g ris` or `2 dl mælk`. Compatible quantities combine before whole items are rounded up. Free text needs a manual check. Tick items to share progress on the home network. **Kopiér liste** makes a snapshot to take to the store.
+
+For an existing installation, back up the flow and all three logs. The weekly timer, file nodes and fourth meal-function output must be installed with the page and matching heartbeat. Day drafts stay in the meal log. Recurring activities and shopping checkmarks are private to `familie-uge-v1.jsonl`. Create this file empty on first installation.
+
 ## Appearance
 
 **Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
@@ -81,7 +93,7 @@ node test/import.cjs
 | `functions/` | Node-RED function bodies and the local photo directory listing script |
 | `sonos/` | Function bodies for a separate, existing SmartSettings integration |
 | `site.example.json` | Public example settings |
-| `dist/example/flows.json` | Importable dashboard tab with 47 nodes |
+| `dist/example/flows.json` | Importable dashboard tab with 54 nodes |
 | `dist/example/sonos-functions.json` | Named function bodies for manual integration |
 | `dist/example/dashboard.html` | Assembled template for inspection. Live data requires the dashboard routes. |
 

@@ -8,13 +8,18 @@ function valid(a){return a&&dateOK(a.date)&&Number.isSafeInteger(a.rev)&&a.rev>=
  ["","__KEY0__","__KEY1__","__KEY2__","__KEY3__","takeaway","ude"].indexOf(a.cook)>=0&&
  typeof a.menu==="string"&&a.menu.length<=90&&!/[\x00-\x1f\x7f]/.test(a.menu)&&
  typeof a.home==="string"&&/^[012]{4}$/.test(a.home)}
+const p=flow.get("dinners")||{};
+const recipes=flow.get("recipes");
+// @weekly
+if(!msg.req){
+ if(msg.topic==="weekly-clock")return autoWeek(Date.now());
+ return
+}
 const r=msg.req,h=r.headers,ip=(r.socket.remoteAddress||"").replace(/^::ffff:/,"");
 function reply(status,data){msg.statusCode=status;msg.payload=data;return [msg,null]}
 if(!/^__NETWORK__\d{1,3}$/.test(ip)||h.host!=="__HOST__"||h["x-familie"]!=="1"||
  (h.origin&&h.origin!=="http://__HOST__"))return reply(403,{error:"Kun på hjemmenetværket"});
 if(!flow.get("ready"))return reply(503,{error:"Madplanen er ikke klar"});
-let p=flow.get("dinners")||{};
-const recipes=flow.get("recipes");
 function unavailable(){return reply(503,{error:"Opskrifterne er ikke klar"})}
 function conflict(){return reply(409,{error:"Planen er ændret. Tjek den og prøv igen."})}
 function encode(item){
@@ -23,6 +28,11 @@ function encode(item){
 if(r.method==="GET"){
  const from=r.query.from;
  if(!dateOK(from))return reply(400,{error:"Dato"});
+ if(r.query.weekly==="1"){
+  if(!mondayOK(from))return reply(400,{error:"Vælg en mandag"});
+  if(!weekly||!recipes)return unavailable();
+  return reply(200,publicWeek(from,weekModel(from,Date.now())))
+ }
  if(r.query.book==="1"){
   if(!recipes)return unavailable();
   const last=new Map();
@@ -42,7 +52,8 @@ if(r.method==="GET"){
    const day=p[new Date(start-(7-i)*86400000).toISOString().slice(0,10)];
    return day?day.cook:"";
  });
- return reply(200,{days:days,previous:previous});
+ const next=dayKey(start+(7-(new Date(start).getUTCDay()+6)%7)*dayMs);
+ return reply(200,{days:days,previous:previous,routines:routines(),upcoming:attendance(next)});
 }
 const a=msg.payload;
 if(!/^application\/json\b/i.test(h["content-type"]||"")||!a)return reply(400,{error:"Tjek dato og felter"});
@@ -60,8 +71,9 @@ if(a.action==="recipe"){
  msg.recipe=item;msg.payload=encode(item);flow.set("recipePending",msg._msgid);
  return [null,null,msg]
 }
-if(!dateOK(a.date))return reply(400,{error:"Tjek dato"});
 if(flow.get("pending"))return reply(503,{error:"Vent et øjeblik, og prøv igen"});
+if(a.action==="week")return updateWeek(a);
+if(!dateOK(a.date))return reply(400,{error:"Tjek dato"});
 const day=p[a.date]||{date:a.date,cook:"",menu:"",home:"0000",rev:0};
 const value=Object.assign({},day,{rev:day.rev+1});
 if(a.action==="vote"){
@@ -85,9 +97,11 @@ if(a.action==="vote"){
  }else{
   if(a.action||!valid(a))return reply(400,{error:"Tjek dato og felter"});
   value.cook=a.cook;value.home=a.home;value.menu=a.menu.trim();
+  if(day.menu!==value.menu)delete value.recipeId;
   if(value.menu||value.cook==="takeaway"||value.cook==="ude")delete value.poll;
  }
 }
+if(value.menu||value.poll||value.cook==="takeaway"||value.cook==="ude"||value.home==="2222")delete value.proposal;
 flow.set("pending",msg._msgid);
 msg.entry=value;
 msg.payload=encode(value);

@@ -28,6 +28,7 @@ function dinnerReminder(day,hour){
  return label
 }
 function dinnerConflict(date,i){
+ if(regular[i]&&regular[i].items.some(a=>a.day===index(Date.parse(date))&&a.skip))return true;
  if(calendarFailed||!['time','titles'].includes(cal.mode)||Date.now()-Date.parse(cal.at)>30*3600000)return false;
  const local=stamp=>{
   const p={};
@@ -208,12 +209,14 @@ by('todayWheel').onclick=()=>{if(!saving&&!draft&&ready&&online){edit(0);openWhe
 // Wait for fresh meals and never discard an open draft or interrupt a write.
 let wheelDeadline=0;
 function requestTvWheel(){
+ if(weekOpen())return;
  wheelDeadline=Date.now()+25000;
  if(!by('wakeHub').hidden)by('wakeHub').click();
  if(draft){wheelDeadline=0;openWheel();return}
  if(view!=='home')show('home');else readPlan()
 }
 function checkWheelRequest(){
+ if(weekOpen())return;
  if(!wheelDeadline||document.hidden||Date.now()>wheelDeadline||busy||saving||!window.familieTv)return;
  if(draft){wheelDeadline=0;openWheel();return}
  for(let i=0;i<4&&document.querySelector('.overlay:not([hidden])');i++){
