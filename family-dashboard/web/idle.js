@@ -1,5 +1,12 @@
-// Only the heartbeat from the configured display enables this mode.
-function enablePhotoFrame() {
+// The TV app injects its remote and cursor together after the page loads.
+// The Nest Hub is identified separately by the dashboard heartbeat.
+const tvReady=new MutationObserver(()=>{
+  if(window.familieTv)enablePhotoFrame(window.familieTv)
+});
+tvReady.observe(document.body,{childList:true});
+
+function enablePhotoFrame(remote) {
+  tvReady.disconnect();
   const label=by('frameLabel'), delay=by('frameDelay');
   if(!label.hidden)return;
   label.hidden=false;
@@ -18,6 +25,7 @@ function enablePhotoFrame() {
   };
 
   const wake=by('wakeHub'), hero=wake.parentElement, photo=by('scenery');
+  const cursor=remote && by('tv-cursor');
   let lastAction=Date.now(), stamp='', lastCalendar;
   function reset(){lastAction=Date.now()}
   function leave(){
@@ -25,7 +33,19 @@ function enablePhotoFrame() {
     if(wake.hidden)return;
     hero.classList.remove('framing');
     wake.hidden=true;
+    if(cursor)cursor.style.visibility='';
+    if(remote)remote.selected?.focus({preventScroll:true});
     stamp='';
+  }
+  if(remote){
+    // Android calls key() directly, bypassing DOM keydown events.
+    const key=remote.key;
+    remote.key=action=>{
+      reset();
+      if(wake.hidden)return key(action);
+      leave();
+      return true
+    };
   }
   // Keep the full-screen button in place through pointer-up so no tap
   // can land on a dinner reply, player control or the photo viewer.
@@ -72,6 +92,7 @@ function enablePhotoFrame() {
       if(Date.now()-lastAction<Number(delay.value)*60000)return;
       hero.classList.add('framing');
       wake.hidden=false;
+      if(cursor)cursor.style.visibility='hidden';
       wake.focus({preventScroll:true});
     }
     caption()

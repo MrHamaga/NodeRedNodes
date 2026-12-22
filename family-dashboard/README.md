@@ -25,7 +25,9 @@ Jul shares Grå’s layout with a burgundy header and a harbour at dusk. **Pynt*
 
 With both settings on Auto, the fireworks continue when the layout changes to Grå on January 1. Snow drifts slowly down the edges during Jul and Vinter. Nytår alternates small fireworks about 11 seconds apart. Winamp uses only the right edge to leave the clock clear. Decorations stay above the Sonos player, pause behind dialogs and remain still when the device requests reduced motion. The full-screen viewer shows the original photo without decorations.
 
-The configured Nest Hub switches to a full-screen photo frame after two idle minutes on the home screen. Tap anywhere to return. Under **Tema og billeder → Fotoramme**, choose 1, 2, 5 or 10 minutes, or **Fra**. The choice is local to the display and lasts until reload if storage is unavailable. The heartbeat identifies the Hub by the configured display address. Other devices keep their normal layout.
+Select the home photo to start a full-screen slideshow immediately. On the TV, highlight the photo and press OK. Photos advance every minute and loop. Use the arrows to change photos or tap the picture, press Escape or use the TV Back button to return. Photos opened from **Tema og billeder** remain individual previews.
+
+The Familie TV app and the configured Nest Hub switch to a full-screen photo frame after two idle minutes on the home screen. Tap anywhere or press a direction, OK or Back to return. The first press only wakes the dashboard. Under **Tema og billeder → Fotoramme**, choose 1, 2, 5 or 10 minutes, or **Fra**. The choice is local to the display and lasts until reload if storage is unavailable. The dashboard detects the TV app through its remote controls. The heartbeat identifies the Hub by the configured display address. Other devices keep their normal layout.
 
 The frame uses the existing local background rotation, clock, weather and next upcoming calendar event. It respects calendar privacy, hides stale appointments and leaves open dialogs alone. With no background photos the dashboard stays visible. Google Photos albums are not synced. Winter and Christmas each use six distinct snow crystals that change between falls, with static crystals for reduced motion.
 
@@ -89,7 +91,7 @@ For an existing integration, `get` and `set` read and validate settings, `save` 
 
 Each person can save up to 20 playlists. Starting a playlist replaces the selected group's queue after Sonos accepts the new tracks. The controller picks a random first track and checks shuffle without repeat. It never writes to the Spotify library.
 
-The first two configured rooms are the default playback target when they form an exact group. If they are split or grouped with other speakers, choose a room manually. The home screen checks Sonos every 12 seconds while visible. It shows the preferred pair when playing, otherwise the first playing group. Pausing from the strip keeps that group available to resume. Tap the track for individual room controls or the photo for the full-screen viewer.
+The first two configured rooms are the default playback target when they form an exact group. If they are split or grouped with other speakers, choose a room manually. The home screen checks Sonos every 12 seconds while visible. It shows the preferred pair when playing, otherwise the first playing group. Pausing from the strip keeps that group available to resume. Tap the track for individual room controls or the home photo to start the slideshow.
 
 The strip uses the displayed group's transport controls. Unsupported commands are disabled. The volume buttons adjust each member by two points and show the rounded average where space allows. Use the full Sonos panel to raise levels above 40. Changing group membership or volume outside the dashboard can invalidate a pending adjustment.
 

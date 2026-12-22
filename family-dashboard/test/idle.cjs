@@ -79,5 +79,5 @@ module.exports=async function checkFrame(page,time){
   await page.evaluate(()=>localStorage.removeItem('familie.frameMinutes'));
   await advance(0);await page.reload();await page.waitForSelector('#tomorrow.missing');
   assert(await page.locator('#frameLabel').evaluate(el=>el.hidden));
-  console.log('PASS Hub-only idle frame, timer, editor, wake, rotation, heartbeat and privacy');
+  console.log('PASS Nest Hub idle frame, timer, editor, wake, rotation, heartbeat and privacy');
 };

@@ -6,6 +6,6 @@ if (ip==="__DISPLAY__") {
  if(!q.v)flow.set("legacy",now);
  if(q.tap==="touch"||q.tap==="click"){flow.set("tap",q.tap+" "+new Date(now).toISOString())}
  const tap=flow.get("tap");
- node.status({fill:"green",shape:"dot",text: (q.v==="frame19"?"frame19":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
+ node.status({fill:"green",shape:"dot",text: (q.v==="tvframe21"?"tvframe21":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
 }
-msg.payload = q.v && q.v!=="frame19"?"reload":"ok";return msg;
+msg.payload = q.v && q.v!=="tvframe21"?"reload":"ok";return msg;

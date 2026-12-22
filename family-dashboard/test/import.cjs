@@ -68,7 +68,9 @@ async function main() {
     assert.equal(await (await request('/puls?v=motion15')).text(),'reload');
     assert.equal(await (await request('/puls?v=days16')).text(),'reload');
     assert.equal(await (await request('/puls?v=chef18')).text(),'reload');
-    const heartbeat=await request('/puls?v=frame19');
+    assert.equal(await (await request('/puls?v=frame19')).text(),'reload');
+    assert.equal(await (await request('/puls?v=slides20')).text(),'reload');
+    const heartbeat=await request('/puls?v=tvframe21');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);

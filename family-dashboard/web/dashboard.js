@@ -152,7 +152,7 @@ function save(){
  })
 }
 function ping(tap){
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=frame19&tap='+(tap||''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=tvframe21&tap='+(tap||''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload();
    if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()
@@ -187,7 +187,8 @@ new ResizeObserver(sun).observe(by('land'));
 window.addEventListener("resize",sun);clock();sun();ping();setInterval(clock,1000);setInterval(()=>{if(!document.hidden)readPlan()},10000);setInterval(()=>ping(),15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();readPlan();ping()}});
 const sets=()=>Object.keys(pix).filter(k=>k[0]==='b').sort(), pictureUrl='/familie/fotos';
-let shown='',busy=false,chooseKey='',viewer='',imageSeq=0,listing=false,fullTimer,rotateTimer;
+const photoInterval=60000;
+let shown='',busy=false,chooseKey='',viewer='',slideshow=false,imageSeq=0,listing=false,fullTimer,rotateTimer;
 const objectURLs={},imageReq={};
 function pMessage(s,bad){by('picReport').textContent=s;by('picReport').className=bad?'bad':''}
 async function callPhoto(a){
@@ -214,7 +215,7 @@ function portraitRefresh(){
  }
  render();if(draft)drawOptions();if(!by("pictures").hidden)paintGallery()
 }
-function rotateLater(){clearTimeout(rotateTimer);rotateTimer=setTimeout(()=>{if(!by('lightbox').hidden||document.hidden||view!=='home'){rotateLater();return}const ids=sets();scenery(ids[(ids.indexOf(shown)+1)%ids.length])},60000)}
+function rotateLater(){clearTimeout(rotateTimer);rotateTimer=setTimeout(()=>{if(!by('lightbox').hidden||document.hidden||view!=='home'){rotateLater();return}const ids=sets();scenery(ids[(ids.indexOf(shown)+1)%ids.length])},photoInterval)}
 async function scenery(k){
  const seq=++imageSeq;const im=by('scenery');rotateLater();
  if(!k){shown='';im.hidden=true;im.removeAttribute('src');im.parentNode.classList.remove('photo');sun();sweep();return}
@@ -309,14 +310,32 @@ by('pictureBox').addEventListener('click',async e=>{
  busy=true;
  try{let r=await callPhoto({action:'remove',id:k,rev:pix[k].v});updateImages(r.items);pMessage('Den lokale kopi er fjernet.')}catch(err){pMessage(err.message,true)}finally{busy=false;refreshImages()}
 });
-function hidePic(){clearTimeout(fullTimer);viewer='';by('largePic').removeAttribute('src');by('lightbox').hidden=true;sweep();rotateLater()}
-async function openPic(k){
- if(!pix[k])return;viewer=k;
- try{const u=await imageURL(k);if(viewer!==k)return;by('largePic').src=u;by('lightbox').hidden=false;by('newPic').hidden=by('oldPic').hidden=sets().length<=1;clearTimeout(fullTimer);fullTimer=setTimeout(hidePic,90000)}catch(e){hidePic()}
+function hidePic(){
+ clearTimeout(fullTimer);
+ viewer='';slideshow=false;
+ by('largePic').removeAttribute('src');by('lightbox').hidden=true;
+ sweep();rotateLater()
 }
-by('scenery').onclick=()=>openPic(shown);by('largePic').onclick=by('hidePic').onclick=hidePic;
-by('scenery').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPic(shown)}};
-function movePic(n){const ids=sets();openPic(ids[(ids.indexOf(viewer)+n+ids.length)%ids.length])}
+async function openPic(k,play=false){
+ if(!pix[k])return;
+ clearTimeout(fullTimer);
+ viewer=k;slideshow=play;
+ try{
+   const u=await imageURL(k);
+   if(viewer!==k)return;
+   by('largePic').src=u;by('lightbox').hidden=false;
+   by('newPic').hidden=by('oldPic').hidden=sets().length<=1;
+   sweep();
+   fullTimer=slideshow ? setTimeout(()=>movePic(1),photoInterval) : setTimeout(hidePic,90000)
+ }catch(e){if(viewer===k)hidePic()}
+}
+by('scenery').onclick=()=>openPic(shown,true);
+by('largePic').onclick=by('hidePic').onclick=hidePic;
+by('scenery').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.currentTarget.click()}};
+function movePic(n){
+ const ids=sets();
+ openPic(ids[(ids.indexOf(viewer)+n+ids.length)%ids.length],slideshow)
+}
 by('oldPic').onclick=()=>movePic(-1);by('newPic').onclick=()=>movePic(1);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(viewer)hidePic();else if(!by('pictures').hidden)closePictures()}});
 refreshImages();setInterval(()=>{if(!document.hidden)refreshImages()},20000);
