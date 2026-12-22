@@ -104,14 +104,31 @@ function coverId(g,track){
  context.set("covers",covers.sort((a,b)=>b.at-a.at).slice(0,16));
  return id;
 }
+// Resolve only recent Sonos metadata. Never accept a lookup URL or search terms from the display.
+function lyricsId(artist,title,duration){
+ if(!artist||!title)return null;
+ const now=Date.now(),songs=(context.get("songs")||[]).filter(s=>now-s.at<60000);
+ const found=songs.find(s=>s.artist===artist&&s.title===title&&s.duration===duration);
+ if(found){found.at=now;context.set("songs",songs);return found.id}
+ const id=now.toString(36)+"-"+(context.get("songSeq")||0);
+ context.set("songSeq",(context.get("songSeq")||0)+1);
+ songs.push({artist,title,duration,id,at:now});
+ context.set("songs",songs.sort((a,b)=>b.at-a.at).slice(0,32));
+ return id;
+}
 async function view(g){
  const rooms=await Promise.all(g.members.map(async m=>{
     const [volume,mute]=await Promise.all([read(m.p,"getVolume"),read(m.p,"getMuted")]);
     return {name:m.name,volume:typeof volume==="number"?volume:null,mute:typeof mute==="boolean"?mute:null};
  }));
- const [state,track,act]=await Promise.all([read(g.p,"getCurrentState"),read(g.p,"currentTrack"),actions(g.p).catch(()=>[])]);
+ const [state,{track,sampledAt},act]=await Promise.all([read(g.p,"getCurrentState"),
+   read(g.p,"currentTrack").then(track=>({track,sampledAt:Date.now()})),actions(g.p).catch(()=>[])]);
  const clean=x=>typeof x==="string"&&!/^(https?:|x-|file:)/i.test(x)?x.slice(0,130):"";
- return {key:g.key,rooms,state,artist:clean(track&&track.artist),title:clean(track&&track.title),
+ const artist=clean(track&&track.artist),title=clean(track&&track.title);
+ const duration=track&&Number.isFinite(track.duration)&&track.duration>0?track.duration:null;
+ const elapsed=track&&Number.isFinite(track.position)&&track.position>=0?track.position:null;
+ return {key:g.key,rooms,state,artist,title,duration,elapsed,sampledAt,
+    lyricsId:["playing","paused"].includes(state)?lyricsId(artist,title,duration):null,
     cover:["playing","paused"].includes(state)?coverId(g,track):null,
     position:position(track),play:state==="paused"&&act.includes("play"),
     pause:state==="playing"&&act.includes("pause"),next:state==="playing"&&act.includes("next"),
@@ -125,6 +142,17 @@ async function overview(){
 }
 const now=Date.now();
 if(isGet){
+ if(req.query&&req.query.lyrics!==undefined){
+   const song=(context.get("songs")||[]).find(s=>s.id===req.query.lyrics&&now-s.at<60000);
+   if(!song)return result(404,{error:"Nummeret er udløbet"});
+   msg.lyricsSong=song;
+   msg.url="https://lrclib.net/api/search?track_name="+encodeURIComponent(song.title)+"&artist_name="+encodeURIComponent(song.artist);
+   msg.followRedirects=false;
+   msg.requestTimeout=9000;
+   msg.headers={Accept:"application/json","User-Agent":"FamilieDashboard/1.0"};
+   delete msg.payload;
+   return [null,null,msg];
+ }
  if(req.query&&req.query.cover!==undefined){
    const entry=(context.get("covers")||[]).find(c=>c.id===req.query.cover&&now-c.at<60000);
    if(!entry)return result(404,{error:"Intet omslag"});
@@ -134,10 +162,10 @@ if(isGet){
    return [null,null,msg];
  }
  let cache=context.get("cache");
- if(!cache||now-cache.at>8000){
+ if(!cache||now-cache.at>(req.query&&req.query.sync==="1"?2000:8000)){
    cache={at:now,task:overview()};context.set("cache",cache);
  }
- cache.task.then(v=>node.send(result(200,v)),()=>node.send(result(503,{error:"Kan ikke hente Sonos. Prøv igen."})));
+ cache.task.then(v=>node.send(result(200,{...v,serverTime:Date.now()})),()=>node.send(result(503,{error:"Kan ikke hente Sonos. Prøv igen."})));
  return null;
 }
 const fail=(code,error)=>result(code,{error});

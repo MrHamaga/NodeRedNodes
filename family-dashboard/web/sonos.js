@@ -10,10 +10,10 @@ function add(parent,tag,txt,cls){
 }
 function btn(parent,title,fn){const b=add(parent,"button",title);b.onclick=fn;return b}
 function note(s){$("sNote").textContent=s||""}
-function api(path,body){
+function api(path,body,query=""){
  return new Promise((ok,fail)=>{
    const x=new XMLHttpRequest();
-   x.open(body?"POST":"GET","/SmartSettings?"+path+"=1");
+   x.open(body?"POST":"GET","/SmartSettings?"+path+"=1"+query);
    x.setRequestHeader("X-Familie","1");x.timeout=body?60000:22000;
    if(body)x.setRequestHeader("Content-Type","application/json");
    x.onloadend=()=>{
@@ -58,6 +58,13 @@ $("sStop").onclick=()=>ask("Stop alle grupper, der understøtter stop?",()=>comm
 const title=g=>(isPreferred(g)?preferred:g.rooms.map(r=>r.name)).join(" + ");
 const track=g=>[g.artist,g.title].filter(Boolean).join(" · ")||"Sonos";
 let currentGroup,pausedHere=null;
+const lyrics=createLyricsView($,()=>{if(!pending)refresh()});
+$("lyricsOpen").onclick=()=>{
+ if(busy||!currentGroup)return;
+ returnTo=$("lyricsOpen");serial++;
+ lyrics.open(currentGroup);
+ refresh();
+};
 let coverKey=null,coverRequest,coverRetry=0;
 function showCover(key){
  if(coverKey===key&&(!coverRetry||Date.now()<coverRetry))return;
@@ -65,6 +72,7 @@ function showCover(key){
  coverKey=key;
  if(coverRequest)coverRequest.abort();
  const img=$("playingCover");
+ lyrics.cover("");
  img.hidden=true;
  if(img.src)URL.revokeObjectURL(img.src);
  img.removeAttribute("src");
@@ -78,21 +86,23 @@ function showCover(key){
     if(x.status!==200||!x.response||!/^image\/(jpeg|png|webp)$/.test(x.response.type)){
        coverRetry=Date.now()+60000;return;
     }
-    img.onload=()=>{if(x===coverRequest&&key===coverKey)img.hidden=false};
+    img.onload=()=>{if(x===coverRequest&&key===coverKey){img.hidden=false;lyrics.cover(img.src)}};
     img.src=URL.createObjectURL(x.response);
  };
  x.send();
 }
-function nowPlaying(groups){
+function nowPlaying(groups,serverTime){
  const playing=groups.filter(g=>g.state==="playing");
  const paused=groups.filter(g=>g.state==="paused"&&g.play);
  const pinned=paused.find(g=>g.key===pausedHere);
  if(!pinned)pausedHere=null;
- const g=pinned||playing.find(isPreferred)||playing[0]||paused.find(isPreferred)||paused[0];
+ const g=lyrics.active()?groups.find(g=>g.key===lyrics.group()&&["playing","paused"].includes(g.state)):
+   pinned||playing.find(isPreferred)||playing[0]||paused.find(isPreferred)||paused[0];
  currentGroup=g;
  showCover(g&&g.cover);
  $("nowPlaying").hidden=!g;
  $("nowPlaying").parentElement.classList.toggle("hasPlayer",!!g);
+ if(lyrics.active())lyrics.update(g,serverTime);
  if(!g)return;
  const active=g.state==="playing",rooms=title(g);
  $("nowPlaying").setAttribute("aria-label","Sonos · "+rooms);
@@ -113,7 +123,7 @@ function nowPlaying(groups){
 }
 async function quick(action,value){
  const g=currentGroup;
- if(!g||busy||!panel.hidden||$("nowPlaying").hasAttribute("aria-busy"))return;
+ if(!g||busy||(!panel.hidden&&!lyrics.active())||$("nowPlaying").hasAttribute("aria-busy"))return;
  const payload={action,key:g.key,room:g.rooms[0].name};
  if(action==="groupVolume"){
     payload.value=value;
@@ -229,15 +239,15 @@ function music(){
  if(!p.children.length)add(p,"span","Vælg favoritter i indstillinger.");
 }
 async function refresh(){
- if(document.hidden||busy||drag||confirmFn||(!panel.hidden&&active==="sPrefs")||
+ if(document.hidden||busy||drag||confirmFn||(!panel.hidden&&!lyrics.active()&&active==="sPrefs")||
     (panel.hidden&&$("home").hidden))return;
  const mark=++stamp,session=serial;
  pending=mark;
  try{
-   const next=await api("sonos");
+   const next=await api("sonos",null,lyrics.active()?"&sync=1":"");
    if(mark!==stamp||session!==serial||busy||drag||confirmFn)return;
-   nowPlaying(next.groups);
-   if(panel.hidden||active==="sPrefs")return;
+   nowPlaying(next.groups,next.serverTime);
+   if(panel.hidden||lyrics.active()||active==="sPrefs")return;
    live=next;hint();
    $("sStatus").textContent="Opdateret "+new Date().toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit"});
    if(active==="sHome")cards();
@@ -246,7 +256,7 @@ async function refresh(){
  }catch(e){
    if(mark!==stamp||session!==serial)return;
    nowPlaying([]);
-   if(panel.hidden||active==="sPrefs")return;
+   if(panel.hidden||lyrics.active()||active==="sPrefs")return;
    $("sStatus").textContent="Status utilgængelig";live=null;hint();targetTrack();$("sGrid").textContent=e.message;
    $("sPeople").textContent=$("sLists").textContent=$("sStations").textContent="";$("sManage").textContent="";
  }finally{if(pending===mark)pending=0}
@@ -323,7 +333,9 @@ $("sSave").onclick=async()=>{
 function close(){
  if(busy)return;
  if(dirty)return ask("Kassér ændringer?",()=>{dirty=false;close()});
- cancel();serial++;panel.hidden=true;(returnTo.offsetWidth?returnTo:open).focus();refresh();
+ cancel();serial++;panel.hidden=true;
+ if(lyrics.active())lyrics.close();
+ (returnTo.offsetWidth?returnTo:open).focus();refresh();
 }
 function tab(id){
  if(busy)return;
@@ -364,7 +376,7 @@ open.onclick=$("playingInfo").onclick=ev=>{
  api("radio").then(v=>{if(id===serial){cfg=v;hint()}},e=>{if(id===serial)note(e.message)});
  refresh();
 };
-refresh();setInterval(()=>{if(!pending)refresh()},12000);
+refresh();setInterval(()=>{if(!pending&&!lyrics.active())refresh()},12000);
 document.addEventListener("visibilitychange",refresh);
 $("home").addEventListener("showhome",refresh);
 })();

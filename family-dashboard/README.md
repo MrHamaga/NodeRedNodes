@@ -97,6 +97,16 @@ The strip uses the displayed group's transport controls. Unsupported commands ar
 
 For album covers, connect a third output on the Sonos handler to an HTTP request node set to GET, URL from `msg.url`, binary buffer response. Connect it to the `cover` function and then the existing HTTP response node. The handler resolves short-lived cover IDs to the coordinator's local artwork path and disables redirects. The browser requests the displayed cover through SmartSettings and keeps the image while the cover ID stays the same. Missing artwork leaves the track controls available.
 
+### Sangtekst
+
+Tap **Sangtekst** on the home player or select the microphone with the TV remote and press OK. The full-screen view stays with that Sonos group, including when another group starts playing. Use the player controls as usual. The highlighted line follows playback and recenters after a seek. Use the arrows or swipe to scroll untimed lyrics. Close with ✕, Escape or TV Back. The photo frame stays off while the view is open.
+
+The display requests Sonos status every three seconds while the view is open. The browser advances the playback clock between samples and accounts for time spent in the server cache. Sonos reports whole seconds, so the highlight is approximate. Lyrics change when the player detects a new track. Streams without usable timing show plain text when available.
+
+Only opening Sangtekst enables song lookups. The Pi sends the artist and track title over HTTPS to [LRCLIB](https://lrclib.net/docs) and matches the recording locally by title, artist and duration when available (within two seconds). The lookup uses a short-lived ID tied to recent Sonos metadata. No lyrics account or API key is needed. Some tracks have no matching lyrics.
+
+Update the page template, heartbeat, Sonos `handler` and `cover` functions together. The existing binary artwork request node also handles LRCLIB requests and needs outbound HTTPS access to `lrclib.net`. Both displays stay on their own dashboard origin. No new routes, TV app update or changes to the speaker setup are needed.
+
 ## Updating an existing installation
 
 Keep credentials, private settings, calendar feeds, meal records, photos, playlist choices, server backups and generated files outside Git. Review the staged diff and test with the example site before publishing. Build private output on a trusted machine. Back up the current flow and settings together. Compare the changed functions and wiring before applying an update. The generated tab has independent IDs, so importing it alongside an existing dashboard would duplicate routes. Keep production deployment separate from Git pushes.

@@ -152,7 +152,7 @@ function save(){
  })
 }
 function ping(tap){
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=tvframe21&tap='+(tap||''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=lyrics22&tap='+(tap||''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload();
    if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()

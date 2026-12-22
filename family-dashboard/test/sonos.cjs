@@ -71,7 +71,8 @@ async function testArtwork(handler,cover){
  const context=new Map(),route=new Function('msg','node','global','context',handler);
  const response=new Function('msg',cover);
  let art='/getaa?s=1&u=demo';
- const player={host:'127.0.0.10',getCurrentState:()=> 'playing',currentTrack:()=>({albumArtURI:art}),
+ const song={artist:"A & B",title:"Sommer?",position:12,duration:201,queuePosition:5};
+ const player={host:'127.0.0.10',getCurrentState:()=> 'playing',currentTrack:()=>({albumArtURI:art,...song}),
    getAllGroups:()=>[{ID:'test',Coordinator:'one',ZoneGroupMember:{UUID:'one',ZoneName:'A',Location:'http://127.0.0.10:1400/'}}]};
  const globals={wakeUpReady:true,sonos:{Sonos:function(){return player}},sonosMonitorRoster:{at:Date.now(),rooms:{a:{ip:player.host}}}};
  const get=(query={})=>new Promise(resolve=>{
@@ -81,6 +82,31 @@ async function testArtwork(handler,cover){
  });
  const status=async()=>{context.delete("cache");return (await get())[0].payload.groups[0]};
  const group=await status();assert(group.cover);assert(!JSON.stringify(group).includes("getaa"));
+ assert.equal(group.elapsed,12);assert.equal(group.position,5);assert.equal(group.duration,201);
+ assert(group.sampledAt<=(await get())[0].payload.serverTime);
+ assert.equal((await get({lyrics:"https://bad.example"}))[0].statusCode,404);
+ const lookup=(await get({lyrics:group.lyricsId}))[2];
+ assert.equal(lookup.url,"https://lrclib.net/api/search?track_name=Sommer%3F&artist_name=A%20%26%20B");
+ assert.equal(lookup.followRedirects,false);
+ const lyricReply=(rows,type="application/json")=>response({...lookup,headers:{"content-type":type,"set-cookie":"bad"},
+    statusCode:200,payload:Buffer.from(JSON.stringify(rows))});
+ const plain={artistName:"A & B",trackName:"sommer?",duration:201,plainLyrics:"Hello"};
+ const sync={...plain,syncedLyrics:"[00:02.30] Hello",private:"unused"};
+ const result=lyricReply([{...sync,artistName:"C"},{...sync,duration:222},plain,sync]);
+ assert.deepStrictEqual(result.payload,{synced:sync.syncedLyrics,plain:"Hello",instrumental:false});
+ assert(!result.url&&!result.lyricsSong&&!result.headers["set-cookie"]);
+ assert.deepStrictEqual(lyricReply([{...sync,duration:210},{...sync,trackName:"Sommer? live"}]).payload,{});
+ assert.equal(lyricReply([plain]).payload.plain,"Hello");
+ assert.equal(lyricReply({}).statusCode,502);
+ assert.equal(lyricReply([],"text/html").statusCode,502);
+ song.position=25;
+ context.get("cache").at-=4000;
+ assert.equal((await get())[0].payload.groups[0].elapsed,12);
+ const fresh=(await get({sync:"1"}))[0].payload.groups[0];
+ assert.equal(fresh.elapsed,25);assert.equal(fresh.lyricsId,group.lyricsId);
+ context.get("songs")[0].at=0;
+ assert.equal((await get({lyrics:group.lyricsId}))[0].statusCode,404);
+ console.log("PASS Sonos playback clock, lyrics matching, expiry and response filtering");
  assert.equal((await status()).cover,group.cover);
  const request=(await get({cover:group.cover}))[2];
  assert.equal(request.url,"http://127.0.0.10:1400"+art);
@@ -141,7 +167,8 @@ async function test(nodes,selected){
  req.query.v="chef18";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="frame19";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="slides20";assert.equal(run(pulse,{req}).payload,"reload");
- req.query.v="tvframe21";assert.equal(run(pulse,{req}).payload,"ok");
+ req.query.v="tvframe21";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="lyrics22";assert.equal(run(pulse,{req}).payload,"ok");
  assert.equal(run(pulse,{req}).headers,undefined);
  const hub={...req,socket:{remoteAddress:'::ffff:127.0.0.2'}};
  const response=new Function('msg','node','flow',pulse.src)({req:hub},{status(){}},ctx);

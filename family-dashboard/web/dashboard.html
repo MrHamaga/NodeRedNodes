@@ -7,7 +7,8 @@
 @@gray.css@@
 @@jul.css@@
 @@seasons.css@@
-@@idle.css@@</style>
+@@idle.css@@
+@@lyrics.css@@</style>
 <script>@@themes.js@@</script></head><body>
 <header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
 <span id="status" role="status">Forbinder</span>
@@ -40,6 +41,8 @@
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 8v8m4.5-14v20m4.5-13v6"/></svg>
 <span class="grow"><span class="cut" id="playingRoom"><span id="playingState"></span><span id="playingNames"></span></span><strong class="cut" id="playingTrack"></strong></span>
 </button>
+<button id="lyricsOpen" aria-label="Sangtekst" title="Sangtekst" aria-haspopup="dialog" aria-controls="lyrics">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/></svg><span>Sangtekst</span></button>
 <button id="quickToggle" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="pauseMark" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path id="playMark" d="M6 3l15 9-15 9z"/></svg></button>
 <button id="quickNext" aria-label="Næste nummer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4l12 8-12 8zm13 0h3v16h-3z"/></svg></button>
 <div id="quickVolume">
@@ -147,6 +150,13 @@
 <div class="action"><div id="radioError" role="alert"></div><button id="radioCancel">Annuller</button><button id="radioSave" class="primary" disabled>Gem</button></div>
 </section></div>
 <script>@@radio.js@@</script><div id="sonosPanel" class="overlay" hidden>
+<section id="lyrics" hidden role="dialog" aria-modal="true" aria-label="Sangtekst">
+<div id="lyricHeader"><div class="grow"><strong id="lyricTitle" class="cut"></strong><span id="lyricArtist" class="cut"></span></div></div>
+<div id="lyricBody"><div id="lyricLines"></div>
+<div id="lyricPages" hidden><button aria-label="Forrige side">↑</button><button aria-label="Næste side">↓</button></div></div>
+<div id="lyricMessage" role="status"></div>
+<div id="lyricFooter"><span id="lyricSource"></span><div id="lyricControls"></div><span id="lyricTime"></span></div>
+</section>
 <section class="sheet" id="sound" role="dialog" aria-modal="true" aria-labelledby="soundTitle">
 <div class="bar"><h1 id="soundTitle">Sonos</h1><span id="sStatus" role="status"></span><button class="close" id="sClose" aria-label="Luk Sonos">✕</button></div>
 <div class="sTabs"><button id="sHome">Rum</button><button id="sMusic">Musik</button><button id="sPrefs">Indstillinger</button><button id="sRadio">Morgenradio</button></div>
@@ -181,4 +191,5 @@
 </div>
 <div id="sConfirm" hidden><strong id="sQuestion"></strong><button id="sNo">Annuller</button><button id="sYes" class="primary">Bekræft</button></div>
 </section></div>
+<script>@@lyrics.js@@</script>
 <script>@@sonos.js@@</script></body></html>
