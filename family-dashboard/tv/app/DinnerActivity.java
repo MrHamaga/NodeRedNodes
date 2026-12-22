@@ -280,7 +280,7 @@ public final class DinnerActivity extends Activity {
             int n=week.count(i);
             line(names[i]+"   ·   "+(n==0 ? "Afklaret" : "Mangler svar for "+n+(n==1 ? " dag" : " dage")),18,PAPER);
         }
-        line("Ja gælder kun de nævnte dage. Svar nej for at tage én dag ad gangen. Hold mikrofonknappen nede, og vælg ✓. Tastaturet kan behandle tale online.",16,MINT);
+        line("Jeg spørger først om dage med faste aftaler og derefter om resten. Hold mikrofonknappen nede, og vælg ✓. Tastaturet kan behandle tale online.",16,MINT);
         LinearLayout actions=row();
         button(actions,"Start spørgerunde",() -> ask("")).requestFocus();
         switchMode(actions);
@@ -510,8 +510,12 @@ public final class DinnerActivity extends Activity {
     // Private builds can bundle locally synthesized WAV files. Reject
     // stale recordings after a profile rename or reordering.
     private JSONArray recorded;
+    private JSONObject recordedActivities;
     private void prepareVoice() {
         String[] names=weekly() ? week.names : round.names;
+        try {
+            recordedActivities=new JSONObject(read(getAssets().open("dinner/activities.json")));
+        } catch (Exception ignored) { recordedActivities=null; }
         try {
             recorded = new JSONArray(read(getAssets().open("dinner/names.json")));
             if (recorded.length()==4 && java.util.stream.IntStream.range(0,4)
@@ -536,7 +540,11 @@ public final class DinnerActivity extends Activity {
         int i=weekly() ? week.person() : round.person();
         String name=weekly() ? week.names[i] : round.names[i];
         if (recorded!=null && name.equals(recorded.optString(i))) {
-            play(weekly() ? week.clips() : Collections.singletonList("ask"+i),0);
+            // A changed appointment still gets a separate weekday question.
+            if (weekly() && recordedActivities!=null && !week.appointment().isEmpty()
+                    && week.appointment().equals(recordedActivities.optString(week.appointmentClip())))
+                play(Collections.singletonList(week.appointmentClip()),0);
+            else play(weekly() ? week.clips() : Collections.singletonList("ask"+i),0);
             return;
         }
         fallbackVoice();

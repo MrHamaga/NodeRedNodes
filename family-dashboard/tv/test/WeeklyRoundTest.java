@@ -10,13 +10,55 @@ public final class WeeklyRoundTest {
         DinnerRound[] days=new DinnerRound[7];
         String[] homes={monday,tuesday,"1211",null,"0211","1211","1011"};
         String[][] activities=new String[7][4];
-        activities[0][0]="Håndbold";
         for(int d=0;d<7;d++) if(homes[d]!=null)
             days[d]=new DinnerRound(from.plusDays(d).toString(),0,names,homes[d],0);
         return new WeeklyRound(from,names,days,activities);
     }
 
+    private static WeeklyRound sports(boolean mondayAnswered) {
+        LocalDate from=LocalDate.of(2026,12,28);
+        String[] names={"A","B","C","D"};
+        DinnerRound[] days=new DinnerRound[7];
+        String[][] activities=new String[7][4];
+        activities[0][0]=activities[3][0]="Fodbold";
+        activities[0][2]="Volley";
+        activities[1][2]="Fodbold";
+        activities[5][0]="Tennis"; // Family meal out
+        for(int d=0;d<7;d++) if(d!=5)
+            days[d]=new DinnerRound(from.plusDays(d).toString(),0,names,
+                d==0 && mondayAnswered ? "1121" : "0101",-1);
+        return new WeeklyRound(from,names,days,activities);
+    }
+
+    private static void appointments() {
+        WeeklyRound w=sports(false);
+        assert !w.group() && w.speech().contains("Fodbold på mandag");
+        assert w.appointmentClip().equals("appointment0-0");
+        assert w.answer("nej") && w.changes()==1;
+        assert w.value(0,0)=='2' && w.details().contains("torsdag") && !w.group();
+        w.skip();
+        assert w.group() && w.details().equals("tirsdag, onsdag, fredag, søndag");
+        assert w.answer("ja") && w.changes()==5 && w.value(3,0)=='0' && w.value(0,0)=='2';
+        assert w.person()==2 && w.speech().contains("Volley på mandag");
+        assert w.appointmentClip().equals("appointment2-0");
+        assert w.answer("ja") && w.speech().contains("Fodbold på tirsdag");
+        assert w.answer("nej") && w.group();
+        assert w.details().equals("onsdag, torsdag, fredag, søndag");
+        assert w.answer("ja") && w.reviewing() && w.value(1,2)=='2';
+        assert w.value(3,0)=='0' && w.value(5,0)=='-';
+        w.edit(3,0);
+        assert w.details().contains("Fodbold") && w.answer("ja") && w.reviewing();
+        WeeklyRound fresh=sports(true);
+        assert fresh.resumeFrom(sports(false)) && fresh.details().contains("torsdag");
+        fresh.skip();
+        assert fresh.group() && fresh.answer("nej") && fresh.details().contains("tirsdag");
+        while(fresh.person()==0) fresh.skip();
+        assert fresh.person()==2 && fresh.details().contains("tirsdag");
+        assert fresh.value(0,2)=='2' && fresh.changes()==0;
+    }
+
     public static void main(String[] args) {
+        appointments();
         WeeklyRound w=create("0111","0211");
         assert w.group() && w.count(0)==3;
         assert w.details().equals("mandag, tirsdag, fredag");
@@ -33,7 +75,7 @@ public final class WeeklyRoundTest {
         try { w.edit(0,1); throw new AssertionError(); } catch(IllegalArgumentException expected) {}
         w=create("0111","0211");
         assert w.answer("nej") && w.changes()==0 && !w.group();
-        assert w.details().contains("Håndbold") && w.clips().equals(List.of("ask0-0"));
+        assert w.clips().equals(List.of("ask0-0"));
         w.skip();
         assert w.question().contains("tirsdag") && w.answer("nej");
         WeeklyRound fresh=create("1111","0211");
@@ -52,6 +94,6 @@ public final class WeeklyRoundTest {
         fresh.edit(4,0);
         fresh.skip();
         assert fresh.reviewing() && fresh.changes()==0;
-        System.out.println("PASS weekly grouping, individual replies, skip, review, undo and concurrent changes");
+        System.out.println("PASS separate recurring appointments, weekly grouping, individual replies, skip, review, undo and concurrent changes");
     }
 }

@@ -55,8 +55,13 @@ final class WeeklyRound {
 
     private void seek() {
         while (!reviewing()) {
+            // Ask about each appointment first. A group answer must never cover it.
             int n=0;
             for(int d=0;d<7;d++) if(todo[d][person]) {
+                if(!activity(d).isEmpty()) {
+                    day=d;
+                    return;
+                }
                 if(n++==0) day=d;
             }
             if(n>0) {
@@ -94,7 +99,15 @@ final class WeeklyRound {
     void undo(int d,int i) {
         if(canAsk(d,i)) draft[d][i]='0';
     }
-    private boolean selected(int d) { return group() ? todo[d][person] : day==d; }
+    private String activity(int d) {
+        String label=activities[d][person];
+        return label==null ? "" : label.trim();
+    }
+    String appointment() { return reviewing() || group() ? "" : activity(day); }
+    String appointmentClip() { return "appointment"+person+"-"+day; }
+    private boolean selected(int d) {
+        return group() ? todo[d][person] && activity(d).isEmpty() : day==d;
+    }
     void skip() {
         if(reviewing()) return;
         for(int d=0;d<7;d++) if(selected(d)) todo[d][person]=false;
@@ -125,8 +138,8 @@ final class WeeklyRound {
     }
     String details() {
         if(!group()) {
-            String activity=activities[day][person];
-            return DAYS[day]+"  ·  "+from.plusDays(day)+(activity.isEmpty() ? "" : "  ·  "+activity);
+            String activity=appointment();
+            return DAYS[day]+"  ·  "+from.plusDays(day)+(activity.isEmpty() ? "" : "  ·  Fast aftale  ·  "+activity);
         }
         List<String> list=new ArrayList<>();
         for(int d=0;d<7;d++) if(selected(d)) list.add(DAYS[d]);
@@ -137,6 +150,8 @@ final class WeeklyRound {
             : ", spiser du hjemme på "+DAYS[day]+"?");
     }
     String speech() {
+        if(!appointment().isEmpty())
+            return names[person]+", du har "+appointment()+" på "+DAYS[day]+". Spiser du hjemme den dag?";
         return group() ? names[person]+", vi mangler svar for "+details()+". Spiser du hjemme alle de dage?" : question();
     }
     List<String> clips() {

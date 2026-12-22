@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {X509Certificate} from 'node:crypto';
-import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {dashboardUrl} from './config.mjs';
@@ -35,6 +35,14 @@ try {
     for(let i=0;i<4;i++){
       files.push('ask'+i+'.wav','group'+i+'.wav');
       for(let d=0;d<7;d++) files.push('ask'+i+'-'+d+'.wav');
+    }
+    const index=resolve(here,config.dinnerPrompts,'activities.json');
+    if(existsSync(index)){
+      files.push('activities.json');
+      for(const key of Object.keys(JSON.parse(readFileSync(index,'utf8')))){
+        if(!/^appointment[0-3]-[0-6]$/.test(key)) throw Error('Invalid activity clip');
+        files.push(key+'.wav');
+      }
     }
     for (const file of files) {
       copyFileSync(resolve(here,config.dinnerPrompts,file), join(tmp,'assets/dinner',file));
