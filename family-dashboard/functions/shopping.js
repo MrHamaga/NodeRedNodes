@@ -1,13 +1,17 @@
+function shoppingKey(name){
+ const plurals={løg:"løg",citroner:"citron",limefrugter:"lime",agurker:"agurk",tomater:"tomat",
+  gulerødder:"gulerod",porrer:"porre",peberfrugter:"peberfrugt",æbler:"æble",avocadoer:"avocado"};
+ const key=recipeKey(name);
+ return Object.prototype.hasOwnProperty.call(plurals,key)?plurals[key]:key
+}
 // Aggregate before rounding. Keep different package types separate, and never
 // guess a quantity for an ingredient written as free text.
-function shoppingList(rows,checked){
+function shoppingList(rows,checked,extras=[]){
  const groups=new Map();
  const units={kg:["g",1000],g:["g",1],l:["ml",1000],dl:["ml",100],cl:["ml",10],ml:["ml",1],
   tsk:["tsk",1],spsk:["spsk",1],fed:["fed",1],stk:["",1],dåse:["dåse",1],dåser:["dåse",1],
   rulle:["rulle",1],ruller:["rulle",1],pakke:["pakke",1],pakker:["pakke",1]};
- const plurals={løg:"løg",citroner:"citron",limefrugter:"lime",agurker:"agurk",tomater:"tomat",
-  gulerødder:"gulerod",porrer:"porre",peberfrugter:"peberfrugt",æbler:"æble",avocadoer:"avocado"};
- function add(line,factor,i){
+ function add(line,factor,i,staple){
   let name=line.trim().replace(/\s+/g," "),unit="",amount=null;
   if(!name)return;
   const number=name.match(/^(\d+(?:[.,]\d+)?|\d+\/\d+|½|¼|¾)\s*([a-zæøå]+\.?)?\s+(.+)$/i);
@@ -22,13 +26,17 @@ function shoppingList(rows,checked){
     name=pair?number[3]:name.slice(number[1].length).trim()
    }
   }
-  let key=recipeKey(name);
-  if(Object.prototype.hasOwnProperty.call(plurals,key))key=plurals[key];
+  if(staple){
+   const pair=units[staple.unit];
+   name=staple.name;amount=staple.quantity*pair[1];unit=pair[0]
+  }
+  const key=shoppingKey(name);
   const id=JSON.stringify([key,amount===null?null:unit]);
   if(!groups.has(id))groups.set(id,{name,unit,amount:amount===null?null:0,days:[]});
   const item=groups.get(id);
   if(amount!==null)item.amount+=amount;
-  if(!item.days.includes(i))item.days.push(i)
+  if(staple){item.staple=staple;item.pack=amount}
+  else if(!item.days.includes(i))item.days.push(i)
  }
  rows.forEach((day,i)=>{
   if(!day.recipe||!day.portions||day.skip)return;
@@ -41,6 +49,7 @@ function shoppingList(rows,checked){
    }
   }
  });
+ for(const staple of extras)add(staple.name,1,null,staple);
  const items=[];
  groups.forEach((item,key)=>{
   let n=item.amount,u=item.unit;
@@ -53,7 +62,13 @@ function shoppingList(rows,checked){
    if(!u)u="stk.";
   }
   const qty=n===null?"":String(Math.max(0.01,Math.round(n*100)/100)).replace(".",",")+" "+u;
-  items.push({id,name:item.name,qty,days:item.days,done:checked.includes(id)})
+  const line={id,name:item.name,qty,days:item.days,done:checked.includes(id)};
+  if(item.staple){
+   line.staple=item.staple.id;
+   line.section=item.staple.section;
+   if(item.staple.price!==null)line.estimate=Math.ceil(item.amount/item.pack-1e-8)*item.staple.price
+  }
+  items.push(line)
  });
  return items.sort((a,b)=>a.name.localeCompare(b.name,"da"))
 }

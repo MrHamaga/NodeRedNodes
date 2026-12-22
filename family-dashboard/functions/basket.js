@@ -1,0 +1,112 @@
+// Section overrides and known prices follow an exact consolidated line.
+// Earlier purchases are estimates, never a new week's checkmarks.
+function sectionFor(name){
+ const rules=[
+  ["Husholdning",/papir|rengøring|sæbe|opvask|vaskemiddel|tandpasta|skralde|affald|bleer|shampoo|folie|køkkenrulle|husholdning/],
+  ["Frost",/frost|frosne|frossen|isterninger|iscreme|^is$/],
+  ["Drikkevarer",/juice|saft|sodavand|vand$|øl$|vin$|kaffe|^te$/],
+  ["Kolonial",/dåse|hakkede tomater|tomatpur|passata|kokosmælk|pasta|ris$|penne|spaghetti|mel$|sukker|krydder|olie|salt|peber$|havregryn|linser|bønner|kikærter|majs|nudler|lasagneplader|bouillon|soja|ketchup|eddike|spidskommen|paprika|oregano|chili|sauce|karry|honning|müsli|marmelade/],
+  ["Mejeri og æg",/mælk|smør|yoghurt|fløde|skyr|cremefraiche|creme fraiche|mozzarella|ost$|æg$|feta|parmesan/],
+  ["Kød og fisk",/kylling|fisk|laks|torsk|tun$|reje|kød|bacon|skinke|pølse|kalkun|okse|svine|grise/],
+  ["Brød",/brød|tortilla|wrap|bolle|pizzadej|baguette/],
+  ["Frugt og grønt",/kartof|løg|salat|kål|æble|pære|appelsin|banan|druer|bær|avocado|citron|lime|tomat|guler|agurk|peberfrugt|squash|broccoli|porre|champignon|spinat|basilikum|persille|dild|purløg|ingefær|koriander|grønt|blomkål|ærter/]
+ ];
+ const rule=rules.find(x=>x[1].test(recipeKey(name)));
+ return rule?rule[0]:"Andet"
+}
+function pantry(){
+ return weekly["shop:pantry"]||{kind:"pantry",key:"shop:pantry",rev:0,limit:null,items:[]}
+}
+function basket(from){
+ return Object.assign({kind:"checks",key:from,rev:0,items:[],stock:[],extra:[],lines:[],limit:null},weekly[from])
+}
+function groceries(from,rows){
+ const base=pantry(),list=basket(from);
+ const extras=base.items.filter(x=>x.from===from||x.repeat&&x.from<from||list.extra.includes(x.id));
+ const items=shoppingList(rows,list.items,extras);
+ const saved=new Map(list.lines.map(x=>[x.id,x]));
+ const past=new Map();
+ for(const date of Object.keys(weekly).filter(k=>k<from&&weekly[k].kind==="checks").sort()){
+  const entry=weekly[date];
+  for(const x of entry.lines||[]){
+   if(x.price!==null&&entry.items.includes(x.id))past.set(x.id,x.price)
+  }
+ }
+ const budget={standard:base.limit,override:list.limit,limit:list.limit===null?base.limit:list.limit,
+  total:0,cart:0,missing:0,cartMissing:0,estimated:0};
+ for(const item of items){
+  const line=saved.get(item.id);
+  item.stock=list.stock.includes(item.id);
+  item.section=(line&&line.section)||item.section||sectionFor(item.name);
+  item.customSection=line?line.section:"";
+  item.entered=line?line.price:null;
+  if(item.estimate===undefined)item.estimate=past.has(item.id)?past.get(item.id):null;
+  item.price=item.entered===null?item.estimate:item.entered;
+  if(item.stock)continue;
+  if(item.price===null){
+   budget.missing++;if(item.done)budget.cartMissing++
+  }else{
+   budget.total+=item.price;
+   if(item.entered===null)budget.estimated++;
+   if(item.done)budget.cart+=item.price
+  }
+ }
+ items.sort((a,b)=>shopSections.indexOf(a.section)-shopSections.indexOf(b.section)||a.name.localeCompare(b.name,"da"));
+ const shopping={budget,sections:shopSections,units:stapleUnits,staples:base.items,pantryRev:base.rev,rev:list.rev};
+ return {items,shopping}
+}
+function updateShopping(a,rows){
+ const base=pantry(),list=basket(a.from);
+ const bad=()=>reply(400,{error:"Tjek vare, beløb og antal."});
+ if(a.op==="staple"||a.op==="deleteStaple"||a.op==="defaultBudget"){
+  if(a.rev!==base.rev)return conflict();
+  const next=Object.assign({},base,{items:base.items.slice(),rev:base.rev+1});
+  if(a.op==="defaultBudget"){
+   if(!validMoney(a.limit))return bad();
+   next.limit=a.limit
+  }else{
+   const i=next.items.findIndex(x=>x.id===a.id);
+   if(i<0&&a.id!==0)return conflict();
+   if(a.op==="deleteStaple"){
+    if(i<0)return bad();
+    next.items.splice(i,1)
+   }else{
+    const staple={id:i<0?next.rev:a.id,name:typeof a.name==="string"?a.name.trim():"",
+     quantity:a.quantity,unit:a.unit,section:a.section,price:a.price,repeat:a.repeat,
+     from:i<0?a.from:next.items[i].from};
+    if(!validStaple(staple))return bad();
+    if(next.items.some(x=>x.id!==staple.id&&shoppingKey(x.name)===shoppingKey(staple.name)))
+     return reply(400,{error:"Varen findes allerede under basisvarer."});
+    if(i<0)next.items.push(staple);else next.items[i]=staple
+   }
+  }
+  return saveWeekEntry(next)
+ }
+ if(a.op==="budget"){
+  if(a.rev!==list.rev)return conflict();
+  if(!validMoney(a.limit))return bad();
+  list.limit=a.limit
+ }else if(a.op==="need"){
+  if(!base.items.some(x=>x.id===a.id)||a.pantryRev!==base.rev)return conflict();
+  if(!list.extra.includes(a.id))list.extra=list.extra.concat(a.id)
+ }else{
+  const item=groceries(a.from,rows).items.find(x=>x.id===a.id);
+  if(!item)return conflict();
+  if(a.op==="check"){
+   if(typeof a.done!=="boolean"||item.stock)return conflict();
+   list.items=list.items.filter(id=>id!==a.id);
+   if(a.done)list.items.push(a.id)
+  }else if(a.op==="line"){
+   if(a.rev!==list.rev||a.pantryRev!==base.rev)return conflict();
+   if(!validMoney(a.price)||typeof a.done!=="boolean"||typeof a.stock!=="boolean"||a.stock&&a.done||a.section!==""&&!shopSections.includes(a.section))return bad();
+   list.lines=list.lines.filter(x=>x.id!==a.id);
+   if(a.price!==null||a.section)list.lines.push({id:a.id,price:a.price,section:a.section});
+   list.stock=list.stock.filter(id=>id!==a.id);
+   list.items=list.items.filter(id=>id!==a.id);
+   if(a.done)list.items.push(a.id);
+   if(a.stock)list.stock.push(a.id)
+  }else return bad()
+ }
+ list.rev++;
+ return saveWeekEntry(list)
+}

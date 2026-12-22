@@ -1,5 +1,6 @@
 // @schedule
 // @shopping
+// @basket
 // @taste
 // @planner
 const dayMs=86400000;
@@ -57,9 +58,8 @@ function weekModel(from,now){
 }
 function publicWeek(from,rows){
  explainWeek(rows);
- const checks=weekly[from]||{items:[]};
- const items=shoppingList(rows,checks.items);
- return {from,routines:routines(),preferences:preferences(),strategy:strategy(),items,rows:rows.map(r=>Object.assign({},r,{recipe:r.recipe?
+ const {items,shopping}=groceries(from,rows);
+ return {from,shopping,routines:routines(),preferences:preferences(),strategy:strategy(),items,rows:rows.map(r=>Object.assign({},r,{recipe:r.recipe?
   {id:r.recipe.id,name:r.recipe.name,minutes:r.recipe.minutes,rev:r.recipe.rev,has:!!r.recipe.ingredients.trim()}:null}))}
 }
 function saveDays(changes){
@@ -120,14 +120,8 @@ function updateWeek(a){
   }
   return saveDays(Array.from(updated.values()))
  }
- if(a.op==="check"){
-  const item=publicWeek(a.from,rows).items.find(x=>x.id===a.id);
-  if(!item||typeof a.done!=="boolean")return conflict();
-  const prev=weekly[a.from]||{rev:0,items:[]};
-  const items=prev.items.filter(id=>id!==a.id);
-  if(a.done)items.push(a.id);
-  return saveWeekEntry({kind:"checks",key:a.from,rev:prev.rev+1,items})
- }
+ if(["check","line","need","staple","deleteStaple","budget","defaultBudget"].includes(a.op))
+  return updateShopping(a,rows);
  if(!Array.isArray(a.revs)||rows.some((r,i)=>r.rev!==a.revs[i]))return conflict();
  if(a.op==="generate")return saveDays(suggestWeek(rows));
  if(a.op==="replan")return saveDays(suggestWeek(rows,undefined,true));

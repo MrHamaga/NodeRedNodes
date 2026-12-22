@@ -84,7 +84,7 @@ async function main() {
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
     assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
-    const heartbeat=await request('/puls?v=planner27');
+    const heartbeat=await request('/puls?v=shopping28');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
@@ -134,6 +134,15 @@ async function main() {
       const entries=fs.readFileSync(path.join(root,file),'utf8').trim().split('\n').map(line=>JSON.parse(line));
       assert.equal(entries.length,file.includes('madplan')?12:2);
     }
+    const pantryRev=(await week()).shopping.pantryRev;
+    const staple={rev:pantryRev,id:0,name:'Køkkenrulle',quantity:1,unit:'pakke',price:2250,section:'',repeat:true};
+    assert.equal((await change('staple',staple)).status,200);
+    assert.equal((await change('staple',staple)).status,409);
+    const shopping=await week();
+    assert.equal(shopping.items.find(x=>x.staple).section,'Husholdning');
+    assert.equal(shopping.shopping.budget.total,2250);
+    assert.equal((await change('budget',{rev:shopping.shopping.rev,limit:99000})).status,200);
+    assert.equal((await week()).shopping.budget.limit,99000);
     const attendance=async()=> (await request('/madplan?attendance=1')).json();
     const before=await attendance();
     assert.deepEqual(before.names,site.people.map(x=>x.name));

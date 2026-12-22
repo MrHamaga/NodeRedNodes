@@ -36,8 +36,8 @@
 .routineRow{border-bottom:1px solid #cdd9cc}
 #groceries,#routineForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 #weekly #weekCopy{width:100%;height:130px;padding:10px;font:inherit}
-#overlay #groceries button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:white;min-height:55px}
-#groceries button b{display:grid;place-items:center;width:24px;height:24px;border:2px solid #709387;border-radius:7px}
+#overlay #groceries button[data-week=check],#overlay #groceries button[aria-pressed]{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:white;min-height:55px}
+#groceries button[aria-pressed] b{display:grid;place-items:center;width:24px;height:24px;border:2px solid #709387;border-radius:7px}
 #overlay #groceries button[aria-pressed=true]{background:#e2eee2;color:#47675d}
 #groceries [aria-pressed=true] b{background:#155748;color:white}
 #groceries [aria-pressed=true] span{text-decoration:line-through}
@@ -88,4 +88,38 @@
  #weekPager [data-week=later]{font-size:0!important}
  #weekPager [data-week=later]:after{content:"›";font-size:16px}
  #weekActions{flex-wrap:wrap}
+}
+.budgetBox{background:#e2eee8;border:1px solid #c1d9cd;border-radius:16px;padding:13px 16px}
+.budgetStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.budgetStats strong{display:block;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tripSummary,.budgetNote,.shopTools,.pantryRow,#groceries h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tripSummary{position:sticky;top:0;background:#154f4a;color:white;z-index:1;padding:9px 12px;border-radius:10px;font-size:14px}
+.budgetNote{font-size:14px;margin-top:8px;flex-wrap:wrap}
+.budgetBox.over{background:#ffe5d4;border-color:#deb18e;color:#803509}
+.budgetTrack{height:7px;background:#fff9;border-radius:6px;overflow:hidden;margin-top:9px}
+.budgetTrack i{display:block;height:100%;background:#16715b}
+.over .budgetTrack i{background:#b54215}
+.shopTools{margin:10px 0}
+.shopTools button{flex:1}
+#groceries h3{grid-column:1/-1;font-size:17px;margin:12px 0 2px;padding:0 2px 6px;border-bottom:1px solid #c9d8cd}
+.grocery{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px}
+#overlay #groceries .linePrice{padding:5px;font-size:14px;background:#f2efe4;border-color:#dfd9c5}
+#overlay #groceries button[aria-pressed]{min-width:0;padding:7px;gap:6px}
+#groceries button[aria-pressed] strong{font-size:14px}
+.pantryRow{border-bottom:1px solid #c9d8cd;padding:10px 0}
+.pantryRow div{flex:1;min-width:0;overflow-wrap:anywhere}
+.pantryRow small{display:block}
+.stapleQty{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#planForm h2{overflow-wrap:anywhere}
+@media(max-width:850px){
+ .grocery{grid-template-columns:minmax(0,1fr) 77px}
+ #overlay #groceries button[aria-pressed]{font-size:14px}
+}
+@media(max-width:740px){
+ .budgetBox{padding:10px}
+ .budgetStats strong{font-size:16px}
+ #weekly .budgetStats small,.budgetNote{font-size:12px}
+ .shopTools{gap:4px}
+ .shopHead span{text-align:right}
+ #groceries button[aria-pressed] strong{font-size:13px}
 }

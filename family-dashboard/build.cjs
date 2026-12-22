@@ -56,6 +56,7 @@ function build(site = JSON.parse(read('site.example.json'))) {
         .replace('// @weekly', () => read('functions/weekly.js'))
         .replace('// @taste', () => read('web/taste.js'))
         .replace('// @planner', () => read('functions/planner.js'))
+        .replace('// @basket', () => read('functions/basket.js'))
         .replace('// @shopping', () => read('functions/shopping.js'))
         .replace('// @schedule', () => read('functions/schedule.js'))
         .replace('// @recipes', () => read('functions/recipes.js'))
