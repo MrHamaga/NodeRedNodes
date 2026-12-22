@@ -1,0 +1,60 @@
+import {execFileSync} from 'node:child_process';
+import {X509Certificate} from 'node:crypto';
+import {copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {dashboardUrl} from './config.mjs';
+
+const local = process.argv[2] === '--local';
+if (process.argv.length !== (local ? 3 : 2)) throw Error('Usage: node build.mjs [--local]');
+const here = fileURLToPath(new URL('.', import.meta.url));
+const app = join(here, 'app');
+const config = JSON.parse(readFileSync(join(here, local ? 'app.local.json' : 'app.example.json')));
+const page = dashboardUrl(config.origin);
+const sdk = process.env.ANDROID_HOME;
+if (!sdk) throw Error('Set ANDROID_HOME to the Android SDK directory');
+const android = join(sdk, 'platforms', 'android-34', 'android.jar');
+const tools = process.env.ANDROID_BUILD_TOOLS || join(sdk, 'build-tools', '34.0.0');
+const tool = name => join(tools, name + (process.platform === 'win32' ? '.exe' : ''));
+const out = resolve(here, '../dist/tv', local ? 'local' : 'example');
+mkdirSync(out, {recursive:true});
+
+// Never reuse compiled resources or signing material across builds.
+const tmp = mkdtempSync(join(out, 'tmp-'));
+const run = (exe, ...args) => execFileSync(exe, args, {cwd:tmp, stdio:'inherit'});
+try {
+  for (const dir of ['res/xml','res/drawable-nodpi','assets','classes','dex']) {
+    mkdirSync(join(tmp, dir), {recursive:true});
+  }
+  writeFileSync(join(tmp, 'assets/dashboard.txt'), page);
+  copyFileSync(join(app, 'assets/remote.js'), join(tmp, 'assets/remote.js'));
+  let source = 'system';
+  if (config.caFile) {
+    if (!local) throw Error('A custom CA is only supported for local builds');
+    const ca = new X509Certificate(readFileSync(resolve(here, config.caFile)));
+    if (!ca.ca) throw Error('Expected a CA certificate');
+    mkdirSync(join(tmp,'res/raw'));
+    writeFileSync(join(tmp,'res/raw/dashboard_ca.cer'), ca.raw);
+    source = '@raw/dashboard_ca';
+  }
+  writeFileSync(join(tmp,'res/xml/network.xml'), `<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+      <trust-anchors><certificates src="${source}"/></trust-anchors>
+    </base-config>
+  </network-security-config>`);
+  run('java', '-Djava.awt.headless=true', join(app,'Artwork.java'), 'res/drawable-nodpi');
+  run(tool('aapt2'), 'compile', '--dir', 'res', '-o', 'resources.zip');
+  run(tool('aapt2'), 'link', '-I', android, '--manifest', join(app,'AndroidManifest.xml'),
+      '-A', 'assets', '-o', 'base.apk', 'resources.zip');
+  run('javac', '--release', '11', '-encoding', 'UTF-8', '-cp', android,
+      '-d', 'classes', join(app,'Dashboard.java'));
+  run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
+  run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',
+      '--min-api', '28', '--lib', android, '--output', 'dex', 'classes.jar');
+  run('jar', 'uf', 'base.apk', '-C', 'dex', 'classes.dex');
+  const apk = join(out,'Familie-unsigned.apk');
+  run(tool('zipalign'), '-f', '4', 'base.apk', apk);
+  console.log('Built', apk);
+} finally {
+  rmSync(tmp, {recursive:true, force:true});
+}

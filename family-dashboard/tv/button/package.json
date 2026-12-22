@@ -1,0 +1,19 @@
+{
+  "name": "family-dashboard-button",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "test": "node --test test.mjs",
+    "start": "node matter.mjs listen"
+  },
+  "dependencies": {
+    "@kud/androidtv-remote": "0.1.2",
+    "@matter/main": "0.18.2",
+    "@matter/nodejs": "0.18.2"
+  },
+  "overrides": {
+    "node-forge": "1.4.5",
+    "protobufjs": "7.6.6"
+  }
+}
