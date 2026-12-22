@@ -458,6 +458,65 @@ function offerTests(){
  console.log('PASS offer recipes, shared packs across days, live revalidation, locked meals, quick nights and exclusions')
 }
 offerTests();
+function foodPreferences(){
+ offerWeek();
+ const change=(person,fields)=>post('taste',{person,rev:get().preferences[person].rev,likes:'',dislikes:'',avoid:'',...fields});
+ assert.equal(change(0,{focus:'bad'}),400);
+ assert.equal(change(0,{wheat:'yes'}),400);
+ assert.equal(change(0,{wheat:true,likes:'fisk'}),200);
+ assert.equal(change(1,{focus:'light'}),200);
+ assert.equal(change(2,{focus:'protein'}),200);
+ assert.equal(change(3,{focus:'protein'}),200);
+ assert.equal(change(0,{likes:'fisk'}),200);
+ restart();samplePrices();
+ const prefs=get().preferences,book=flow.get('recipes');
+ assert.equal(prefs[0].wheat,true);assert.equal(prefs[0].likes,'fisk');
+ const match=new Function(fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
+ const food=(name,ingredients='')=>match({name,ingredients},'0111',prefs);
+ for(const label of ['Rugbrød','Franskbrød','Sandwich','Pitabrød','Burgerboller','Toast','Hvidløgsbrød','Burger','Pizza','Wrap','Spaghetti','Hvedemel']){
+  assert(food(label).priority<0,label);assert.deepEqual(food(label).avoid,[],label)
+ }
+ for(const label of ['Brioche','Briocheboller','Brioche brød','Brioche-burgerbolle','Burger i brioche','Kødboller','Boller i karry','Tortillas','Majstortillas','Risnudler','Majspasta']){
+  assert.equal(food(label).priority,0,label)
+ }
+ assert.equal(food('Burger','4 briocheboller').priority,0);
+ assert(food('Brioche','Rugbrød').priority<0);
+ assert.deepEqual(match(book[9],'2111',prefs).avoid,[]);
+ assert.deepEqual(match(book[3],'1111',prefs).skipBread,[0]);
+ assert.equal(match(book[3],'1111',prefs).priority,12);
+ assert.deepEqual(match(book[3],'1111',[{wheat:true,avoid:'brød'}]).avoid,[0]);
+ assert.equal(match(book[10],'1111',prefs).priority,36);
+ assert.equal(match(book[10],'0000',prefs).priority,18);
+ assert.equal(match(book[10],'1222',prefs).priority,0);
+ const pair=get().shopping.market.ideas.find(x=>x.fewer);
+ assert(pair.picks.some(x=>x.skipBread.includes(0)));
+ assert(pair.picks.some(x=>x.reasons.includes('Proteinfokus')));
+ assert(pair.picks.some(x=>x.reasons.includes('Lettere ret')));
+ record(0,{home:'1111',menu:book[2].name,recipeId:2});
+ record(1,{home:'2111',menu:book[10].name,recipeId:10});
+ assert(get().rows[0].reasons.includes('Brug majstortillas'));
+ assert(!get().rows[1].reasons.includes('Brug majstortillas'));
+ assert.equal(get().items.find(x=>x.name==='majstortillas').qty,'8 stk.');
+ assert.equal(get().items.find(x=>x.name==='tortillas').qty,'6 stk.');
+ assert(book[2].ingredients.includes('8 tortillas'));
+ const proposal=home=>{
+  mealLog.length=0;restart();
+  const base=flow.get('recipes')[1];
+  flow.set('recipes',{
+   1:{...base,id:1,name:'Pita',ingredients:'4 pitabrød',protein:true,light:true},
+   2:{...base,id:2,name:'Suppe',ingredients:'1 løg',light:true},
+   3:{...base,id:3,name:'Kylling',ingredients:'500 g kyllingebryst',protein:true}});
+  record(0,{home});
+  for(let i=1;i<7;i++)record(i,{home:'2222'});
+  tick('2026-12-27T13:00:00Z');
+  return get().rows[0].proposal
+ };
+ assert.equal(proposal('1111'),3);
+ assert.equal(proposal('1122'),2);
+ assert.equal(proposal('2111'),1);
+ console.log('PASS profile persistence, protein and lighter rankings, attendance, bread sides, brioche and offer combinations')
+}
+foodPreferences();
 if(process.argv.includes('--ui'))(async()=>{
  setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
  const browser=await require('playwright').chromium.launch();
@@ -551,10 +610,13 @@ if(process.argv.includes('--ui'))(async()=>{
  await page.click('#overlay .close');
  await page.click('.member .who');await page.click('#tasteOpen');
  await page.waitForSelector('#likes');await page.setViewportSize({width:390,height:844});
- await page.fill('#likes','bønner, fisk');await page.fill('#avoid','selleri');await snap('taste');
+ await page.fill('#likes','bønner, fisk');await page.fill('#avoid','selleri');
+ await page.selectOption('#tasteFocus','protein');await page.selectOption('#tasteWheat','less');
+ await page.locator('#tasteFocus').scrollIntoViewIfNeeded();await snap('taste');
  await action('saveTaste');await saved('Madpræferencer gemt');
  await page.click('[data-week=member][data-n="1"]');assert.equal(await page.inputValue('#likes'),'');
  await page.click('[data-week=member][data-n="0"]');assert.equal(await page.inputValue('#avoid'),'selleri');
+ assert.equal(await page.inputValue('#tasteFocus'),'protein');assert.equal(await page.inputValue('#tasteWheat'),'less');
  await action('menus');await action('settings');await page.selectOption('#planMode','saving');
  await action('saveSettings');await saved('Indstillinger gemt');assert.equal(get().strategy.mode,'saving');
  await page.setViewportSize({width:1280,height:720});await page.click('#overlay .close');

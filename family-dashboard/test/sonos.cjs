@@ -174,8 +174,8 @@ async function test(nodes,selected){
  req.query.v="volume24b";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="recipes25";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="weekly26";assert.equal(run(pulse,{req}).payload,"reload");
- req.query.v="prices29";assert.equal(run(pulse,{req}).payload,"reload");
- req.query.v="split30";assert.equal(run(pulse,{req}).payload,"ok");
+ req.query.v="split30";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="taste31";assert.equal(run(pulse,{req}).payload,"ok");
  assert.equal(run(pulse,{req}).headers,undefined);
  const hub={...req,socket:{remoteAddress:'::ffff:127.0.0.2'}};
  const response=new Function('msg','node','flow',pulse.src)({req:hub},{status(){}},ctx);

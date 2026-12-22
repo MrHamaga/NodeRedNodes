@@ -41,7 +41,7 @@ assert.equal(book().length,15);
 assert.equal(book().find(r=>r.id===9).last,'2026-09-09');
 const edit={...book()[0],action:'recipe',favorite:true};
 assert.equal(api({...edit,minutes:-1}).statusCode,400);
-for(const invalid of [{source:'javascript:abc'},{photo:'broken'},{batch:'yes'},{price:'??'},{category:'test'}])
+for(const invalid of [{source:'javascript:abc'},{photo:'broken'},{batch:'yes'},{protein:'1'},{light:1},{price:'??'},{category:'test'}])
  assert.equal(api({...edit,...invalid}).statusCode,400);
 assert.equal(api({...edit,id:0}).statusCode,409);
 assert.equal(api(edit,{},true).statusCode,503);
@@ -116,6 +116,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  await phone.selectOption('#dishcategory','1');await phone.fill('#dishmain','Æg');
  await phone.fill('#dishcuisine','Dansk');await phone.selectOption('#dishbatch','1');
  await phone.selectOption('#dishprice','1');
+ await phone.selectOption('#dishprotein','1');await phone.selectOption('#dishlight','1');
  const image=await phone.evaluate(()=>document.createElement('canvas').toDataURL('image/png').split(',')[1]);
  await phone.setInputFiles('#dishphoto',{name:'dish.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await phone.waitForSelector('#dishPreview img');await preview(phone,'form-phone');
@@ -131,7 +132,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  await phone.waitForSelector('.recipePage');restart();
  assert.equal(book().find(r=>r.name==='Pandekager & is').minutes,19);
  const added=book().find(r=>r.name==='Pandekager & is');
- assert(added.batch&&added.photo.startsWith('/9j/')&&added.main==='Æg'&&added.cuisine==='Dansk');
+ assert(added.protein&&added.light&&added.batch&&added.photo.startsWith('/9j/')&&added.main==='Æg'&&added.cuisine==='Dansk');
  await phone.click('#backBook');await phone.selectOption('#recipeFilter','Gode til rester');
  assert.match(await phone.innerText('#recipeRows'),/Pandekager/);
  await phone.selectOption('#recipeFilter','');await phone.fill('#recipeSearch','mælk');

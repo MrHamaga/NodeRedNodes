@@ -42,7 +42,9 @@
     "price": "Billig",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "light": true,
+    "breadSide": true
   },
   {
     "id": 4,
@@ -57,7 +59,8 @@
     "price": "Dyr",
     "batch": false,
     "freeze": false,
-    "prep": false
+    "prep": false,
+    "protein": true
   },
   {
     "id": 5,
@@ -102,7 +105,8 @@
     "price": "Mellem",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "protein": true
   },
   {
     "id": 8,
@@ -147,7 +151,9 @@
     "price": "Mellem",
     "batch": false,
     "freeze": false,
-    "prep": false
+    "prep": false,
+    "protein": true,
+    "light": true
   },
   {
     "id": 11,
@@ -162,7 +168,9 @@
     "price": "Mellem",
     "batch": false,
     "freeze": false,
-    "prep": true
+    "prep": true,
+    "protein": true,
+    "light": true
   },
   {
     "id": 12,
@@ -177,7 +185,8 @@
     "price": "Mellem",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "protein": true
   },
   {
     "id": 13,
@@ -192,7 +201,8 @@
     "price": "Mellem",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "protein": true
   },
   {
     "id": 14,
@@ -207,7 +217,8 @@
     "price": "Mellem",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "protein": true
   },
   {
     "id": 15,
@@ -222,6 +233,7 @@
     "price": "Billig",
     "batch": true,
     "freeze": true,
-    "prep": true
+    "prep": true,
+    "light": true
   }
 ]

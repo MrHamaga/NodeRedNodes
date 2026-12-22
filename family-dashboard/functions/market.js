@@ -38,12 +38,12 @@ function marketFor(from){
  }
  const unavailable=new Set(list.stock.concat(list.items,list.lines.filter(l=>l.price!==null).map(l=>l.id)));
  const cacheByMeal=new Map();
- function deals(r,portions){
+ function deals(r,portions,corn){
   if(!info.enabled||!info.offers.length)return [];
-  const key=r.id+"-"+portions;
+  const key=r.id+"-"+portions+"-"+corn;
   if(!cacheByMeal.has(key)){
    const matches=[];
-   for(const line of shoppingList([{recipe:r,portions}],[])){
+   for(const line of shoppingList([{recipe:r,portions,corn}],[])){
     if(unavailable.has(line.id))continue;
     // A larger promotional pack may win only after two meals are combined.
     const priced=quotes(line);
@@ -88,10 +88,10 @@ function offerIdeas(rows){
    if(!keep&&(!flexible||planned.has(r.id)||row.quick&&r.minutes>settings.minutes))continue;
    const taste=tasteMatch(r,row.home,prefs);
    if(taste.avoid.length)continue;
-   const score=(keep?40:row.proposal?-25:0)+taste.fans.length*8-taste.dislikes.length*12+
+   const score=(keep?40:row.proposal?-25:0)+taste.priority/2+taste.fans.length*8-taste.dislikes.length*12+
     (r.favorite?6:0)+r.rating-r.minutes/15;
-   for(const q of market.deals(r,row.portions)){
-    options.push({day:i,r,keep:!!keep,score,q})
+   for(const q of market.deals(r,row.portions,row.corn)){
+    options.push({day:i,r,keep:!!keep,score,q,taste})
    }
   }
   return options.sort((a,b)=>b.score-a.score||a.r.id-b.r.id).slice(0,12)
@@ -126,7 +126,7 @@ function offerIdeas(rows){
   const separate=parts.reduce((sum,x)=>sum+x.q.separate,0);
   if(parts.length===2&&purchase.total>=separate)continue;
   const picks=parts.map(x=>({day:x.day,id:x.r.id,rev:x.r.rev,name:x.r.name,minutes:x.r.minutes,
-   amount:x.q.amount,keep:x.keep}));
+   amount:x.q.amount,keep:x.keep,reasons:x.taste.reasons,skipBread:x.taste.skipBread}));
   ideas.push({date:market.info.date,picks,offer:purchase,packSaving:parts.length===2?separate-purchase.total:0,fewer:Math.max(0,packs-purchase.packs)});
   seen.add(key);
   if(ideas.length===5)break

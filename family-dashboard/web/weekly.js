@@ -149,7 +149,7 @@ const weekPlanner=(()=>{
     const conflict=r.busy[people.indexOf(cook)];
     const pending=missing(r);
     const status=r.skip?'':(cook?esc(chefs[cook])+(conflict?' · Aftale!':''):'Ingen kok')+' · '+r.portions+' pers.'+(r.recipe&&!r.leftover?' · '+r.recipe.minutes+' min':'');
-    const notes=[r.eligible&&!r.proposal&&week.preferences.some((p,j)=>r.home[j]!=='2'&&p.avoid)?'Tjek madpræferencer, hvis der mangler forslag':'',r.blocked.length?'Undgå · '+r.blocked.map(who).join(', '):'',r.orphan?'Mangler rester fra dagen før':'',planningNotes(r,i),!r.skip&&pending.length?'Uvist · '+esc(pending.join(', ')):''].filter(Boolean).join(' — ');
+    const notes=[r.eligible&&!r.proposal&&week.preferences.some((p,j)=>r.home[j]!=='2'&&p.avoid)?'Tjek madpræferencer, hvis der mangler forslag':'',r.blocked.length?'Undgå · '+r.blocked.map(who).join(', '):'',r.skipBread&&r.skipBread.length?'Uden brød til '+r.skipBread.map(who).join(', '):'',r.orphan?'Mangler rester fra dagen før':'',planningNotes(r,i),!r.skip&&pending.length?'Uvist · '+esc(pending.join(', ')):''].filter(Boolean).join(' — ');
     return '<div class="weekDish'+(r.proposal?' suggested':'')+'"><div class="weekDate"><b>'+short[i]+'</b><span>'+compact(r.date)+'</span></div>'+
      '<div><strong>'+esc(name)+'</strong><span>'+status+'</span>'+
      (r.reasons.length?'<span class="reasons">'+esc(r.reasons.join(' · '))+'</span>':'')+(notes?'<small>'+notes+'</small>':'')+'</div>'+
@@ -195,6 +195,7 @@ const weekPlanner=(()=>{
    const title=idea.fewer?'Del '+esc(q.key)+(idea.fewer===1?' · køb én pakke mindre':' · køb '+idea.fewer+' pakker mindre'):'Tilbud på '+esc(q.key);
    const food=idea.picks.map(p=>'<div class="ideaMeal"><b>'+short[p.day]+'</b><div>'+esc(p.name)+
     '<small>'+p.minutes+' min · '+week.rows[p.day].portions+' pers. · '+String(Math.round(p.amount*100)/100).replace('.',',')+' '+(q.unit||'stk.')+
+    (p.reasons.length?' · '+esc(p.reasons.join(' · ')):'')+(p.skipBread.length?' · Uden brød til '+p.skipBread.map(who).join(', '):'')+
     (p.keep?' · allerede i planen':'')+'</small></div></div>').join('');
    const label=(replaced.length?'Skift forslag':'Tilføj forslag')+' · '+changes.map(p=>short[p.day]).join(' + ');
    return '<div class="offerIdea"><b>'+title+'</b>'+food+
@@ -441,11 +442,16 @@ const weekPlanner=(()=>{
   const pref=week.preferences[profile];
   body.innerHTML='<div class="routineNames">'+people.map((k,i)=>btn('member',who(i),i,i===profile?'weekPrimary':'')).join('')+'</div>'+
    '<div id="planForm"><h2>Mad til '+who(profile)+'</h2>'+
+   '<label>Foretrukne retter<select id="tasteFocus"><option value="none">Ingen særlig prioritet</option><option value="protein">Proteinrige retter</option><option value="light">Færre kalorier</option></select></label>'+
+   '<p>Forslagene bruger opskriftens mærker for protein og lettere retter. De er skøn uden beregnede næringsværdier.</p>'+
+   '<label>Hvede<select id="tasteWheat"><option value="any">Ingen særlig prioritet</option><option value="less">Mindre hvede · brioche er ok</option></select></label>'+
+   '<p>Med mindre hvede vælger vi helst majstortillas og foreslår at springe brød som tilbehør over. Retter med hvede er stadig mulige.</p>'+
    '<p>Skriv retter, køkkener eller råvarer med komma imellem. Brug fx laks, italiensk, linser.</p>'+
    '<label>Spiser gerne<input id="likes" maxlength="240" placeholder="Giv disse retter forrang"></label>'+
    '<label>Helst ikke<input id="dislikes" maxlength="240" placeholder="Vælg helst noget andet"></label>'+
    '<label>Undgå i forslag<input id="avoid" maxlength="240" placeholder="Udelad ved match, også når svar mangler"></label>'+
    '<p>Vi leder efter ordene i navn, ingredienser, kategori og køkken. Tjek selv allergener. Gemte menuer ændres ikke.</p></div>';
+  by('tasteFocus').value=pref.focus;by('tasteWheat').value=pref.wheat?'less':'any';
   for(const key of ['likes','dislikes','avoid'])by(key).value=pref[key];
   watchForm()
  }
@@ -509,6 +515,7 @@ const weekPlanner=(()=>{
   if(act==='saveAnswers')saveAnswers();
   if(act==='discard'){dirty=false;if(tab==='settings')tab='menus';draw()}
   if(act==='saveTaste')write('taste',{person:profile,rev:week.preferences[profile].rev,likes:by('likes').value.trim(),
+   focus:by('tasteFocus').value,wheat:by('tasteWheat').value==='less',
    dislikes:by('dislikes').value.trim(),avoid:by('avoid').value.trim()},'Madpræferencer gemt');
   if(act==='saveSettings')write('strategy',{rev:week.strategy.rev,mode:by('planMode').value,
    minutes:+by('quickLimit').value,leftovers:by('planLeftovers').value==='yes'},'Indstillinger gemt');

@@ -33,6 +33,8 @@ function validBasket(entry){
 function validSchedule(entry){
  if(!entry||!Number.isSafeInteger(entry.rev)||entry.rev<1||!Array.isArray(entry.items))return false;
  if(entry.kind==="taste")return profiles.some(k=>entry.key==="taste:"+k)&&
+  (entry.focus===undefined||["none","protein","light"].includes(entry.focus))&&
+  (entry.wheat===undefined||typeof entry.wheat==="boolean")&&
   entry.items.length===3&&entry.items.every(s=>typeof s==="string"&&s.length<=240&&!/[\x00-\x1f\x7f]/.test(s));
  if(entry.kind==="strategy")return entry.key==="plan:settings"&&entry.items.length===3&&
   ["balance","saving","green"].includes(entry.items[0])&&[15,20,25,30,35,40].includes(entry.items[1])&&typeof entry.items[2]==="boolean";

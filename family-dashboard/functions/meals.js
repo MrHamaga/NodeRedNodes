@@ -89,7 +89,7 @@ if(a.action==="recipe"){
  if(flow.get("recipePending"))return reply(503,{error:"Prøv igen om et øjeblik"});
  const {id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps}=a;
  const item={id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps};
- for(const k of ["category","main","cuisine","price","batch","freeze","prep","photo","source"]){
+ for(const k of ["category","main","cuisine","price","batch","freeze","prep","protein","light","breadSide","photo","source"]){
   if(a[k]!==undefined)item[k]=a[k];
   else if(recipes[id]&&recipes[id][k]!==undefined)item[k]=recipes[id][k]
  }

@@ -40,7 +40,8 @@ function shoppingList(rows,checked,extras=[]){
  }
  rows.forEach((day,i)=>{
   if(!day.recipe||!day.portions||day.skip)return;
-  for(const raw of day.recipe.ingredients.split("\n")){
+  const ingredients=day.corn?cornTortillas(day.recipe.ingredients):day.recipe.ingredients;
+  for(const raw of ingredients.split("\n")){
    const line=raw.trim().replace(/^[-•]\s*/,"");
    const simple=/^[a-zæøå ]+(?:,\s*[a-zæøå ]+)* og [a-zæøå ]+$/i.test(line)&&
     /(?:salt|peber|olie)/i.test(line);

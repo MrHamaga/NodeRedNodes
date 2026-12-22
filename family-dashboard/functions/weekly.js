@@ -38,7 +38,7 @@ function weekModel(from,now){
  const timed=cal&&now-Date.parse(cal.at)<30*3600000?cal.events.filter(e=>e[1].length>10&&e[2].length>10&&
   e[1].slice(0,10)<=days[6].date&&e[2].slice(0,10)>=from).map(e=>[owners[e[0]],localMoment(Date.parse(e[1])),localMoment(Date.parse(e[2]))]):[];
  const history=Array.from({length:7},(_,i)=>(p[dayKey(Date.parse(from)+(i-7)*dayMs)]||{}).cook);
- const list=Object.values(recipes);
+ const list=Object.values(recipes),prefs=preferences();
  return days.map((d,i)=>{
   const skip=d.cook==="ude"||d.cook==="takeaway"||d.home==="2222";
   const portions=skip?0:d.home.split("").filter(c=>c!=="2").length;
@@ -53,7 +53,7 @@ function weekModel(from,now){
   history.shift();history.push(chef);
   const recipe=proposal?recipes[proposal]:recipes[d.recipeId]||list.find(r=>recipeKey(r.name)===recipeKey(d.menu));
   return {date:d.date,rev:d.rev,home:d.home,cook:d.cook,menu:d.menu,poll:!!d.poll,
-    eligible,skip,portions,busy,chef,proposal,recipe,quick:busy.some(Boolean),
+    corn:preferCorn(d.home,prefs),eligible,skip,portions,busy,chef,proposal,recipe,quick:busy.some(Boolean),
     locked:!!(proposal&&d.locked),leftover:!!(recipe&&d.leftover)}
  })
 }
@@ -108,8 +108,10 @@ function updateWeek(a){
  const bad=()=>reply(400,{error:"Tjek uge og valg"});
  if(a.op==="taste"){
   if(!Number.isInteger(a.person)||!profiles[a.person])return bad();
-  if(preferences()[a.person].rev!==a.rev)return conflict();
-  return saveWeekEntry({kind:"taste",key:"taste:"+profiles[a.person],rev:a.rev+1,items:[a.likes,a.dislikes,a.avoid]})
+  const current=preferences()[a.person];
+  if(current.rev!==a.rev)return conflict();
+  return saveWeekEntry({kind:"taste",key:"taste:"+profiles[a.person],rev:a.rev+1,items:[a.likes,a.dislikes,a.avoid],
+   focus:a.focus===undefined?current.focus:a.focus,wheat:a.wheat===undefined?current.wheat:a.wheat})
  }
  if(a.op==="strategy"){
   if(strategy().rev!==a.rev)return conflict();

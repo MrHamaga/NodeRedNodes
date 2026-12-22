@@ -2,7 +2,8 @@
 function preferences(){
  return profiles.map(k=>{
   const entry=weekly&&weekly["taste:"+k]||{rev:0,items:["","",""]};
-  return {rev:entry.rev,likes:entry.items[0],dislikes:entry.items[1],avoid:entry.items[2]}
+  return {rev:entry.rev,likes:entry.items[0],dislikes:entry.items[1],avoid:entry.items[2],
+   focus:entry.focus||"none",wheat:!!entry.wheat}
  })
 }
 function strategy(){
@@ -24,7 +25,8 @@ function explainWeek(rows){
   row.reasons=[];row.blocked=[];
   if(!r||row.skip)return;
   const taste=tasteMatch(r,row.home,prefs);
-  row.blocked=taste.avoid;
+  row.blocked=taste.avoid;row.skipBread=taste.skipBread;
+  row.reasons.push.apply(row.reasons,taste.reasons);
   if(row.leftover){
    if(prev&&!prev.skip&&prev.recipe&&prev.recipe.id===r.id){
     prev.extra=row.portions;
@@ -57,7 +59,7 @@ function suggestWeek(rows,swap,replan){
  const fixed=rows.filter((r,i)=>!open[i]&&!r.skip&&r.recipe).map(r=>r.recipe);
  const book=Object.values(recipes),ingredients=new Map(book.map(r=>[r.id,sharedIngredients(r)]));
  const market=marketFor(rows[0].date);
- const offers=(r,row)=>row.date<market.info.date?[]:market.deals(r,row.portions);
+ const offers=(r,row)=>row.date<market.info.date?[]:market.deals(r,row.portions,row.corn);
  const reserved=[];
  rows.forEach((row,i)=>{
   if(!open[i]&&!row.skip&&row.recipe)reserved.push.apply(reserved,offers(row.recipe,row))
@@ -74,7 +76,7 @@ function suggestWeek(rows,swap,replan){
    const age=previous?(Date.parse(row.date)-Date.parse(previous))/dayMs:30;
    let score=Math.min(age,30)-(age<7?40:0)+(r.favorite?10:0)+r.rating*2+
     (r.cook>=0&&profiles[r.cook]===row.chef?12:0)+(r.servings>=row.portions?4:0)-
-    (i<5?r.minutes/10:0)+taste.fans.length*22-taste.dislikes.length*36;
+    (i<5?r.minutes/10:0)+taste.priority+taste.fans.length*22-taste.dislikes.length*36;
    if(row.quick&&r.minutes>settings.minutes)score-=r.prep?65:85;
    if(r.price==="Billig")score+=save?25:3;
    if(r.price==="Dyr")score-=save?35:5;
@@ -115,7 +117,7 @@ function suggestWeek(rows,swap,replan){
    }
    if(allowPair&&!s.paired&&open[i-1]&&!rows[i-1].quick&&prev&&prev.r&&prev.r.batch&&(row.quick||save)){
     const r=prev.r,taste=tasteMatch(r,row.home,prefs);
-    if(!taste.avoid.length)next.push({score:s.score+72+taste.fans.length*18-taste.dislikes.length*40,
+    if(!taste.avoid.length)next.push({score:s.score+72+taste.priority+taste.fans.length*18-taste.dislikes.length*40,
      deals:s.deals.concat(offers(r,row)),used:s.used,plan:s.plan.concat({r,leftover:true}),paired:true})
    }
   }

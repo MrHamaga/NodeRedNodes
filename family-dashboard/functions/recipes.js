@@ -11,7 +11,7 @@ function recipeValid(r){
   optional("category",s=>["Andet","Vegetar","Fisk","Fjerkræ","Oksekød","Gris"].includes(s))&&
   optional("price",s=>["Ukendt","Billig","Mellem","Dyr"].includes(s))&&
   ["main","cuisine"].every(k=>optional(k,s=>line(s,50)))&&
-  ["batch","freeze","prep"].every(k=>optional(k,v=>typeof v==="boolean"))&&
+  ["batch","freeze","prep","protein","light","breadSide"].every(k=>optional(k,v=>typeof v==="boolean"))&&
   optional("source",s=>line(s,500)&&(!s||/^https:\/\/[a-z0-9.-]+\/[^\s<>"']*$/i.test(s)))&&
   optional("photo",s=>typeof s==="string"&&(!s||s.length<=50000&&/^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(s)));
 }
