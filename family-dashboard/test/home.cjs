@@ -41,6 +41,13 @@ const html=require('../build.cjs').build().html;
  assert.match(await txt('#nextEvent'),/om 35 min/);assert.match(await txt('#nextEvent'),/I morgen/);
  assert.equal(await page.locator('.slot').count(),3);
  assert.match(await txt('#meal'),/Pasta/);assert.match(await txt('#meal'),/2 mangler svar/);
+ const portrait=await page.screenshot({clip:{x:0,y:0,width:90,height:160},type:'jpeg'});
+ await page.route('**/familie/fotos?id=b1234567890',r=>r.fulfill({contentType:'image/jpeg',body:portrait}));
+ await page.evaluate(()=>updateImages({b1234567890:{v:1}}));
+ await page.waitForSelector('.photo.portrait #scenery',{timeout:3000});
+ assert.equal(await page.locator('#scenery').evaluate(el=>getComputedStyle(el).objectFit),'contain');
+ await page.locator('#scenery').press('Enter');await page.waitForSelector('#largePic');
+ await page.click('#hidePic');await page.evaluate(()=>updateImages({}));
  for(const [width,height] of [[1024,600],[1280,800],[800,480],[390,844],[360,800],[320,640]]){
   await page.setViewportSize({width,height});
   const metrics=await page.evaluate(()=>{
