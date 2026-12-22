@@ -21,6 +21,7 @@ function substitutions(site) {
   assert(Number.isFinite(weather.longitude) && Math.abs(weather.longitude) <= 180);
   const values = {
     HOST: server, DISPLAY: display, NETWORK: prefix.replaceAll('.', '\\.'), DATA: dataDir,
+    BLUETITLE: label(site.blueTitle ?? 'Familie'),
     CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude
   };
   assert(people.length === 4 && new Set(people.map(p => p.id)).size === 4);
@@ -44,7 +45,7 @@ function build(site = JSON.parse(read('site.example.json'))) {
     assert(Object.hasOwn(values, key), 'Unknown placeholder ' + key);
     return values[key];
   });
-  const html = render(read('web/dashboard.html').replace(/@@([a-z]+\.(?:js|css))@@/g,
+  const html = render(read('web/dashboard.html').replace(/@@([a-z]+\.(?:js|css|svg))@@/g,
     (_, file) => '\n' + read('web/' + file)));
   assert(!html.includes('@@'));
   const nodes = JSON.parse(read('flow.json'));

@@ -25,7 +25,7 @@ assert.deepEqual(nodes.filter(n => n.type === 'http in').map(n => n.method + ' '
   'get /familie/puls','get /familie/vejr','post /familie/fotos','post /familie/madplan'
 ]);
 for (const override of [{dataDir:'/tmp/../other'}, {dataDir:"/tmp/';echo"}, {display:'not-an-ip'},
-  {server:'invalid:1880'}, {rooms:Array(7).fill('room')}, {weather:{...site.weather,label:'<script>'}},
+  {blueTitle:'<a>'}, {server:'invalid:1880'}, {rooms:Array(7).fill('room')}, {weather:{...site.weather,label:'<script>'}},
   {people:site.people.map(p => ({...p, id:'same'}))}]) assert.throws(() => build({...site, ...override}));
 
 const state = new Map();

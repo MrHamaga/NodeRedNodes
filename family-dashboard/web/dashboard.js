@@ -11,7 +11,7 @@ function avatar(i,size){if(portraits[people[i]])return '<span class="avatar '+(s
  return '<span class="avatar '+(size||'')+'" aria-hidden="true" style="background:'+bg[i]+'"><svg viewBox="0 0 100 100">'+(i===1?'<rect x="17" y="12" width="66" height="77" rx="31" fill="#8d512e"/>':'')+'<path d="M8 106Q11 75 50 75T92 106" fill="'+shirts[i]+'"/><rect x="41" y="60" width="18" height="23" rx="8" fill="#e49c75"/><g fill="#f3bd91"><circle cx="25" cy="48" r="7"/><circle cx="75" cy="48" r="7"/><rect x="24" y="17" width="52" height="57" rx="25"/></g>'+hair+'<g fill="#2c3435"><circle cx="39" cy="47" r="2.7"/><circle cx="61" cy="47" r="2.7"/></g><g stroke="#633728" stroke-linecap="round" fill="none" stroke-width="2.5"><path d="M43 59q7 6 14 0"/>'+(i===0?'<circle cx="39" cy="47" r="8"/><circle cx="61" cy="47" r="8"/><path d="M47 46h6"/>':'')+'</g></svg></span>';
 }
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-const D=86400000,zone='Europe/Copenhagen',fmt=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+const D=86400000;
 const weekdays=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'], short=weekdays.map(x=>x.slice(0,3));
 const iso=ms=>new Date(ms).toISOString().slice(0,10),index=ms=>(new Date(ms).getUTCDay()+6)%7,weekNo=m=>1+Math.floor((m+3*D-Date.UTC(new Date(m+3*D).getUTCFullYear(),0,1))/(D*7));
 function desc(ms){return weekdays[index(ms)]+' '+new Date(ms).toLocaleDateString('da-DK',{timeZone:'UTC',day:'numeric',month:'long'})}
@@ -23,7 +23,9 @@ const count=(a,c)=>a.home.split('').filter(x=>x===c).length;
 function diners(a){const n=count(a,'1'),miss=count(a,'0');return miss===4?'Ubesvaret':n+' hjemme'+(miss?' · '+miss+' ?':'')}
 function toast(s){by('notice').textContent=s;by('notice').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>by('notice').hidden=true,3500)}
 function clock(){
- const p={};fmt.formatToParts(new Date()).forEach(v=>p[v.type]=v.value);by('clock').textContent=p.hour+':'+p.minute;
+ const p=clockParts(),time=p.hour+':'+p.minute;
+ if(by('clock').textContent!==time)by('clock').textContent=time;
+ dashboardTheme.tick(time,p);
  const t=Date.UTC(+p.year,+p.month-1,+p.day);
  if(t!==today){today=t;monday=t-D*index(t);by('date').textContent=desc(t);if(!draft)show('home')}
 }

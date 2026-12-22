@@ -1,0 +1,134 @@
+<svg id="seasonFrame" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="bulbGlow">
+      <stop stop-color="#ffdc8a" stop-opacity=".85"/>
+      <stop offset=".45" stop-color="#ffc16e" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#ffaf4f" stop-opacity="0"/>
+    </radialGradient>
+    <g id="julBulb">
+      <circle cy="7" r="13" fill="url(#bulbGlow)"/>
+      <path d="M-1 0h2v3h-2zM-2 2h4v3h-4z" fill="#192d26"/>
+      <path d="M-2 4Q-5 12 0 12T2 4Z" fill="currentColor"/>
+      <path d="M-1 6v3" stroke="#fff9df" stroke-linecap="round"/>
+    </g>
+    <pattern id="lightChain" patternUnits="userSpaceOnUse" width="172" height="32">
+      <path d="M0 0Q86 18 172 0" fill="none" stroke="#15231e" stroke-width="1.5"/>
+      <use href="#julBulb" transform="translate(11 2) rotate(13)" color="#ffdc87"/>
+      <use href="#julBulb" transform="translate(32 5) rotate(-8)" color="#ff7864"/>
+      <use href="#julBulb" transform="translate(54 8) rotate(12)" color="#fff4ba"/>
+      <use href="#julBulb" transform="translate(75 9) rotate(-5)" color="#a6e3cc"/>
+      <use href="#julBulb" transform="translate(97 9) rotate(6)" color="#ffd073"/>
+      <use href="#julBulb" transform="translate(118 8) rotate(-14)" color="#ff8973"/>
+      <use href="#julBulb" transform="translate(140 5) rotate(10)" color="#fff4ba"/>
+      <use href="#julBulb" transform="translate(161 2) rotate(-17)" color="#a6e3cc"/>
+    </pattern>
+    <!-- Each crystal is used in both moving and reduced-motion snow. -->
+    <g id="ice0"/><g id="ice1"/><g id="ice2"/>
+    <g id="ice3"/><g id="ice4"/><g id="ice5"/>
+    <g id="snowCorner">
+      <use href="#ice0" transform="translate(25 -27)"/>
+      <use href="#ice1" transform="translate(12 -66) scale(.57)"/>
+      <use href="#ice2" transform="translate(62 -14) scale(.64)"/>
+      <path d="M9-8h.1m23-45h.1m14 36h.1m-33-30h.1m39 12h.1m27 24h.1m-62-72h.1"
+            fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <g id="snowOpposite">
+      <use href="#ice3" transform="translate(29 -25) scale(.94)"/>
+      <use href="#ice4" transform="translate(16 -65) scale(.68)"/>
+      <use href="#ice5" transform="translate(66 -17) scale(.54)"/>
+    </g>
+    <!-- A firework has a bright core, curved trails and a broken ring of sparks. -->
+    <g id="risingSpark">
+      <path d="M0 1v5m0 3v1" stroke="#ffd088" stroke-width="1.5" stroke-linecap="round"/>
+      <circle r="2" fill="#fff5ce"/>
+    </g>
+    <g id="embers" fill="none" stroke-linecap="round">
+      <circle r="31" stroke="#ffe0a2" stroke-width="2.2" stroke-dasharray=".1 11.4"/>
+      <circle r="24" stroke="currentColor" stroke-width="2" stroke-dasharray=".1 13.6" stroke-dashoffset="4"/>
+      <circle r="16" stroke="#fff9dc" stroke-width="1.8" stroke-dasharray=".1 12.5" stroke-dashoffset="2"/>
+    </g>
+    <path id="trail" d="M0-5Q-1-15 2-23M3-27l1-2M3-4q7-11 12-11m2-2 2-1"/>
+    <g id="burst" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6">
+      <use href="#trail"/><use href="#trail" transform="rotate(45)"/>
+      <use href="#trail" transform="rotate(90)"/><use href="#trail" transform="rotate(135)"/>
+      <use href="#trail" transform="rotate(180)"/><use href="#trail" transform="rotate(225)"/>
+      <use href="#trail" transform="rotate(270)"/><use href="#trail" transform="rotate(315)"/>
+      <circle r="3" fill="#fff6c1" stroke="none"/>
+      <circle r="34" stroke="#fff5ce" stroke-width="2.4" stroke-dasharray=".1 16.3"/>
+    </g>
+    <g id="fireworks">
+      <path d="M48 0Q35-14 40-34m28 33 11-14" stroke="#ffe7a9" stroke-dasharray="2 3" fill="none"/>
+      <use href="#burst" transform="translate(40 -44)" color="#ffda82"/>
+      <use href="#burst" transform="translate(89 -25) scale(.57) rotate(12)"/>
+    </g>
+    <g id="grass">
+      <path fill="#407148" d="M0 0v-21l9 15Q4-26 16-32q-6 14 2 24l5-12 6 16 6-7 11 8q-8-28-3-31 2 19 14 28 1-12 14-16L63-4l10-6v8L94-9 85 0Z"/>
+      <path fill="#95b551" d="M0 0v-12L15-1l6-9 8 8 5-12 10 12 9-10-2 10q5-7 14-7L61 0Z"/>
+    </g>
+    <g id="egg">
+      <path fill="currentColor" d="M-11 0C-12-9-6-20 0-20S12-9 11 0C10 15-10 15-11 0"/>
+      <path d="M-10-5l5 4 5-4 5 4 5-4" stroke="#fff9de" stroke-width="2.3" fill="none"/>
+      <path d="M-6 4H7M-6-10H7" stroke="#fff9de" stroke-width="2.5" stroke-dasharray=".1 4.1" stroke-linecap="round"/>
+    </g>
+    <g id="daisy">
+      <circle r="8" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="3.7 2.58"/>
+      <circle r="5" fill="#ffb629"/>
+    </g>
+    <g id="spring">
+      <path d="M16-12 13-38M19-8Q8-29 5-25M48-10q4-22 12-26" stroke="#8ab563" stroke-width="3" fill="none"/>
+      <use href="#daisy" transform="translate(13 -39) scale(.85)" color="#fff4a8"/>
+      <use href="#daisy" transform="translate(61 -36) scale(.62)" color="#fff4a8"/>
+      <use href="#egg" transform="translate(27 -15) rotate(-17)" color="#f4b334"/>
+      <use href="#egg" transform="translate(50 -13) rotate(15) scale(.86)" color="#a278b6"/>
+      <use href="#grass" transform="scale(1 .46)"/>
+    </g>
+    <g id="meadow">
+      <use href="#grass"/>
+      <path d="M22-1 16-35m26 32-1-16m13 16 11-18" fill="none" stroke="#53814b" stroke-width="2"/>
+      <use href="#daisy" transform="translate(16 -38)" color="#fff"/>
+      <use href="#daisy" transform="translate(40 -19) scale(.76)" color="#fff6d2"/>
+      <use href="#daisy" transform="translate(66 -23) scale(.56)" color="#fff"/>
+      <g transform="translate(53 -52) rotate(24)">
+        <path d="M0 0C-21-19-12 6-5 3q-6 11 5 3 12 8 6-3C13 5 18-19 0 0" fill="#ff9952" stroke="#612d15"/>
+        <path d="M0 6V-2l3-4m-3 4-2-4" fill="none" stroke="#45251b"/>
+      </g>
+    </g>
+  </defs>
+  <rect class="festiveLights" width="100%" height="32" fill="url(#lightChain)"/>
+  <g class="photoSnow">
+    <use href="#snowCorner" y="100%"/>
+    <use href="#snowOpposite" x="-100%" y="100%" transform="scale(-1 1)"/>
+    <g class="flurry left">
+      <g><use href="#ice0" x="17" y="100%"/></g>
+      <g><use href="#ice1" x="37" y="100%"/></g>
+      <g><use href="#ice2" x="63" y="100%"/></g>
+    </g>
+    <g class="flurry right">
+      <g><use href="#ice3" x="21" y="100%"/></g>
+      <g><use href="#ice4" x="49" y="100%"/></g>
+      <g><use href="#ice5" x="70" y="100%"/></g>
+    </g>
+  </g>
+  <g class="fireworks">
+    <use href="#fireworks" y="100%" color="#ff977c"/>
+    <use href="#fireworks" x="-100%" y="100%" transform="scale(-1 1)" color="#93e6ff"/>
+    <g class="volley left" color="#ffbb86">
+      <g><use href="#risingSpark" x="45" y="100%"/></g>
+      <g><use href="#burst" x="45" y="100%"/></g>
+      <g><use href="#embers" x="45" y="100%"/></g>
+    </g>
+    <g class="volley right" color="#ffde90">
+      <g><use href="#risingSpark" x="53" y="100%"/></g>
+      <g><use href="#burst" x="53" y="100%"/></g>
+      <g><use href="#embers" x="53" y="100%"/></g>
+    </g>
+  </g>
+  <g class="easter">
+    <use href="#spring" y="100%"/>
+    <use href="#spring" x="-100%" y="100%" transform="scale(-1 1)"/>
+  </g>
+  <g class="summer">
+    <use href="#meadow" y="100%"/>
+    <use href="#meadow" x="-100%" y="100%" transform="scale(-1 1)"/>
+  </g>
+</svg>

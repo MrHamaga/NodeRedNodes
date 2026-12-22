@@ -1,0 +1,260 @@
+/* Grå keeps the home overview grid and the classic site's two gray surfaces. */
+#harbour { display:none }
+[data-layout=gray] {
+  --ink:#242527;
+  --dim:#515355;
+  --paper:#eee;
+  --silver:#ccc;
+  --rule:#c3c4c3;
+  --mint:#e1e2e1;
+  --gold:#ffe1a3;
+  --charcoal:#2b2c2d;
+  --accent:#88412f;
+  --white:#fafaf9;
+  --gutter:clamp(16px,2.4vw,36px);
+}
+[data-layout=gray] body { font-family:Arial,Helvetica,sans-serif; line-height:1.22 }
+[data-layout=gray] header {
+  padding:0 var(--gutter);
+  background:var(--charcoal);
+  color:#fff;
+  gap:20px;
+}
+.christmas[data-layout=gray] header:after,
+[data-layout=gray] .brand { display:none }
+[data-layout=gray] #status { order:1; margin-left:auto; color:#dedede; font-size:13px }
+[data-layout=gray] #status:before { width:7px; height:7px; background:#a7c3aa }
+[data-layout=gray] #status.bad:before { background:#ffc89b }
+[data-layout=gray] .nav { margin:0; gap:clamp(23px,3.8vw,60px); height:100% }
+[data-layout=gray] .nav :is(button,#radioOpen,#photosBtn) {
+  display:flex;
+  align-items:center;
+  height:100%;
+  border-radius:0;
+  background:none;
+  color:#ddd;
+  font-size:clamp(15px,1.7vw,21px);
+  font-weight:400;
+  padding:0;
+}
+[data-layout=gray] .nav :is(#photosBtn,#radioOpen,#openAgenda) span { display:inline; font-size:inherit }
+[data-layout=gray] .nav :is(svg,#photosBtn svg,#openAgenda svg) { display:none }
+[data-layout=gray] .nav button.on { color:#fff; box-shadow:inset 0 -3px #eee }
+[data-layout=gray] .nav button:hover { color:white }
+[data-layout=gray] .nav #radioOpen.paused:after { right:-9px; top:20%; width:6px; height:6px }
+
+/* Keep the time clear of the waterfront and display the selected photos intact. */
+[data-layout=gray] .hero { background:#e4e4e1; --strip:0px }
+[data-layout=gray] .hero.hasPlayer { --strip:60px }
+[data-layout=gray] #land { display:none }
+[data-layout=gray] .hero:not(.photo) #harbour {
+  display:block;
+  position:absolute;
+  bottom:var(--strip);
+  width:100%;
+  height:auto;
+  max-height:calc(100% - var(--strip));
+}
+[data-layout=gray] #home .now { top:5%; margin:0 var(--gutter) }
+[data-layout=gray] #clock { font:400 min(7.7vw,12vh)/1 Arial,Helvetica,sans-serif; letter-spacing:-.045em }
+[data-layout=gray] #date { margin-top:4px; font-size:clamp(15px,1.85vw,24px); letter-spacing:-.01em; font-weight:400 }
+[data-layout=gray] #home #weatherBox {
+  color:var(--ink);
+  text-align:right;
+  background:none;
+  border-radius:0;
+  box-shadow:none;
+  padding:0;
+  top:5%;
+  right:var(--gutter);
+}
+[data-layout=gray] #weather { text-align:right }
+[data-layout=gray] #home #wxLine { justify-content:flex-end; gap:4px }
+[data-layout=gray] #home #wxLine svg { filter:grayscale(.8) contrast(1.3); width:29px; height:29px }
+[data-layout=gray] #home #wxLine b { font-size:28px; font-weight:400 }
+[data-layout=gray] #wxLine em { display:none }
+[data-layout=gray] #home #wxName { font-size:15px; font-weight:400; margin:1px 0 }
+[data-layout=gray] #weatherBox :is(#wxAt,a) { color:inherit }
+[data-layout=gray] .hero.photo:after { background:linear-gradient(#101113b3,transparent 58%) }
+[data-layout=gray] #home .hero.photo #weatherBox { color:#fff; text-shadow:0 1px 4px #000 }
+[data-layout=gray] #home .hero.photo #scenery { height:calc(100% - var(--strip)) }
+[data-layout=gray] #nowPlaying {
+  height:var(--strip);
+  padding:0 12px 0 var(--gutter);
+  background:#393b3c;
+  gap:2px;
+}
+[data-layout=gray] #nowPlaying:before { display:none }
+[data-layout=gray] #playingInfo { text-shadow:none; gap:10px }
+[data-layout=gray] #playingInfo .grow { display:flex; flex-direction:column-reverse }
+[data-layout=gray] #playingTrack { font-size:clamp(16px,1.75vw,22px); font-weight:500; margin:0 0 2px }
+[data-layout=gray] #playingRoom { font-size:13px; font-weight:400; color:#d5d5d5 }
+[data-layout=gray] #playingInfo svg { color:var(--silver); width:19px }
+[data-layout=gray] #playingCover { border-radius:0; box-shadow:none }
+[data-layout=gray] #nowPlaying button:not(#playingInfo) { margin:0; border-radius:0; color:white; background:none; filter:none }
+[data-layout=gray] #quickVolume { background:none; box-shadow:none; border-left:1px solid #6c6d6d; border-radius:0; margin:0; padding:0 }
+[data-layout=gray] #playingLevel { font-weight:400; font-size:15px }
+[data-layout=gray] #nowPlaying button:not(#playingInfo):active { background:#555 }
+
+/* Appointment and supper details share a single column. */
+[data-layout=gray] #nextEvent, [data-layout=gray] .supper { background:var(--paper) }
+[data-layout=gray] #nextEvent { grid-template-columns:minmax(0,1fr); gap:0; padding:1.8vh var(--gutter) .8vh }
+[data-layout=gray] #home :is(.arrow,#meal>.avatar,#meal>svg) { display:none }
+[data-layout=gray] #home .label {
+  color:var(--dim); font-size:clamp(14px,1.48vw,19px);
+  letter-spacing:.015em; font-weight:600; text-transform:none;
+}
+[data-layout=gray] .slot { grid-template-columns:37% minmax(0,1fr); font-size:clamp(15px,1.58vw,22px) }
+[data-layout=gray] .slot+.slot { border-color:#d6d6d6 }
+[data-layout=gray] .slot b { color:var(--ink); font-weight:600 }
+[data-layout=gray] .slot .soon { color:var(--accent) }
+[data-layout=gray] .supper { border-top:1px solid #b5b5b4 }
+[data-layout=gray] #meal { padding:3px var(--gutter); background:none; border-radius:0 }
+[data-layout=gray] #meal .grow { display:grid; grid-template-columns:minmax(0,1fr); gap:3px }
+[data-layout=gray] #meal strong, [data-layout=gray] #meal .dish { color:var(--ink); font-size:clamp(21px,2.25vw,32px); line-height:1.1; font-weight:600; letter-spacing:-.03em; margin:2px 0 }
+[data-layout=gray] #meal .dish { grid-row:2 }
+[data-layout=gray] #meal small:not(.dish), [data-layout=gray] #meal strong:has(+.dish) {
+  color:var(--dim); font-weight:400; letter-spacing:0; font-size:clamp(14px,1.5vw,19px); line-height:1.15; margin:0;
+}
+[data-layout=gray] #home #tomorrow { padding:0 var(--gutter); color:var(--dim); background:none; font-weight:400; border-top:1px solid #d5d5d5 }
+[data-layout=gray] #home #tomorrow.missing { color:var(--accent) }
+
+/* One continuous attendance strip, with a solid selection for answered days. */
+[data-layout=gray] #people { background:var(--silver); padding:1.4vh 0; border-top:1px solid #bababa }
+[data-layout=gray] .member { padding:0 var(--gutter); grid-template-rows:1fr 1fr auto; min-height:0 }
+[data-layout=gray] .member+.member { border-left:1px solid #a9a9a9 }
+[data-layout=gray] .member .who { border-radius:0; font-size:clamp(19px,2.2vw,28px); font-weight:500; letter-spacing:-.025em; min-height:0 }
+[data-layout=gray] .member .avatar { border-radius:2px; width:clamp(28px,6vh,48px) }
+[data-layout=gray] .member .who:hover { background:none; text-decoration:underline }
+[data-layout=gray] .upcoming { font-size:clamp(14px,1.52vw,20px); margin:0; min-height:0; color:var(--ink) }
+[data-layout=gray] .upcoming b { color:#494a4a; font-size:.9em; font-weight:400 }
+[data-layout=gray] .upcoming span { white-space:nowrap; display:block; text-overflow:ellipsis }
+[data-layout=gray] .replies { gap:1px; margin-top:6px }
+[data-layout=gray] .replies button { border-radius:0; font-weight:400; background:#e2e2e2; color:#282828 }
+[data-layout=gray] .replies button[aria-pressed=true] { color:white; background:#28473c; font-weight:600 }
+[data-layout=gray] .replies [data-answer="2"][aria-pressed=true] { background:var(--wine,#754337) }
+[data-layout=gray] #week { background:var(--charcoal); padding:0 var(--gutter); gap:0 }
+[data-layout=gray] #wn { color:#ccc; font-size:clamp(15px,1.7vw,20px); font-weight:400 }
+[data-layout=gray] #week .day { border-radius:0; color:#ccc; flex-direction:row; height:100%; gap:8px; font-size:16px }
+[data-layout=gray] #week .day strong { font-size:1.35em; font-weight:400 }
+[data-layout=gray] #week .today { color:white; background:#454748; box-shadow:inset 0 3px #eee }
+[data-layout=gray] #week .today strong { font-weight:700 }
+
+/* Week planner, photo, weather, meal and Sonos dialogs. */
+[data-layout=gray] .overlay { background:#151615a8 }
+[data-layout=gray] .sheet { border-radius:3px; box-shadow:0 6px 26px #0002 }
+[data-layout=gray] :is(#plan,.sheet) h1 { font-weight:500; letter-spacing:-.03em }
+[data-layout=gray] :is(#plan .row,.sheet .bar) { border-color:var(--rule) }
+[data-layout=gray] #plan .row:is(.focus,:hover), [data-layout=gray] #calList h2 { background:#ddd; border-radius:0 }
+[data-layout=gray] .avatar { border-radius:3px }
+[data-layout=gray] .avatar[aria-hidden] { display:none }
+[data-layout=gray] #overlay .pick { min-height:46px; font-size:clamp(13px,3.8vw,16px) }
+[data-layout=gray] #userPictures .who small { color:#555 }
+[data-layout=gray] :is(#overlay,#plan .arrows,#person,#pictures,#calFilters,#radioSheet,#sound,#agendaBox,#detailBox) button,
+[data-layout=gray] #themePicker label {
+  background:#ddd; color:var(--ink); font-weight:500; border-radius:2px;
+}
+[data-layout=gray] :is(#overlay,#plan,#pictures,#calFilters,#radioSheet,#sound) button:is(.active,.chosen,.primary,.on,.a1,[aria-pressed=true],[aria-checked=true]),
+[data-layout=gray] #themePicker label:has(:checked) {
+  background:var(--charcoal); color:white; box-shadow:none;
+}
+[data-layout=gray] #themePicker input { accent-color:var(--silver) }
+[data-layout=gray] :is(#overlay .a2,#sound #sStop,#pictures .removePhoto,#sound .sEntry button) { color:var(--accent); background:#e9dfdb }
+[data-layout=gray] :is(#overlay,#sound,#radioSheet,#radioGrid) :is(input,textarea,select) { border-radius:2px; border-color:#aaa; accent-color:var(--charcoal) }
+[data-layout=gray] #sound :is(#sNote:not(:empty),#sConfirm),
+[data-layout=gray] #radioSheet :is(#radioStations label,#radioGrid .scheduleRow) {
+  border-radius:2px; background:var(--white); border-color:var(--silver); box-shadow:none;
+}
+[data-layout=gray] #radioSheet :is(#radioGrid .chosen,#radioStations label.chosen) {
+  background:#e2e5e1; box-shadow:inset 3px 0 #515f50;
+}
+/* Align the speaker controls in one list. A room group can have several sliders. */
+[data-layout=gray] #sGrid { grid-template-columns:minmax(0,1fr); gap:0 }
+[data-layout=gray] #sound .sCard {
+  display:grid; grid-template-columns:minmax(0,40%) minmax(0,1fr); column-gap:18px;
+  padding:7px 0; border:0; border-top:1px solid var(--rule); border-radius:0; background:none;
+}
+[data-layout=gray] #sound .sCard.live .sTop strong:before { content:""; display:inline-block; width:0; height:0; border:5px solid transparent; border-left:8px solid var(--accent) }
+[data-layout=gray] #sound .sTop { grid-column:1; grid-row:1; min-height:21px }
+[data-layout=gray] #sound .sTrack { grid-column:1; grid-row:2; margin:1px 0; line-height:1.3 }
+[data-layout=gray] #sound .sLevel { grid-column:2; grid-row:span 2; min-height:44px }
+[data-layout=gray] #sound .sTrack + .sLevel { grid-row:1 / 3 }
+[data-layout=gray] #sound .sLevel span { width:24%; overflow-wrap:anywhere }
+[data-layout=gray] #sound .sLevel button { min-width:80px; min-height:40px }
+[data-layout=gray] #sound .sLevel output { text-align:center }
+[data-layout=gray] #sound .sTabs { gap:3px }
+@media(min-width:741px) and (max-height:640px) {
+  [data-layout=gray] #sound .sCard { padding:4px 0 }
+  [data-layout=gray] #sound .sLevel { min-height:42px }
+}
+@media(max-width:740px) {
+  [data-layout=gray] #sound .sCard { display:block; padding:10px 0 }
+  [data-layout=gray] #sound .sLevel span { width:auto; max-width:32% }
+  [data-layout=gray] #sound .sLevel button { min-width:68px }
+}
+[data-layout=gray] #sound :is(.sLevel button,.sTop button,.sPicks button,.sPeople button) { border-radius:2px; background:#ddd }
+[data-layout=gray] #sound :is(.sLevel,.sPeople) button[aria-pressed=true] { background:var(--charcoal); color:white }
+[data-layout=gray] #sound .sPicks button { background:var(--white); border-bottom:1px solid var(--rule) }
+[data-layout=gray] #sound .sManage { background:none }
+[data-layout=gray] #sound :is(#sNote:not(:empty),#sConfirm) { border:1px solid #999 }
+[data-layout=gray] #radioSheet .radioTime span { background:var(--silver); border-radius:2px }
+[data-layout=gray] #radioSheet #radioPause[aria-checked=true] small { color:#eee }
+[data-layout=gray] #radioPause i { background:#747774 }
+[data-layout=gray] #radioPause[aria-checked=true] i { background:#9a614f }
+[data-layout=gray] #notice { background:var(--charcoal); color:white; border-radius:2px }
+[data-layout=gray] :is(button,input,textarea,select):focus-visible { outline:3px solid #c07443; outline-offset:-3px }
+
+@media(max-width:950px) {
+  [data-layout=gray] #status { font-size:0 }
+  [data-layout=gray] .nav :is(#photosBtn,#radioOpen) { width:auto }
+  [data-layout=gray] #home #weatherBox { right:12px }
+  [data-layout=gray] #nowPlaying { gap:0; padding-inline:8px }
+  [data-layout=gray] .member { padding-inline:1.55vw }
+}
+@media(min-width:741px) and (max-height:560px) {
+  [data-layout=gray] .hero.hasPlayer { --strip:50px }
+  [data-layout=gray] #meal .grow { gap:1px }
+  [data-layout=gray] #home .label { font-size:13px }
+  [data-layout=gray] #meal .dish { font-size:18px }
+  [data-layout=gray] #meal :is(strong:has(+.dish),small:not(.dish)) { font-size:13px }
+  [data-layout=gray] #home #wxName { font-size:13px }
+  [data-layout=gray] #home #tomorrow { min-height:36px }
+  [data-layout=gray] #people { padding-block:4px }
+  [data-layout=gray] #people .replies { margin-top:3px }
+  [data-layout=gray] #week .day { font-size:14px; gap:5px }
+}
+@media(max-width:740px) {
+  [data-layout=gray] header { height:50px; padding:0 var(--gutter); gap:8px }
+  [data-layout=gray] #status { display:block; font-size:0 }
+  [data-layout=gray] #status:before { margin:0 }
+  [data-layout=gray] .nav { flex:1; justify-content:space-between; gap:0 }
+  [data-layout=gray] .nav :is(button,#radioOpen,#photosBtn,#openAgenda) { width:auto; min-width:40px; font-size:clamp(13px,3.8vw,17px) }
+  [data-layout=gray] #home { grid-template-rows:clamp(210px,63vw,340px) auto auto 1fr 61px; min-height:calc(100svh - 50px) }
+  [data-layout=gray] #clock { font-size:clamp(44px,13vw,68px) }
+  [data-layout=gray] #date { font-size:clamp(13px,3.7vw,18px) }
+  [data-layout=gray] #home #wxName { font-size:13px }
+  [data-layout=gray] #home #wxLine b { font-size:23px }
+  [data-layout=gray] #home #wxLine svg { width:24px; height:24px }
+  [data-layout=gray] #playingRoom { font-size:12px }
+  [data-layout=gray] #meal { min-height:107px }
+  [data-layout=gray] #meal strong { white-space:nowrap }
+  [data-layout=gray] #home #tomorrow { min-height:44px }
+  [data-layout=gray] #nextEvent { grid-template-rows:auto repeat(3,auto); padding-block:12px 6px }
+  [data-layout=gray] .slot { min-height:41px; font-size:14px }
+  [data-layout=gray] #people { padding:0; gap:0 }
+  [data-layout=gray] #people .member { grid-template-rows:41px 40px auto; padding:4px 10px 10px }
+  [data-layout=gray] #people .member:nth-child(odd) { border-left:0 }
+  [data-layout=gray] #people .member:nth-child(n+3) { border-top:1px solid #a9a9a9 }
+  [data-layout=gray] .member .avatar { width:30px }
+  [data-layout=gray] .replies button { min-height:44px; font-size:13px }
+  [data-layout=gray] #week { padding:0 }
+  [data-layout=gray] #week .day { flex-direction:column; gap:1px; font-size:13px }
+  [data-layout=gray] #sound .sLevel button { min-height:42px }
+}
+@media(max-width:365px) {
+  [data-layout=gray] { --gutter:10px }
+  [data-layout=gray] #nowPlaying { padding-inline:4px }
+  [data-layout=gray] #playingRoom { font-size:11px }
+  [data-layout=gray] #people .member { padding-inline:6px }
+  [data-layout=gray] #people .replies button { font-size:12px }
+}

@@ -4,7 +4,7 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
 (async()=>{
  const browser=await pw.chromium.launch();
  try{
- for(const theme of ['family'])
+ for(const theme of ['family','winamp','blue','gray','jul'])
  for(const [width,height] of [[1024,600],[390,844],[800,480]]){
   const page=await browser.newPage({viewport:{width,height}});
   page.setDefaultTimeout(4500);

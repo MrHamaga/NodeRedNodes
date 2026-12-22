@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PW_MODULE||'playwright');
-const html=require('../build.cjs').build().html;
+const site=require('../site.example.json');
+const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TITLE || 'Sam og Alex'}).html;
 (async()=>{
  const browser=await pw.chromium.launch({executablePath:process.env.PW_EXE});
  try{
@@ -106,10 +107,14 @@ const html=require('../build.cjs').build().html;
    clipped:[...document.querySelectorAll('.replies button,.member .who,#meal small,#tomorrow')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)}
   });
   console.log(width,JSON.stringify(metrics));
+  // Grå sizes the mobile harbour by width, with a 210px minimum.
+  if(width>=741) assert(metrics.photo>height*.48);
+  else assert(Math.abs(metrics.photo-Math.max(210,Math.min(width*.63,340)))<1);
   if(process.env.PREVIEW&&[1024,390,800].includes(width))await page.screenshot({path:'dist/home-'+width+'.png',fullPage:true});
   if(metrics.overflow||metrics.overlap||metrics.clipped.length||width>=741&&metrics.height>height+1)errors.push('layout '+width)
  }
  await page.setViewportSize({width:1024,height:600});
+ await require('./themes.cjs')(page);
  // Exercise the portrait path with the fictional profiles, without live photos.
  await page.evaluate(()=>{
   document.querySelectorAll('.member .avatar svg').forEach((svg,i)=>{

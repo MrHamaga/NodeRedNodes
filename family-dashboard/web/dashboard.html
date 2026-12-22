@@ -1,14 +1,34 @@
 <!doctype html>
-<html lang="da" data-theme="family"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#103c40"><title>Familie · Madplan</title>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b2c2d"><title>Familie · Madplan</title>
 <style>@@dashboard.css@@
-@@themes.css@@</style></head><body>
-<header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg>Familie</button>
+@@themes.css@@
+@@blue.css@@
+@@gray.css@@
+@@jul.css@@
+@@seasons.css@@
+</style>
+<script>@@themes.js@@</script></head><body>
+<header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
 <span id="status" role="status">Forbinder</span>
-<nav class="nav"><button data-do="home" id="daytab" class="on">I dag</button>
-<button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button><button id="photosBtn" title="Billeder" aria-label="Billeder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="4"/><circle cx="8" cy="8.5" r="1.6"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg></button></nav>
+<nav class="nav"><button data-do="home" id="daytab" class="on"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 10L10 2l9 8h-3v8h-5v-6H9v6H4v-8Z"/></svg>I dag</button>
+<button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button><button id="photosBtn" title="Tema og billeder" aria-label="Tema og billeder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="4"/><circle cx="8" cy="8.5" r="1.6"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg><span>Tema</span></button></nav>
+<svg class="julHearts" aria-hidden="true" viewBox="0 0 74 56" xmlns="http://www.w3.org/2000/svg">
+  <defs><g id="paperHeart">
+    <path d="M0-70V-12M-8-7Q0-24 8-7" fill="none" stroke="#f3d9aa" stroke-width="1.3"/>
+    <g transform="rotate(45)">
+      <path d="M-9-9a9 9 0 0 1 18 0V9H-9Z" fill="#dc4742"/>
+      <path d="M-9-9a9 9 0 0 0 0 18V-9ZM-9-9h6v6h-6zm12 0h6v6H3zM-3-3h6v6h-6zM-9 3h6v6h-6zM3 3h6v6H3z" fill="#fff3d8"/>
+    </g>
+  </g></defs>
+  <use href="#paperHeart" transform="translate(21 36) rotate(7)"/>
+  <use href="#paperHeart" transform="translate(55 22) scale(.72) rotate(-8)"/>
+</svg>
 </header>
 <main id="home"><div class="hero">
+@@harbour.svg@@
+@@garland.svg@@
+<canvas id="pixelScene" width="270" height="71" aria-hidden="true"></canvas>
 <div id="nowPlaying" hidden role="group" aria-label="Sonos">
 <button id="playingInfo" aria-haspopup="dialog" aria-controls="sonosPanel">
 <span id="spectrum" aria-hidden="true"></span>
@@ -28,12 +48,21 @@
 <ellipse cx="760" cy="216" rx="85" ry="172" fill="#ffe4ab" opacity=".55"/><ellipse cx="760" cy="216" rx="70" ry="142" fill="url(#sun)"/>
 <path fill="#91b9a6" d="M0 415Q176 366 393 394T726 327Q916 268 1024 305V500H0Z"/>
 <path fill="#539486" d="M0 381Q140 369 360 412T739 357T1024 367V510H0Z"/>
-<g stroke="#174649" stroke-width="4" fill="none" stroke-linecap="round"><path d="M572 199q13-4 22 10 5-15 20-16M624 165q10-2 17 9 5-11 14-13M649 211q9-2 15 7 3-10 12-11"/></g>
+<g class="birds" stroke="#174649" stroke-width="4" fill="none" stroke-linecap="round"><path d="M572 199q13-4 22 10 5-15 20-16M624 165q10-2 17 9 5-11 14-13M649 211q9-2 15 7 3-10 12-11"/></g>
 <path fill="#286d65" d="M0 423Q218 378 471 443Q629 461 768 384Q919 298 1024 302V500H0Z"/>
 <g transform="translate(801,254)"><path fill="#fff5df" d="M0 54 41 16H125V90H0Z"/><path fill="#edd4ae" d="M44 16h90v77H44Z"/><path fill="#b7583c" d="M89 0h14v32H89Z"/><path fill="#bc5035" d="M-9 54 32 8h81l36 46H62L32 20 2 54Z"/><path fill="#fffae8" d="M2 54 32 20 62 54v43H2Z"/><path fill="#18454a" d="M23 67h17v29H23Zm3-23h11v11H26Zm48 20h15v14H74Zm31 0h15v14h-15Z"/></g>
 <g fill="#164e4a"><path d="M743 377l32-115 32 115ZM923 339l26-100 26 100ZM948 336l34-137 34 137Z"/></g>
 <path fill="#0d3439" d="M0 416Q170 460 340 430Q520 398 656 420Q744 427 819 364T1024 311V600H0Z"/>
-</svg><aside id="weatherBox"><button id="weather" aria-label="Vejret time for time i __CITY__"><span id="wxLine">Vejr</span><span id="wxName">__CITY__</span></button><span id="wxAt">__CITY__</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></aside><div class="now"><time id="clock"></time><div id="date"></div></div></div>
+<g class="december" aria-hidden="true">
+<path fill="#f3faf9" d="M0 416Q170 460 340 430Q520 398 656 420Q744 427 819 364T1024 311V600H0Z"/>
+<path fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" d="M791 308l41-46h83l34 45M831 263l33 43"/>
+<path fill="#125141" d="M610 218l-38 77h17l-39 62h23l-41 64h156l-41-64h23l-39-62h17Z"/>
+<path fill="#ffcc53" d="m610 190 6 16 17 1-13 11 4 17-14-10-15 10 5-17-14-11 17-1Z"/>
+<path fill="none" stroke="#ffd484" stroke-width="4" d="M586 270q24 22 48 0m-65 59q41 25 82 0m-99 61q58 23 116 0"/>
+<g fill="#e74936"><circle cx="605" cy="280" r="8"/><circle cx="590" cy="338" r="9"/><circle cx="639" cy="397" r="9"/></g>
+<g fill="#ffdf73"><circle cx="622" cy="277" r="6"/><circle cx="629" cy="339" r="8"/><circle cx="581" cy="396" r="8"/><circle cx="610" cy="400" r="7"/></g>
+</g>
+</svg><aside id="weatherBox"><button id="weather" aria-label="Vejret time for time i __CITY__"><span id="wxLine">Vejr</span><span id="wxName">__CITY__</span></button><span id="wxAt">__CITY__</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></aside><div class="now"><time id="clock"></time><svg id="digits" viewBox="0 0 216 74" aria-hidden="true"></svg><div id="date"></div></div></div>
 <button id="nextEvent" aria-label="Åbn kalender">Henter aftaler…</button>
 <div class="middle"><div class="people" id="people" role="group" aria-label="Hvem spiser hjemme i dag?"></div>
 <div class="supper"><button id="meal" class="meal" data-do="today"></button>
@@ -50,7 +79,28 @@
 <h2>Hvem spiser hjemme? <small>· Tryk for at skifte</small></h2><div class="attendance" id="attendance"></div>
 <div class="action"><div id="error" role="alert"></div><button data-do="cancel">Annuller</button><button data-do="save" id="save" class="primary">Gem</button></div>
 </section></div><div id="notice" role="status" hidden></div><div id="pictures" class="overlay" hidden><section id="pictureBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pictureTitle">
-<div class="bar"><h1 id="pictureTitle">Billeder</h1><button class="close" id="closePictures" aria-label="Luk billeder">✕</button></div>
+<div class="bar"><h1 id="pictureTitle">Tema og billeder</h1><button class="close" id="closePictures" aria-label="Luk billeder">✕</button></div>
+<fieldset id="themePicker" aria-describedby="themeHint"><legend>Tema på denne enhed</legend>
+<label><input type="radio" name="theme" value="auto">Auto</label>
+<label><input type="radio" name="theme" value="family">Familie</label>
+<label><input type="radio" name="theme" value="winamp">Winamp</label>
+<label><input type="radio" name="theme" value="blue">Blå</label>
+<label><input type="radio" name="theme" value="gray">Grå</label>
+<label><input type="radio" name="theme" value="jul">Jul</label>
+</fieldset>
+<p id="themeHint">Auto skifter til Jul den 1. december og til Grå den 1. januar.</p>
+<label id="seasonLabel" for="seasonPicker">Pynt
+  <select id="seasonPicker">
+    <option value="auto">Auto</option>
+    <option value="none">Ingen</option>
+    <option value="christmas">Jul</option>
+    <option value="newyear">Nytår</option>
+    <option value="winter">Vinter</option>
+    <option value="easter">Påske</option>
+    <option value="summer">Sommer</option>
+  </select>
+</label>
+<p id="themeStatus" role="status" hidden></p>
 <p>Vælg på din telefon. Små kopier gemmes på din Pi og deles med alle på hjemmenetværket.</p>
 <h2>Baggrunde</h2><p>Vælg ét eller flere fotos fra Google Fotos i telefonens billedvælger. Baggrunden skifter hvert minut. Tryk på billedet for at se det i fuld størrelse.</p>
 <button id="addPictures" class="primary">+ Tilføj baggrunde</button>
@@ -62,7 +112,8 @@
 </section></div>
 <div id="lightbox" class="overlay" hidden><img alt="Familiens billede" id="largePic"><button class="close" id="hidePic" aria-label="Luk stort billede">×</button><button style="left:12px" id="oldPic" aria-label="Forrige billede">‹</button><button style="right:12px" id="newPic" aria-label="Næste billede">›</button></div><div id="wxView" class="overlay" hidden><section class="sheet" id="detailBox" role="dialog" aria-modal="true" aria-labelledby="wxTitle">
 <div class="bar"><h1 id="wxTitle">Vejret i __CITY__</h1><button class="close" id="wxClose" aria-label="Luk vejret">✕</button></div>
-<div id="nowWx"></div><div id="wxHours"></div><div class="wxByline"><span id="wxInfo"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Afrundede værdier</div></section></div><div id="agenda" class="overlay" hidden><section id="agendaBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle"><div class="bar"><h1 id="calTitle">Familiekalender</h1><button class="close" id="closeAgenda" aria-label="Luk kalender">✕</button></div><div id="calNote"></div><div id="calFilters"></div><div id="calList"></div></section></div><script>@@dashboard.js@@</script><div id="radioPanel" class="overlay" hidden>
+<div id="nowWx"></div><div id="wxHours"></div><div class="wxByline"><span id="wxInfo"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Afrundede værdier</div></section></div><div id="agenda" class="overlay" hidden><section id="agendaBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle"><div class="bar"><h1 id="calTitle">Familiekalender</h1><button class="close" id="closeAgenda" aria-label="Luk kalender">✕</button></div><div id="calNote"></div><div id="calFilters"></div><div id="calList"></div></section></div><script>dashboardTheme.init();
+@@dashboard.js@@</script><div id="radioPanel" class="overlay" hidden>
 <section id="radioSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radioHeading">
 <div class="bar"><h1 id="radioHeading">Morgenradio</h1><button class="close" id="radioClose" aria-label="Luk morgenradio">✕</button></div>
 <div class="radioTime"><span>Sonos</span> Mandag–fredag</div>

@@ -4,6 +4,29 @@ A Danish touchscreen dashboard for four people. It combines meal planning, atten
 
 The home date strip starts today and shows the next six days. It advances at midnight in Copenhagen. The strip and weekly planner show the cook’s avatar on assigned days and a chef’s hat with a question mark when someone still needs to volunteer. Takeaway and Spise ude count as planned and have no icon. Tap a date to edit that day's meal. The week number opens the Monday–Sunday meal planner.
 
+## Appearance
+
+**Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
+
+Blå adapts a 2013 website stylesheet with a light blue title, navy navigation, gray side columns and the original tiled background. Set the optional `blueTitle` in your private site settings to replace the Familie heading. On phones the side columns move below the calendar and meal plan.
+
+Grå uses the Familie layout with a single navigation bar and no heading. It uses gray dividers and a waterfront illustration when no family photo is selected. In December, lights appear on the tree along the waterfront.
+
+Jul shares Grå’s layout with a burgundy header and a harbour at dusk. **Pynt** controls the decorations separately on every theme. Set it to **Ingen** to hide decorations, choose a fixed season or leave it on **Auto**. Automatic decorations use Copenhagen dates.
+
+| Decoration | Dates |
+| --- | --- |
+| Jul | December 1–30 |
+| Nytår | December 31 and January 1 |
+| Vinter | January 2 through the end of February |
+| Påske | Palm Sunday through Easter Monday |
+| Sommer | June 1 through August 31 |
+| Ingen | All other days |
+
+With both settings on Auto, the fireworks continue when the layout changes to Grå on January 1. Snow drifts slowly down the edges during Jul and Vinter. Nytår alternates small fireworks about 11 seconds apart. Winamp uses only the right edge to leave the clock clear. Decorations stay above the Sonos player, pause behind dialogs and remain still when the device requests reduced motion. The full-screen viewer shows the original photo without decorations.
+
+The Winamp spectrum is decorative. The adjacent meter follows the displayed Sonos group's average volume. All artwork, styles and theme logic are embedded by the existing build. No new routes or external assets are needed.
+
 ## Build and test
 
 Use Node.js 20 or newer. Run these commands from this directory. The default build uses fictional profiles and loopback addresses. The build and core tests use only Node.js.

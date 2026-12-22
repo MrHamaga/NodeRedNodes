@@ -1,0 +1,98 @@
+#pictureBox #seasonLabel, #pictureBox #frameLabel {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin:0 0 16px;
+}
+#seasonPicker, #frameDelay {
+  font:inherit;
+  font-weight:400;
+  width:66%;
+  min-height:44px;
+  padding:6px 10px;
+  border:1px solid var(--dim);
+  color:var(--ink);
+  background:var(--paper);
+}
+/* Keep the centre of the image and the full-screen photo viewer clear. */
+#seasonFrame {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:1;
+  pointer-events:none;
+}
+#seasonFrame > :is(g,rect), [data-season=none] #seasonFrame { display:none }
+#seasonFrame > g { filter:drop-shadow(0 1px 2px #122435b3) }
+.christmas .photo #seasonFrame .festiveLights,
+.christmas .photo #seasonFrame .photoSnow,
+[data-season=winter] #seasonFrame .photoSnow,
+[data-season=newyear] #seasonFrame .fireworks,
+[data-season=easter] #seasonFrame .easter,
+[data-season=summer] #seasonFrame .summer { display:block }
+.christmas:not([data-theme=winamp]) #home .hero.photo :is(.now,#weatherBox) { top:max(22px,6%) }
+.christmas[data-theme=winamp] #home .hero.photo #weatherBox { top:20px }
+/* The SVG use elements inherit the size from the frame, including on resize. */
+#seasonFrame.compact { --corner-scale:.67 }
+:is(#snowCorner,#snowOpposite,#fireworks,#spring,#meadow) { transform:scale(var(--corner-scale,1)) }
+#seasonFrame .photoSnow { stroke:#fffdf5; fill:none; stroke-linecap:round; stroke-linejoin:round }
+/* Winamp's clock and date sit low on its display. */
+[data-theme=winamp] #seasonFrame > g > :is(use:first-child,.left) { display:none }
+
+/* Still artwork is the fallback on reduced-motion and older displays. */
+#seasonFrame :is(.flurry,.volley) { display:none }
+@media (prefers-reduced-motion:no-preference) {
+  .christmas #seasonFrame .photoSnow { display:block }
+  #seasonFrame :is(.photoSnow,.fireworks) { filter:none }
+  #seasonFrame :is(.photoSnow,.fireworks) > use { display:none }
+  #seasonFrame :is(.flurry,.volley) { display:block }
+  #seasonFrame .right { transform-origin:center; transform:scaleX(-1) }
+  /* Animate the enclosing group so its origin includes the use element's x/y. */
+  #seasonFrame :is(.flurry,.volley) > g {
+    transform-box:fill-box;
+    transform-origin:center;
+    filter:drop-shadow(0 1px 1.5px #13233499);
+  }
+  :is(.christmas,[data-season=winter]) .flurry > g {
+    --flake:.66;
+    animation:drift 13s linear -4s infinite;
+  }
+  .flurry > g:nth-child(2) { --flake:.46; animation-duration:11s; animation-delay:-9s }
+  .flurry > g:nth-child(3) { --flake:.36; animation-duration:15s; animation-delay:-1s }
+  .flurry.right > g:first-child { animation-delay:-10s }
+  .flurry.right > g:nth-child(2) { animation-delay:-2s }
+  .flurry.right > g:nth-child(3) { animation-delay:-7s }
+  @keyframes drift {
+    0% { opacity:0; transform:translate(0,var(--fall)) rotate(-20deg) scale(var(--flake)) }
+    18% { opacity:.76 }
+    50% { transform:translate(6px,calc(var(--fall) * .5)) rotate(12deg) scale(var(--flake)) }
+    76% { opacity:.68 }
+    100% { opacity:0; transform:translate(-3px,0) rotate(45deg) scale(var(--flake)) }
+  }
+
+  /* The two launches share a 22-second cycle, with long quiet gaps. */
+  [data-season=newyear] .volley > g { opacity:0; animation:launch 22s linear infinite }
+  [data-season=newyear] .volley > g:nth-child(2) { animation-name:bloom }
+  [data-season=newyear] .volley > g:last-child { animation-name:embers }
+  .volley.left > g { animation-delay:11s }
+  @keyframes launch {
+    0% { opacity:0; transform:translate(-6px,0); animation-timing-function:ease-out }
+    1% { opacity:.85 }
+    3.3% { opacity:.78; transform:translateY(var(--rise)) }
+    3.6%,100% { opacity:0; transform:translateY(var(--rise)) }
+  }
+  @keyframes bloom {
+    0%,3.2% { opacity:0; transform:translateY(var(--rise)) scale(.03) }
+    3.8% { opacity:.9; transform:translateY(var(--rise)) scale(calc(var(--burst-size) * .35)); animation-timing-function:ease-out }
+    6.5% { opacity:.67; transform:translateY(var(--rise)) scale(var(--burst-size)) }
+    9%,100% { opacity:0; transform:translateY(calc(var(--rise) + 5px)) scale(calc(var(--burst-size) * 1.06)) }
+  }
+  @keyframes embers {
+    0%,4% { opacity:0; transform:translateY(var(--rise)) scale(calc(var(--burst-size) * .55)); animation-timing-function:ease-out }
+    7% { opacity:.8; transform:translateY(var(--rise)) scale(calc(var(--burst-size) * 1.15)); animation-timing-function:ease-in }
+    13%,100% { opacity:0; transform:translateY(calc(var(--rise) + 15px)) scale(calc(var(--burst-size) * 1.23)) }
+  }
+  body:has(.overlay:not([hidden])) #seasonFrame :is(.flurry,.volley) > g { animation-play-state:paused }
+}
