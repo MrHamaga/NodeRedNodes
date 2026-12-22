@@ -25,7 +25,7 @@ function explainWeek(rows){
   row.reasons=[];row.blocked=[];
   if(!r||row.skip)return;
   const taste=tasteMatch(r,row.home,prefs);
-  row.blocked=taste.avoid;row.skipBread=taste.skipBread;
+  row.blocked=taste.avoid;row.skipBread=taste.skipBread;row.nutrition=taste.nutrition;
   row.reasons.push.apply(row.reasons,taste.reasons);
   if(row.leftover){
    if(prev&&!prev.skip&&prev.recipe&&prev.recipe.id===r.id){

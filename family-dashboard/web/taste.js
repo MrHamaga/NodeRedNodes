@@ -23,7 +23,9 @@ function wheatFit(recipe){
 function tasteMatch(recipe,home,preferences){
  const words=[recipe.name,recipe.ingredients,recipe.category,recipe.main,recipe.cuisine].filter(Boolean).join("\n").toLowerCase();
  const result={fans:[],dislikes:[],avoid:[],skipBread:[],priority:0,reasons:[]};
- let protein=false,light=false,fit;
+ const serving=nutritionFor(recipe,preferCorn(home,preferences||[])).serving;
+ result.nutrition=serving;
+ let fit;
  (preferences||[]).forEach((pref,i)=>{
   if(home[i]==="2")return;
   const matches=s=>(s||"").split(",").some(term=>term.trim()&&words.includes(term.trim().toLowerCase()));
@@ -33,16 +35,18 @@ function tasteMatch(recipe,home,preferences){
    else if(matches(pref.likes))result.fans.push(i)
   }
   const weight=home[i]==="1"?1:0.5;
-  if(pref.focus==="protein"&&recipe.protein){protein=true;result.priority+=12*weight}
-  if(pref.focus==="light"&&recipe.light){light=true;result.priority+=12*weight}
   if(pref.wheat){
    if(!fit)fit=wheatFit(recipe);
    if(fit.side)result.skipBread.push(i);
    result.priority-=fit.penalty*weight
   }
+  // Smooth bounded ranking weights, not daily targets. Missing data gives
+  // no nutrition bonus. Tags remain available for filtering the collection.
+  const n=serving&&pref.wheat&&fit.side?serving.withoutBread:serving;
+  if(!n)return;
+  if(pref.focus==="protein")result.priority+=weight*24*n.protein/(30+n.protein);
+  if(pref.focus==="light")result.priority+=weight*24*500/(500+n.kcal);
  });
- if(protein)result.reasons.push("Proteinfokus");
- if(light)result.reasons.push("Lettere ret");
  if(fit&&fit.corn)result.reasons.push("Brug majstortillas");
  if(fit&&fit.penalty)result.reasons.push("Typisk med hvede");
  return result

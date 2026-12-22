@@ -126,7 +126,7 @@ function offerIdeas(rows){
   const separate=parts.reduce((sum,x)=>sum+x.q.separate,0);
   if(parts.length===2&&purchase.total>=separate)continue;
   const picks=parts.map(x=>({day:x.day,id:x.r.id,rev:x.r.rev,name:x.r.name,minutes:x.r.minutes,
-   amount:x.q.amount,keep:x.keep,reasons:x.taste.reasons,skipBread:x.taste.skipBread}));
+   amount:x.q.amount,keep:x.keep,nutrition:x.taste.nutrition,reasons:x.taste.reasons,skipBread:x.taste.skipBread}));
   ideas.push({date:market.info.date,picks,offer:purchase,packSaving:parts.length===2?separate-purchase.total:0,fewer:Math.max(0,packs-purchase.packs)});
   seen.add(key);
   if(ideas.length===5)break

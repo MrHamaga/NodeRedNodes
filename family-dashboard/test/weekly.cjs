@@ -160,7 +160,7 @@ function phaseFive(){
  assert.equal(post('strategy',{rev:1,mode:'green',minutes:30,leftovers:false}),200);
  assert.equal(post('strategy',{rev:1,mode:'saving',minutes:25,leftovers:false}),409);
  assert.equal(get().strategy.mode,'green');
- const match=new Function(fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
+ const match=new Function(fs.readFileSync('web/nutrition.js','utf8')+'\n'+fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
  const prefs=get().preferences,fish=flow.get('recipes')[4];
  assert.deepEqual(match(fish,'1011',prefs).avoid,[1]);
  assert.deepEqual(match(fish,'1211',prefs).avoid,[]);
@@ -471,7 +471,7 @@ function foodPreferences(){
  restart();samplePrices();
  const prefs=get().preferences,book=flow.get('recipes');
  assert.equal(prefs[0].wheat,true);assert.equal(prefs[0].likes,'fisk');
- const match=new Function(fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
+ const match=new Function(fs.readFileSync('web/nutrition.js','utf8')+'\n'+fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
  const food=(name,ingredients='')=>match({name,ingredients},'0111',prefs);
  for(const label of ['Rugbrød','Franskbrød','Sandwich','Pitabrød','Burgerboller','Toast','Hvidløgsbrød','Burger','Pizza','Wrap','Spaghetti','Hvedemel']){
   assert(food(label).priority<0,label);assert.deepEqual(food(label).avoid,[],label)
@@ -483,15 +483,17 @@ function foodPreferences(){
  assert(food('Brioche','Rugbrød').priority<0);
  assert.deepEqual(match(book[9],'2111',prefs).avoid,[]);
  assert.deepEqual(match(book[3],'1111',prefs).skipBread,[0]);
- assert.equal(match(book[3],'1111',prefs).priority,12);
+ assert(match(book[3],'1111',prefs).priority>0);
  assert.deepEqual(match(book[3],'1111',[{wheat:true,avoid:'brød'}]).avoid,[0]);
- assert.equal(match(book[10],'1111',prefs).priority,36);
- assert.equal(match(book[10],'0000',prefs).priority,18);
+ const full=match(book[10],'1111',prefs);
+ assert(full.priority>0);
+ assert.equal(match(book[10],'0000',prefs).priority,full.priority/2);
+ assert(full.nutrition.kcal<match(book[10],'2111',prefs).nutrition.kcal);
  assert.equal(match(book[10],'1222',prefs).priority,0);
  const pair=get().shopping.market.ideas.find(x=>x.fewer);
  assert(pair.picks.some(x=>x.skipBread.includes(0)));
- assert(pair.picks.some(x=>x.reasons.includes('Proteinfokus')));
- assert(pair.picks.some(x=>x.reasons.includes('Lettere ret')));
+ assert(pair.picks.every(x=>x.nutrition.kcal>0&&x.nutrition.protein>0));
+ assert(pair.picks.some(x=>x.nutrition.withoutBread));
  record(0,{home:'1111',menu:book[2].name,recipeId:2});
  record(1,{home:'2111',menu:book[10].name,recipeId:10});
  assert(get().rows[0].reasons.includes('Brug majstortillas'));
@@ -503,9 +505,9 @@ function foodPreferences(){
   mealLog.length=0;restart();
   const base=flow.get('recipes')[1];
   flow.set('recipes',{
-   1:{...base,id:1,name:'Pita',ingredients:'4 pitabrød',protein:true,light:true},
-   2:{...base,id:2,name:'Suppe',ingredients:'1 løg',light:true},
-   3:{...base,id:3,name:'Kylling',ingredients:'500 g kyllingebryst',protein:true}});
+   1:{...base,id:1,name:'Pita',ingredients:'4 pitabrød\n1000 g kyllingebryst',protein:true,light:true},
+   2:{...base,id:2,name:'Suppe',ingredients:'1 løg',protein:true,light:false},
+   3:{...base,id:3,name:'Kylling',ingredients:'500 g kyllingebryst',protein:false,light:true}});
   record(0,{home});
   for(let i=1;i<7;i++)record(i,{home:'2222'});
   tick('2026-12-27T13:00:00Z');
@@ -517,6 +519,34 @@ function foodPreferences(){
  console.log('PASS profile persistence, protein and lighter rankings, attendance, bread sides, brioche and offer combinations')
 }
 foodPreferences();
+function nutritionTests(){
+ offerWeek();
+ const calc=new Function(fs.readFileSync('web/nutrition.js','utf8')+'\n'+fs.readFileSync('web/taste.js','utf8')+';return nutritionFor')();
+ const food=(ingredients,servings=4)=>calc({ingredients,servings}).serving;
+ const recipes=api(null,{book:'1',from}).payload.recipes;
+ assert.equal(recipes.length,15);
+ for(const r of recipes){
+  assert(r.nutrition&&r.nutrition.kcal>0&&r.nutrition.protein>0,r.name);
+  assert.deepEqual(calc(r,false).serving,r.nutrition);
+  assert(calc(r,true).serving)
+ }
+ assert.deepEqual(food('400 g kyllingebryst\n200 g ris'),{kcal:283,protein:26.9});
+ assert.deepEqual(food('0,4 kg kyllingebryst\n1/5 kg ris',2),{kcal:565,protein:53.8});
+ assert.deepEqual(food('4 laksefileter à 125 g'),food('500 g laks'));
+ assert.deepEqual(food('2 dåser kidneybønner'),food('480 g kidneybønner'));
+ assert.deepEqual(food('2 dl yoghurt'),food('200 g yoghurt'));
+ assert.equal(food('ris'),null);assert.equal(food(''),null);
+ assert.equal(food('1 spsk olie\n2 poser ukendt'),null);
+ const soup=recipes.find(r=>r.id===3);
+ assert.equal(soup.nutrition.kcal-soup.nutrition.withoutBread.kcal,127);
+ const r={ingredients:'100 g ukendt',servings:2,nutritionEdits:[{name:'100 g ukendt',grams:100,kcal:300,protein:12.5}]};
+ assert.deepEqual(calc(r).serving,{kcal:150,protein:6.3});
+ r.ingredients='200 g ukendt';assert.equal(calc(r).serving,null);
+ const match=new Function(fs.readFileSync('web/nutrition.js','utf8')+'\n'+fs.readFileSync('web/taste.js','utf8')+';return tasteMatch')();
+ assert.equal(match({...r,light:true,protein:true},'1111',[{focus:'light'},{focus:'protein'}]).priority,0);
+ console.log('PASS all starter recipes, unit conversions, portion scaling, unknowns, label corrections and sides')
+}
+nutritionTests();
 if(process.argv.includes('--ui'))(async()=>{
  setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
  const browser=await require('playwright').chromium.launch();

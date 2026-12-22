@@ -54,6 +54,7 @@ function build(site = JSON.parse(read('site.example.json'))) {
     if (n.type === 'function') {
       n.func = render(read('functions/' + n.source)
         .replace('// @weekly', () => read('functions/weekly.js'))
+        .replace('// @nutrition', () => read('web/nutrition.js'))
         .replace('// @taste', () => read('web/taste.js'))
         .replace('// @planner', () => read('functions/planner.js'))
         .replace('// @market', () => read('functions/market.js'))

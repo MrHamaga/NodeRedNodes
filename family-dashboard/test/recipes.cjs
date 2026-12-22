@@ -41,7 +41,7 @@ assert.equal(book().length,15);
 assert.equal(book().find(r=>r.id===9).last,'2026-09-09');
 const edit={...book()[0],action:'recipe',favorite:true};
 assert.equal(api({...edit,minutes:-1}).statusCode,400);
-for(const invalid of [{source:'javascript:abc'},{photo:'broken'},{batch:'yes'},{protein:'1'},{light:1},{price:'??'},{category:'test'}])
+for(const invalid of [{source:'javascript:abc'},{photo:'broken'},{batch:'yes'},{nutritionEdits:[{name:'æg',grams:55,kcal:150,protein:125}]},{protein:'1'},{light:1},{price:'??'},{category:'test'}])
  assert.equal(api({...edit,...invalid}).statusCode,400);
 assert.equal(api({...edit,id:0}).statusCode,409);
 assert.equal(api(edit,{},true).statusCode,503);
@@ -121,7 +121,14 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  await phone.setInputFiles('#dishphoto',{name:'dish.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});
  await phone.waitForSelector('#dishPreview img');await preview(phone,'form-phone');
  await phone.fill('#dishname','Pandekager & is');
- await phone.fill('#dishingredients','Æg\nMælk\nMel');
+ await phone.fill('#dishingredients','2 æg\n2 dl mælk\nMel');
+ await phone.fill('#dishservings','2');
+ assert.match(await phone.innerText('#nutritionPreview'),/Mangler/);
+ await phone.click('#nutritionPreview');
+ const line=phone.locator('.nutrientEdit').filter({hasText:'mel'});
+ for(const [i,x] of ['100','340','11,5'].entries())await line.locator('input').nth(i).fill(x);
+ assert.match(await phone.innerText('#nutritionPreview'),/291 kcal · 16,5 g protein/);
+ await preview(phone,'nutrition-phone');
  await phone.fill('#dishsteps','<b>Vend</b> på panden');
  await phone.selectOption('#dishfavorite','1');
  await phone.selectOption('#dishrating','5');
@@ -132,6 +139,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  await phone.waitForSelector('.recipePage');restart();
  assert.equal(book().find(r=>r.name==='Pandekager & is').minutes,19);
  const added=book().find(r=>r.name==='Pandekager & is');
+ assert.deepEqual(added.nutrition,{kcal:291,protein:16.5});
  assert(added.protein&&added.light&&added.batch&&added.photo.startsWith('/9j/')&&added.main==='Æg'&&added.cuisine==='Dansk');
  await phone.click('#backBook');await phone.selectOption('#recipeFilter','Gode til rester');
  assert.match(await phone.innerText('#recipeRows'),/Pandekager/);

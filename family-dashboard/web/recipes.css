@@ -87,3 +87,16 @@
  #book .bookForm #dishPreview,#book .bookForm [data-book=clearPhoto]{grid-column:1/-1}
  #book .recipeRow .dishPhoto{width:44px;height:44px}
 }
+.nutritionBox{grid-column:1/-1;background:#edf5ee;border:1px solid #c0d8ce;border-radius:12px;padding:12px;color:#163c39;margin:10px 0;overflow-wrap:anywhere}
+.nutritionBox summary{cursor:pointer;font-size:16px;font-weight:650;min-height:28px;line-height:1.55}
+.nutritionBox[open] summary{margin-bottom:10px}
+.nutrientRow,.nutrientEdit{display:grid;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #c0d8ce;font-size:14px}
+.nutrientRow{grid-template-columns:1fr 1fr}
+.nutrientRow b{text-align:right}
+.nutrientRow small,.nutritionSource{display:block;color:#365950;font-size:13px}
+.nutritionSource a{color:inherit;text-decoration:underline}
+.nutrientEdit{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nutrientEdit b{grid-column:span 2}
+#overlay #book #nutrientInputs label{grid-column:span 1;min-width:0;font-size:13px;align-self:end}
+#overlay #book #nutrientInputs input{min-width:0;font-size:16px}
+#overlay #book #nutrientInputs button{font-size:13px;padding:4px;min-width:0}

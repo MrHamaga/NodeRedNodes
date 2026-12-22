@@ -2,6 +2,7 @@
 // @shopping
 // @market
 // @basket
+// @nutrition
 // @taste
 // @planner
 const dayMs=86400000;

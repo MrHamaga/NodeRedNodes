@@ -62,7 +62,7 @@ if(r.method==="GET"){
    if(!last.has(key)||last.get(key)<date)last.set(key,date)
   }
   return reply(200,{preferences:preferences(),recipes:Object.values(recipes).map(item=>
-   Object.assign({},item,{last:last.get(recipeKey(item.name))||""}))})
+   Object.assign({},item,{nutrition:nutritionFor(item,false).serving,last:last.get(recipeKey(item.name))||""}))})
  }
  let days={};let start=Date.parse(from+"T00:00:00Z");
  for(let i=0;i<7;i++){let k=new Date(start+i*86400000).toISOString().slice(0,10);if(p[k])days[k]=p[k]}
@@ -89,7 +89,7 @@ if(a.action==="recipe"){
  if(flow.get("recipePending"))return reply(503,{error:"Prøv igen om et øjeblik"});
  const {id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps}=a;
  const item={id,rev,name,minutes,level,servings,cook,rating,favorite,ingredients,steps};
- for(const k of ["category","main","cuisine","price","batch","freeze","prep","protein","light","breadSide","photo","source"]){
+ for(const k of ["category","main","cuisine","price","batch","freeze","prep","protein","light","breadSide","nutritionEdits","photo","source"]){
   if(a[k]!==undefined)item[k]=a[k];
   else if(recipes[id]&&recipes[id][k]!==undefined)item[k]=recipes[id][k]
  }

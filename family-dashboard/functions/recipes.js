@@ -12,6 +12,10 @@ function recipeValid(r){
   optional("price",s=>["Ukendt","Billig","Mellem","Dyr"].includes(s))&&
   ["main","cuisine"].every(k=>optional(k,s=>line(s,50)))&&
   ["batch","freeze","prep","protein","light","breadSide"].every(k=>optional(k,v=>typeof v==="boolean"))&&
+  optional("nutritionEdits",rows=>Array.isArray(rows)&&rows.length<=100&&new Set(rows.map(x=>x&&x.name)).size===rows.length&&
+   rows.every(x=>x&&line(x.name,2000)&&x.name.trim()&&Object.keys(x).length===4&&
+    Number.isFinite(x.grams)&&x.grams>0&&x.grams<=1000000&&
+    Number.isFinite(x.kcal)&&x.kcal>=0&&x.kcal<=1000&&Number.isFinite(x.protein)&&x.protein>=0&&x.protein<=100))&&
   optional("source",s=>line(s,500)&&(!s||/^https:\/\/[a-z0-9.-]+\/[^\s<>"']*$/i.test(s)))&&
   optional("photo",s=>typeof s==="string"&&(!s||s.length<=50000&&/^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(s)));
 }

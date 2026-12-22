@@ -152,6 +152,8 @@ const weekPlanner=(()=>{
     const notes=[r.eligible&&!r.proposal&&week.preferences.some((p,j)=>r.home[j]!=='2'&&p.avoid)?'Tjek madpræferencer, hvis der mangler forslag':'',r.blocked.length?'Undgå · '+r.blocked.map(who).join(', '):'',r.skipBread&&r.skipBread.length?'Uden brød til '+r.skipBread.map(who).join(', '):'',r.orphan?'Mangler rester fra dagen før':'',planningNotes(r,i),!r.skip&&pending.length?'Uvist · '+esc(pending.join(', ')):''].filter(Boolean).join(' — ');
     return '<div class="weekDish'+(r.proposal?' suggested':'')+'"><div class="weekDate"><b>'+short[i]+'</b><span>'+compact(r.date)+'</span></div>'+
      '<div><strong>'+esc(name)+'</strong><span>'+status+'</span>'+
+     (r.recipe&&!r.skip?'<span class="reasons">'+nutritionText(r.nutrition)+'</span>':'')+
+     (r.skipBread&&r.skipBread.length&&r.nutrition&&r.nutrition.withoutBread?'<span>Uden brød · '+nutritionText(r.nutrition.withoutBread)+'</span>':'')+
      (r.reasons.length?'<span class="reasons">'+esc(r.reasons.join(' · '))+'</span>':'')+(notes?'<small>'+notes+'</small>':'')+'</div>'+
      (r.proposal?'<div class="dishActions">'+(r.locked?'':btn('swap','Skift ret',i))+btn('lock',r.locked?'Lås op':'Lås',i,r.locked?'weekPrimary':'')+'</div>':'<small>'+(r.menu||r.skip?'Aftalt':'')+'</small>')+'</div>'
    }).join('');
@@ -195,7 +197,7 @@ const weekPlanner=(()=>{
    const title=idea.fewer?'Del '+esc(q.key)+(idea.fewer===1?' · køb én pakke mindre':' · køb '+idea.fewer+' pakker mindre'):'Tilbud på '+esc(q.key);
    const food=idea.picks.map(p=>'<div class="ideaMeal"><b>'+short[p.day]+'</b><div>'+esc(p.name)+
     '<small>'+p.minutes+' min · '+week.rows[p.day].portions+' pers. · '+String(Math.round(p.amount*100)/100).replace('.',',')+' '+(q.unit||'stk.')+
-    (p.reasons.length?' · '+esc(p.reasons.join(' · ')):'')+(p.skipBread.length?' · Uden brød til '+p.skipBread.map(who).join(', '):'')+
+    '<br>'+nutritionText(p.nutrition)+(p.reasons.length?' · '+esc(p.reasons.join(' · ')):'')+(p.skipBread.length?' · Uden brød til '+p.skipBread.map(who).join(', '):'')+
     (p.keep?' · allerede i planen':'')+'</small></div></div>').join('');
    const label=(replaced.length?'Skift forslag':'Tilføj forslag')+' · '+changes.map(p=>short[p.day]).join(' + ');
    return '<div class="offerIdea"><b>'+title+'</b>'+food+
@@ -443,7 +445,7 @@ const weekPlanner=(()=>{
   body.innerHTML='<div class="routineNames">'+people.map((k,i)=>btn('member',who(i),i,i===profile?'weekPrimary':'')).join('')+'</div>'+
    '<div id="planForm"><h2>Mad til '+who(profile)+'</h2>'+
    '<label>Foretrukne retter<select id="tasteFocus"><option value="none">Ingen særlig prioritet</option><option value="protein">Proteinrige retter</option><option value="light">Færre kalorier</option></select></label>'+
-   '<p>Forslagene bruger opskriftens mærker for protein og lettere retter. De er skøn uden beregnede næringsværdier.</p>'+
+   '<p>Vi sammenligner beregnet protein og kcal pr. portion. Mangler der tal, får retten ingen fordel for protein eller kalorier.</p>'+
    '<label>Hvede<select id="tasteWheat"><option value="any">Ingen særlig prioritet</option><option value="less">Mindre hvede · brioche er ok</option></select></label>'+
    '<p>Med mindre hvede vælger vi helst majstortillas og foreslår at springe brød som tilbehør over. Retter med hvede er stadig mulige.</p>'+
    '<p>Skriv retter, køkkener eller råvarer med komma imellem. Brug fx laks, italiensk, linser.</p>'+

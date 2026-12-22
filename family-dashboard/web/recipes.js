@@ -74,6 +74,60 @@ const cookbook=(()=>{
   ({ideas:ideas,list:collection,poll:poll,form:form,detail:recipe})[mode]();
   resetScroll()
  }
+ const sourceNote='<p class="nutritionSource">Skøn ud fra spiselig vægt før tilberedning. Portionsvægte og danske varenavne er tilpasset. '+
+  '<a href="https://www.matvaretabellen.no" target="_blank" rel="noopener noreferrer">Matvaretabellen 2026</a>. Norwegian Food Safety Authority. '+
+  '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>';
+ const decimal=n=>String(Math.round(n*100)/100).replace('.',',');
+ const dayFood=r=>nutritionFor(r,preferCorn(draft.home,preferences));
+ function nutritionDetail(r){
+  const {parts,serving,missing}=dayFood(r);
+  const rows=parts.map(x=>'<div class="nutrientRow"><span>'+esc(x.name)+
+   (x.grams?'<small>'+decimal(x.grams)+' g'+(x.custom?' · egne tal':(x.assumed?' · antaget mængde':'')+(x.note?' · '+esc(x.note):''))+'</small>':'')+
+   '</span><b>'+(x.grams?Math.round(x.kcal*x.grams/100)+' kcal · '+decimal(x.protein*x.grams/100)+' g protein':'Mangler tal')+'</b></div>').join('');
+  return '<details class="nutritionBox"><summary>'+nutritionText(serving)+'</summary>'+
+   (serving&&serving.withoutBread?'<p>Uden brød · '+nutritionText(serving.withoutBread)+'</p>':'')+
+   (missing||!parts.length?'<p>Ret de manglende tal i opskriften. Ufuldstændige opskrifter får ingen bonus for kalorier eller protein.</p>':'')+
+   '<b>Hele opskriften · '+r.servings+' portioner</b>'+rows+sourceNote+'</details>'
+ }
+ // Keep corrections tied to the exact ingredient, including its amount.
+ // An edited quantity therefore cannot reuse an old package weight silently.
+ let readCorrections;
+ function nutritionEditor(r){
+  const inputs=by('nutrientInputs'),edits=new Map((r.nutritionEdits||[]).map(x=>[x.name,x]));
+  const ingredients=()=>by('dishingredients').value.trim();
+  const names=()=>new Set(nutritionLines(ingredients()).map(x=>x.name));
+  readCorrections=()=>Array.from(names()).filter(name=>edits.has(name)).map(name=>edits.get(name));
+  function refreshNumbers(){
+   const data={ingredients:ingredients(),servings:Number(by('dishservings').value),nutritionEdits:readCorrections()};
+   const n=nutritionFor(data,false);
+   by('nutritionPreview').textContent=nutritionText(n.serving)+(n.missing?' · '+n.missing+' uafklarede':'')
+  }
+  function drawNumbers(){
+   inputs.replaceChildren();
+   for(const name of names()){
+    const data=edits.get(name)||foodPortion(name)||{};
+    const row=document.createElement('div');row.className='nutrientEdit';
+    const keys=['grams','kcal','protein'];
+    row.innerHTML='<b>'+esc(name)+'</b><button type="button">Nulstil</button>'+
+     ['Gram i alt','Kcal / 100 g','Protein g / 100 g'].map((label,i)=>'<label>'+label+
+      '<input inputmode="decimal" placeholder="?" value="'+(data[keys[i]]==null?'':decimal(data[keys[i]]))+'"></label>').join('');
+    row.querySelector('button').onclick=()=>{edits.delete(name);drawNumbers()};
+    row.oninput=()=>{
+     const updated={name};
+     row.querySelectorAll('input').forEach((input,i)=>{
+      const v=input.value.trim().replace(',','.');
+      updated[keys[i]]=/^\d+(?:\.\d+)?$/.test(v)?Number(v):null
+     });
+     edits.set(name,updated);refreshNumbers()
+    };
+    inputs.append(row)
+   }
+   refreshNumbers()
+  }
+  by('dishingredients').oninput=drawNumbers;
+  by('dishservings').oninput=refreshNumbers;
+  drawNumbers()
+ }
  function summary(r){
   return [r.minutes+' min',r.level,r.servings+' pers.',r.category,r.cuisine,r.protein?'Proteinfokus':'',r.light?'Lettere ret':'',r.rating?'★ '+r.rating+'/5':''].filter(Boolean).join(' · ')
  }
@@ -102,7 +156,7 @@ const cookbook=(()=>{
   body.innerHTML='<p class="bookIntro">'+(quick?'Kort tid i dag · Hurtige retter først':'Forslag ud fra madplanen og familiens favoritter')+'</p>'+
    '<div class="dishes">'+shown.map(({r,goodFit,taste},i)=>
     '<article><div class="dishTop"><b>0'+(i+1)+'</b><strong>'+r.minutes+' min</strong></div>'+
-    photo(r)+'<h2>'+esc(r.name)+'</h2><p>'+r.level+' · '+r.servings+' pers.</p><p>'+last(r)+'</p>'+
+    photo(r)+'<h2>'+esc(r.name)+'</h2><p>'+r.level+' · '+r.servings+' pers.</p><p>'+last(r)+'</p><p>'+nutritionText(taste.nutrition)+'</p>'+
     (taste.skipBread.length?'<p>Uden brød til '+taste.skipBread.map(i=>esc(chefs[people[i]])).join(', ')+'</p>':'')+
     '<strong>'+(taste.reasons.length?esc(taste.reasons.join(' · ')):taste.fans.length?'Matcher '+taste.fans.length+' ved bordet':goodFit?'Passer til '+chefs[draft.cook]:r.favorite?'♥ Favorit':r.rating?'★ '+r.rating+'/5':'')+'</strong>'+
     '<div>'+button('detail','Se opskrift',r.id)+button('choose','Vælg',r.id,'bookPrimary')+'</div></article>'
@@ -128,13 +182,13 @@ const cookbook=(()=>{
      filter==='Proteinfokus'&&r.protein||filter==='Lettere ret'&&r.light||
      filter==='Gode til rester'&&r.batch||filter==='Kan fryses'&&r.freeze||filter==='Kan forberedes'&&r.prep||filter==='Billig'&&r.price===filter)
     .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'da'));
-  by('recipeRows').innerHTML=found.map(r=>button('detail',photo(r)+'<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+summary(r)+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
+  by('recipeRows').innerHTML=found.map(r=>button('detail',photo(r)+'<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+esc(summary(r))+'<br>'+nutritionText(dayFood(r).serving)+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
  }
  function recipe(){
   const r=detail;
   const taste=tasteMatch(r,draft.home,preferences);
-  body.innerHTML='<div class="recipePage"><h2>'+(r.favorite?'♥ ':'')+esc(r.name)+'</h2><p>'+summary(r)+' · '+last(r)+'</p>'+
-   photo(r)+'<p>'+[esc(r.main||''),r.price,r.batch?'God til rester':'',r.freeze?'Kan fryses':'',r.prep?'Kan forberedes':''].filter(Boolean).join(' · ')+'</p>'+
+  body.innerHTML='<div class="recipePage"><h2>'+(r.favorite?'♥ ':'')+esc(r.name)+'</h2><p>'+esc(summary(r))+' · '+last(r)+'</p>'+
+   nutritionDetail(r)+photo(r)+'<p>'+[esc(r.main||''),r.price,r.batch?'God til rester':'',r.freeze?'Kan fryses':'',r.prep?'Kan forberedes':''].filter(Boolean).join(' · ')+'</p>'+
    (r.source?'<p class="recipeSource">Kilde · '+esc(r.source)+'</p>':'')+
    (r.cook>=0?'<p>Favoritkok · '+esc(chefs[people[r.cook]])+'</p>':'')+
    (taste.skipBread.length?'<p>Uden brød til '+taste.skipBread.map(i=>esc(chefs[people[i]])).join(', ')+'</p>':'')+
@@ -205,7 +259,10 @@ const cookbook=(()=>{
    field('Billede','photo','<input type="file" accept="image/jpeg,image/png,image/webp">')+
    '<div id="dishPreview">'+photo(r)+'</div>'+button('clearPhoto','Fjern foto')+
    field('Ingredienser','ingredients','<textarea rows="5" maxlength="2000"></textarea>')+
-   field('Sådan gør du','steps','<textarea rows="5" maxlength="4000"></textarea>')+'</div>';
+   field('Sådan gør du','steps','<textarea rows="5" maxlength="4000"></textarea>')+
+   '<details id="nutritionEdit" class="nutritionBox"><summary id="nutritionPreview"></summary>'+
+   '<p>Grundopskrift · Indtast vægt for hele linjen og værdier pr. 100 g fra pakken. Nulstil gendanner standardværdier. Retter du en ingrediens, skal egne tal for den linje angives igen. Majstortillas beregnes særskilt.</p>'+
+   '<div id="nutrientInputs"></div>'+sourceNote+'</details></div>';
   for(const key of ['name','minutes','servings','ingredients','steps','cook','rating'])by('dish'+key).value=r[key];
   by('dishphoto').onchange=e=>picture(e.target.files[0]);
   for(const key of ['main','cuisine','source'])by('dish'+key).value=r[key]||'';
@@ -213,13 +270,18 @@ const cookbook=(()=>{
   by('dishcategory').value=Math.max(0,categories.indexOf(r.category));
   by('dishprice').value=Math.max(0,prices.indexOf(r.price));
   by('dishlevel').value=levels.indexOf(r.level);by('dishfavorite').value=Number(r.favorite);
+  nutritionEditor(r);
   actions.innerHTML=button('saveRecipe','Gem opskrift','','bookPrimary')
  }
  function saveRecipe(){
   const read=k=>by('dish'+k).value.trim();
   if(!read('name'))return note('Giv retten et navn.');
   if(uploading)return note('Vent på billedet.');
-  submit({category:categories[+read('category')],price:prices[+read('price')],main:read('main'),cuisine:read('cuisine'),
+  const nutritionEdits=readCorrections();
+  if(nutritionEdits.some(x=>!x.grams||x.grams>1000000||x.kcal==null||x.kcal>1000||x.protein==null||x.protein>100)){
+   by('nutritionEdit').open=true;return note('Tjek gram, kcal og protein, eller nulstil linjen.')
+  }
+  submit({nutritionEdits,category:categories[+read('category')],price:prices[+read('price')],main:read('main'),cuisine:read('cuisine'),
    protein:!!+read('protein'),light:!!+read('light'),breadSide:!!+read('breadSide'),batch:!!+read('batch'),freeze:!!+read('freeze'),prep:!!+read('prep'),source:read('source'),photo:editing.photo||'',action:'recipe',id:editing.id,rev:editing.rev,name:read('name'),minutes:+read('minutes'),servings:+read('servings'),
    level:by('dishlevel').selectedOptions[0].textContent,cook:+read('cook'),rating:+read('rating'),favorite:!!+read('favorite'),
    ingredients:read('ingredients'),steps:read('steps')},result=>{
