@@ -60,6 +60,12 @@ For an existing integration, `get` and `set` read and validate settings, `save` 
 
 Each person can save up to 20 playlists. Starting a playlist replaces the selected group's queue after Sonos accepts the new tracks. The controller picks a random first track and checks shuffle without repeat. It never writes to the Spotify library.
 
+The first two configured rooms are the default playback target when they form an exact group. If they are split or grouped with other speakers, choose a room manually. The home screen checks Sonos every 12 seconds while visible. It shows the preferred pair when playing, otherwise the first playing group. Pausing from the strip keeps that group available to resume. Tap the track for individual room controls or the photo for the full-screen viewer.
+
+The strip uses the displayed group's transport controls. Unsupported commands are disabled. The volume buttons adjust each member by two points and show the rounded average where space allows. Use the full Sonos panel to raise levels above 40. Changing group membership or volume outside the dashboard can invalidate a pending adjustment.
+
+For album covers, connect a third output on the Sonos handler to an HTTP request node set to GET, URL from `msg.url`, binary buffer response. Connect it to the `cover` function and then the existing HTTP response node. The handler resolves short-lived cover IDs to the coordinator's local artwork path and disables redirects. The browser requests the displayed cover through SmartSettings and keeps the image while the cover ID stays the same. Missing artwork leaves the track controls available.
+
 ## Updating an existing installation
 
 Keep credentials, private settings, calendar feeds, meal records, photos, playlist choices, server backups and generated files outside Git. Review the staged diff and test with the example site before publishing. Build private output on a trusted machine. Back up the current flow and settings together. Compare the changed functions and wiring before applying an update. The generated tab has independent IDs, so importing it alongside an existing dashboard would duplicate routes. Keep production deployment separate from Git pushes.

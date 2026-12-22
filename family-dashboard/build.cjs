@@ -62,7 +62,7 @@ function build(site = JSON.parse(read('site.example.json'))) {
     for (const key of ['filename', 'url', 'name']) if (n[key]) n[key] = render(n[key]);
   }
   const sonos = {};
-  for (const name of ['handler','get','set','restore','save']) {
+  for (const name of ['handler','cover','get','set','restore','save']) {
     sonos[name] = render(read('sonos/' + name + '.js'));
   }
   return {nodes, html, sonos};

@@ -90,7 +90,7 @@ function show(to,i,off){
  view=to;person=i==null?-1:i;offset=off||0;const home=to==='home';
  by('home').hidden=!home;by('plan').hidden=home;by('plantab').className=home?'':'on';by('daytab').className=home?'on':'';
  if(lastStart!==start()){ready=false;data={}}
- render();if(home)sun();readPlan();
+ render();if(home){sun();by('home').dispatchEvent(new Event('showhome'))}readPlan();
 }
 function request(a,done,from=start()){
  const x=new XMLHttpRequest();x.open(a?'POST':'GET','/familie/madplan'+(a?'':'?from='+iso(from)));x.timeout=7000;

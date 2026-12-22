@@ -8,6 +8,20 @@
 <button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button><button id="photosBtn" title="Billeder" aria-label="Billeder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="4"/><circle cx="8" cy="8.5" r="1.6"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg></button></nav>
 </header>
 <main id="home"><div class="hero">
+<div id="nowPlaying" hidden role="group" aria-label="Sonos">
+<button id="playingInfo" aria-haspopup="dialog" aria-controls="sonosPanel">
+<span id="spectrum" aria-hidden="true"></span>
+<img id="playingCover" hidden alt="">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 8v8m4.5-14v20m4.5-13v6"/></svg>
+<span class="grow"><span class="cut" id="playingRoom"><span id="playingState"></span><span id="playingNames"></span></span><strong class="cut" id="playingTrack"></strong></span>
+</button>
+<button id="quickToggle" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="pauseMark" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path id="playMark" d="M6 3l15 9-15 9z"/></svg></button>
+<button id="quickNext" aria-label="Næste nummer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4l12 8-12 8zm13 0h3v16h-3z"/></svg></button>
+<div id="quickVolume">
+<button id="quieter" aria-label="Skru ned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<output id="playingLevel" aria-label="Lydstyrke"></output>
+<button id="louder" aria-label="Skru op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+</div></div>
 <img alt="Vis stort billede" role="button" tabindex="0" id="scenery" hidden><svg id="land" viewBox="0 0 1024 450" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffbb57"/><stop offset="1" stop-color="#ff8961"/></linearGradient></defs>
 <ellipse cx="760" cy="216" rx="85" ry="172" fill="#ffe4ab" opacity=".55"/><ellipse cx="760" cy="216" rx="70" ry="142" fill="url(#sun)"/>
@@ -77,6 +91,7 @@
 </div>
 <div id="sPlay" hidden>
 <label for="sTarget">Afspil i</label><select id="sTarget"></select>
+<p id="sPlaying" class="sHint" hidden></p>
 <h2>Personlige playlister</h2><p class="sHint">Den valgte playliste erstatter køen i rummet eller gruppen og afspilles i blandet rækkefølge.</p>
 <div id="sPeople" class="sPeople" role="group" aria-label="Vælg person"></div><div id="sLists" class="sPicks"></div><button id="sManage" class="sManage"></button>
 <h2>Favoritstationer</h2><div id="sStations" class="sPicks"></div>

@@ -85,6 +85,25 @@ async function actions(p){
  return String(info.Actions||"").toLowerCase().split(",").map(x=>x.trim());
 }
 const read=(p,m)=>call(p,m).catch(()=>null);
+const position=t=>t&&Number.isInteger(t.queuePosition)?t.queuePosition:null;
+function coverId(g,track){
+ // Only use Sonos' own artwork path on the discovered group coordinator.
+ const path=track&&track.albumArtURI;
+ if(typeof path!=="string"||path.length>4096||!/^\/getaa\?[^\s#\\]+$/.test(path)||
+    !/^__NETWORK__\d{1,3}$/.test(g.p.host))return null;
+ const url="http://"+g.p.host+":1400"+path;
+ const covers=context.get("covers")||[];
+ const existing=covers.find(c=>c.url===url);
+ if(existing){
+    existing.at=Date.now();
+    return existing.id;
+ }
+ const id=Date.now().toString(36)+"-"+(context.get("coverSeq")||0);
+ context.set("coverSeq",(context.get("coverSeq")||0)+1);
+ covers.push({url,id,at:Date.now()});
+ context.set("covers",covers.sort((a,b)=>b.at-a.at).slice(0,16));
+ return id;
+}
 async function view(g){
  const rooms=await Promise.all(g.members.map(async m=>{
     const [volume,mute]=await Promise.all([read(m.p,"getVolume"),read(m.p,"getMuted")]);
@@ -93,6 +112,9 @@ async function view(g){
  const [state,track,act]=await Promise.all([read(g.p,"getCurrentState"),read(g.p,"currentTrack"),actions(g.p).catch(()=>[])]);
  const clean=x=>typeof x==="string"&&!/^(https?:|x-|file:)/i.test(x)?x.slice(0,130):"";
  return {key:g.key,rooms,state,artist:clean(track&&track.artist),title:clean(track&&track.title),
+    cover:["playing","paused"].includes(state)?coverId(g,track):null,
+    position:position(track),play:state==="paused"&&act.includes("play"),
+    pause:state==="playing"&&act.includes("pause"),next:state==="playing"&&act.includes("next"),
     stop:act.includes("stop")&&["playing","paused"].includes(state)};
 }
 async function overview(){
@@ -103,6 +125,14 @@ async function overview(){
 }
 const now=Date.now();
 if(isGet){
+ if(req.query&&req.query.cover!==undefined){
+   const entry=(context.get("covers")||[]).find(c=>c.id===req.query.cover&&now-c.at<60000);
+   if(!entry)return result(404,{error:"Intet omslag"});
+   msg.url=entry.url;
+   msg.followRedirects=false;
+   msg.headers={Accept:"image/jpeg, image/png, image/webp"};
+   return [null,null,msg];
+ }
  let cache=context.get("cache");
  if(!cache||now-cache.at>8000){
    cache={at:now,task:overview()};context.set("cache",cache);
@@ -112,7 +142,7 @@ if(isGet){
 }
 const fail=(code,error)=>result(code,{error});
 const action=body.action;
-if(!["morning","all","stop","volume","mute","list","radio"].includes(action))return fail(400,"Ukendt handling");
+if(!["morning","all","stop","volume","mute","list","radio","play","pause","next","groupVolume"].includes(action))return fail(400,"Ukendt handling");
 if(context.get("busy"))return fail(409,"Vent på den igangværende handling.");
 if(action==="morning"){
  if(global.get("wakeUpMode")!=="start")return fail(409,"Ferietilstand er aktiv.");
@@ -132,6 +162,7 @@ function isSaved(person,id){
  return (typeof row[0]==="string"?[row]:row).some(pair=>pair[1]===id);
 }
 if(action==="volume"&&(!Number.isInteger(body.value)||body.value<0||body.value>100) ||
+   action==="groupVolume"&&(![-2,2].includes(body.value)||!body.previous||typeof body.previous!=="object"||Array.isArray(body.previous)) ||
    action==="mute"&&typeof body.value!=="boolean" ||
    action==="radio"&&!e.favs.includes(body.value) ||
    action==="list"&&!isSaved(body.value,body.id))
@@ -149,6 +180,40 @@ async function stop(g){
     if(["stopped","no_media"].includes(await call(g.p,"getCurrentState")))return "ok";
  }
  problem("stop");
+}
+async function transport(g){
+ const expected=action==="play"?"paused":"playing";
+ const [state,allowed]=await Promise.all([call(g.p,"getCurrentState"),actions(g.p)]);
+ if(state!==expected||!allowed.includes(action))problem("changed");
+ const before=action==="next"?await call(g.p,"currentTrack"):null;
+ if(action==="next"&&(!before||position(before)!==body.position))problem("changed");
+ await checkGroup(g);
+ if(await call(g.p,action)!==true)problem("transport");
+ for(let i=0;i<8;i++){
+    if(i)await wait(300);
+    if(await call(g.p,"getCurrentState")!==(action==="pause"?"paused":"playing"))continue;
+    if(action!=="next")return "Opdateret";
+    const after=await read(g.p,"currentTrack");
+    if(after&&(position(after)!==position(before)||after.uri!==before.uri||after.title!==before.title))return "Næste nummer";
+ }
+ problem("verification");
+}
+async function adjustGroup(g){
+ const levels=await Promise.all(g.members.map(m=>call(m.p,"getVolume")));
+ const next=levels.map((level,i)=>{
+    if(!Number.isInteger(level)||level<0||level>100||level!==body.previous[g.members[i].name])problem("changed");
+    if(body.value>0&&level>=40)problem("changed");
+    return Math.max(0,Math.min(body.value>0?40:100,level+body.value));
+ });
+ await checkGroup(g);
+ // Wait for every room, even if one speaker fails, before releasing the lock.
+ const results=await Promise.all(g.members.map(async(m,i)=>{
+    if(next[i]===levels[i])return true;
+    await call(m.p,"setVolume",next[i]);
+    return await call(m.p,"getVolume")===next[i];
+ }).map(task=>task.catch(()=>false)));
+ if(!results.every(Boolean))problem("verification");
+ return "Lydstyrke ændret";
 }
 async function startPlaylist(g,id){
  const queue="x-rincon-queue:"+g.leader.id+"#0";
@@ -268,6 +333,8 @@ async function run(){
  if(!g)problem("changed");
  const target=g.members.find(m=>m.name===body.room);
  if(!target)problem("changed");
+ if(["play","pause","next"].includes(action))return await transport(g);
+ if(action==="groupVolume")return await adjustGroup(g);
  if(action==="stop")return await stop(g)==="ok"?"Stoppet":"Stop er ikke tilgængeligt.";
  if(action==="volume"||action==="mute"){
     const method=action==="volume"?"Volume":"Muted";

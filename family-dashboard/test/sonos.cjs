@@ -6,10 +6,12 @@ async function simulate(handlerSource,opts){
   {UUID:'child',ZoneName:'B',Location:'http://127.0.0.11:1400/'}]};
  const msg={req:{method:'POST',socket:{remoteAddress:'127.0.0.15'},headers:{host:'127.0.0.1:1880','x-familie':'1','content-type':'application/json'}},
  payload:{action:opts.radio?'radio':'list',room:'B',key:JSON.stringify(['test','leader',['child','leader']]),value:opts.radio?'s45455':opts.person||0,id:opts.id}};
+ Object.assign(msg.payload,opts.quick);
  let track,mode=opts.initialMode||'NORMAL',checks=0,size=opts.prior;
  const external='x-sonos-vli:spotify:demo';
  let source=opts.connect?external:queue,delay=opts.delay||0;
- let state=opts.state||'playing';
+ let state=opts.state||'playing',position=4;
+ const volumes={A:13,B:17,...opts.volumes};
  const directory={Browse:o=>{assert.equal(o.ObjectID,"Q:0");return {TotalMatches:String(opts.race?size+1:size),UpdateID:"33"}}};
  const av={
   GetCurrentTransportActions:()=>({Actions:opts.actions||'Play, Pause, Stop, Next'}),
@@ -33,6 +35,9 @@ async function simulate(handlerSource,opts){
  };
  const S={Helpers:{EncodeXml:s=>s},Sonos:function(ip){
    this.getAllGroups=()=>++checks===opts.change?[]:[g];
+   const room=ip==='127.0.0.10'?'A':'B';
+   this.getVolume=()=>volumes[room];
+   this.setVolume=v=>{calls.push([room,v]);if(opts.failedRoom===room)throw Error('offline');volumes[room]=v};
    if(ip!=='127.0.0.10')return;
    Object.assign(this,{contentDirectoryService:()=>directory,avTransportService:()=>av,
     setAVTransportURI:x=>{
@@ -44,6 +49,9 @@ async function simulate(handlerSource,opts){
     setPlayMode:m=>{if(!opts.stuck&&source!==external)mode=m;calls.push(m);return {}},
     getPlayMode:()=>opts.rejectMode||opts.modeLost&&calls.includes("play")?'NORMAL':mode,
     play:()=>{calls.push('play');state='playing';return true},playTuneinRadio:()=>{calls.push('radio');return true},
+    pause:()=>{calls.push('pause');state='paused';return true},
+    next:()=>{calls.push('next');if(!opts.ignored)position++;return true},
+    currentTrack:()=>({queuePosition:position}),
     getCurrentState:()=>state});
  }};
  const globals={wakeUpExtra:opts.extra,sonos:S,wakeUpReady:true,sonosMonitorRoster:{at:Date.now(),rooms:{a:{ip:'127.0.0.10'}}}};
@@ -59,7 +67,43 @@ async function simulate(handlerSource,opts){
  return {code:reply.statusCode,track,mode,calls,note:reply.payload.note,error:reply.payload.error};
 }
 
+async function testArtwork(handler,cover){
+ const context=new Map(),route=new Function('msg','node','global','context',handler);
+ const response=new Function('msg',cover);
+ let art='/getaa?s=1&u=demo';
+ const player={host:'127.0.0.10',getCurrentState:()=> 'playing',currentTrack:()=>({albumArtURI:art}),
+   getAllGroups:()=>[{ID:'test',Coordinator:'one',ZoneGroupMember:{UUID:'one',ZoneName:'A',Location:'http://127.0.0.10:1400/'}}]};
+ const globals={wakeUpReady:true,sonos:{Sonos:function(){return player}},sonosMonitorRoster:{at:Date.now(),rooms:{a:{ip:player.host}}}};
+ const get=(query={})=>new Promise(resolve=>{
+   const req={query,method:"GET",socket:{remoteAddress:"127.0.0.50"},headers:{"x-familie":"1",host:"127.0.0.1:1880"}};
+   const out=route({req},{send:resolve},{get:k=>globals[k]},context);
+   if(out)resolve(out);
+ });
+ const status=async()=>{context.delete("cache");return (await get())[0].payload.groups[0]};
+ const group=await status();assert(group.cover);assert(!JSON.stringify(group).includes("getaa"));
+ assert.equal((await status()).cover,group.cover);
+ const request=(await get({cover:group.cover}))[2];
+ assert.equal(request.url,"http://127.0.0.10:1400"+art);
+ assert.strictEqual(request.followRedirects,false);
+ assert.equal((await get({cover:"invalid"}))[0].statusCode,404);
+ for(art of [null,'https://example.test/cover','/other?u=demo','/getaa?x=1\r\n']){
+   assert.equal((await status()).cover,null);
+ }
+ context.get("covers")[0].at=0;
+ assert.equal((await get({cover:group.cover}))[0].statusCode,404);
+ const jpeg=Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(24)]);
+ function send(payload,statusCode=200,type='image/jpeg'){
+    return response({payload,statusCode,headers:{'content-type':type,'set-cookie':'test'},responseCookies:{},url:'local'});
+ }
+ const image=send(jpeg);assert.equal(image.statusCode,200);assert.equal(image.payload,jpeg);
+ assert(!image.headers['set-cookie']&&!image.responseCookies&&!image.url);
+ for(const r of [send(jpeg,302),send(jpeg,200,"image/svg+xml"),send(Buffer.alloc(24)),send('offline')]){
+   assert.equal(r.statusCode,404);assert.equal(r.payload,'');
+ }
+ console.log("PASS Sonos artwork lookup, expiry and binary responses");
+}
 async function test(nodes,selected){
+ await testArtwork(nodes.handler.src,nodes.cover.src);
  const {handler,restore,set,save,get,pulse}=nodes;
  const data={},ctx={get:k=>data[k],set:(k,v)=>data[k]=v};
  const run=(n,msg)=>new Function('msg','node','global','flow',n.src)(msg,{error:m=>{throw Error(m)}},ctx,ctx);
@@ -83,6 +127,31 @@ async function test(nodes,selected){
  req.query.v="dag3";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="mix4";assert.equal(run(pulse,{req}).payload,"ok");
  const scenario=o=>simulate(handler.src,Object.assign({extra,id:selected[1][1],count:7,prior:5,random:0.6},o));
+ const quick=(action,body={},opts={})=>scenario({quick:{action,...body},...opts});
+ for(const action of ['pause','play','next']){
+   const state=action==='play'?'paused':'playing';
+   const ok=await quick(action,{position:4},{state});
+   assert.equal(ok.code,200);assert.deepStrictEqual(ok.calls,[action]);
+   for(const fail of [{actions:'Stop'},{change:2},{state:'stopped'}]){
+     const r=await quick(action,{position:4},{state,...fail});
+     assert.equal(r.code,409);assert.deepStrictEqual(r.calls,[]);
+   }
+ }
+ assert.deepStrictEqual((await quick('next',{position:3})).calls,[]);
+ const ignored=await quick('next',{position:4},{ignored:true});
+ assert.equal(ignored.code,503);assert.deepStrictEqual(ignored.calls,['next']);
+ const adjust=(value,previous={B:17,A:13},opts)=>quick('groupVolume',{previous,value},opts);
+ assert.deepStrictEqual((await adjust(-2)).calls,[['A',11],['B',15]]);
+ assert.deepStrictEqual((await adjust(2)).calls,[['A',15],['B',19]]);
+ for(const volumes of [{A:39,B:25},{A:0,B:1}]){
+   const r=await adjust(volumes.A?2:-2,volumes,{volumes});
+   assert.equal(r.code,200);assert.deepStrictEqual(r.calls,volumes.A?[['A',40],['B',27]]:[['B',0]]);
+ }
+ for(const r of [await adjust(20),await adjust(2,{A:13}),await adjust(2,{A:12,B:17}),
+    await adjust(2,{A:40,B:17},{volumes:{A:40}}),await adjust(-2,undefined,{change:2})]){
+   assert(r.code>=400);assert.deepStrictEqual(r.calls,[]);
+ }
+ assert.equal((await adjust(-2,undefined,{failedRoom:'B'})).code,503);
  for(const prior of [0,5])for(const count of [1,7])for(const random of [0,0.6,0.99999]){
    const r=await scenario({prior,count,random});
    assert.equal(r.code,200,JSON.stringify(r));assert.equal(r.track,1+Math.floor(random*count));assert.equal(r.mode,"SHUFFLE_NOREPEAT");
