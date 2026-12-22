@@ -199,9 +199,12 @@
       ],
       [
         "da54b04d00000013"
+      ],
+      [
+        "da54b04d00000044"
       ]
     ],
-    "outputs": 2,
+    "outputs": 3,
     "noerr": 0,
     "z": "da54b04d00000000",
     "source": "meals.js"
@@ -658,6 +661,38 @@
     "noerr": 0,
     "z": "da54b04d00000000",
     "source": "calendar.js"
+  },
+  {
+    "id": "da54b04d00000041", "type": "inject", "name": "Ved start · opskrifter",
+    "x": 155, "y": 1620, "wires": [["da54b04d00000042"]],
+    "once": true, "onceDelay": 0.4, "payloadType": "date", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000042", "type": "file in", "name": "Læs opskrifter",
+    "x": 415, "y": 1620, "wires": [["da54b04d00000043"]],
+    "filename": "__DATA__/familie-opskrifter-v1.jsonl", "format": "utf8", "chunk": false,
+    "sendError": true, "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000043", "type": "function", "name": "Indlæs opskrifter",
+    "x": 700, "y": 1620, "wires": [], "outputs": 0, "source": "load-recipes.js",
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000044", "type": "file", "name": "Gem opskrift",
+    "x": 625, "y": 345, "wires": [["da54b04d00000045"]],
+    "filename": "__DATA__/familie-opskrifter-v1.jsonl", "appendNewline": true,
+    "createDir": false, "overwriteFile": "false", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000045", "type": "function", "name": "Bekræft opskrift",
+    "x": 870, "y": 345, "wires": [["da54b04d00000015"]], "outputs": 1,
+    "source": "save-recipe.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000046", "type": "catch", "name": "Fejl på opskrift",
+    "x": 625, "y": 280, "wires": [["da54b04d00000045"]],
+    "scope": ["da54b04d00000044"], "z": "da54b04d00000000"
   },
   {
     "id": "da54b04d00000040",

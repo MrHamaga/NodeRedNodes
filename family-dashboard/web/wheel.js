@@ -130,7 +130,7 @@ function renderWheel(){
  by('dialFrame').classList.toggle('empty',!list.length)
 }
 function openWheel(fromTv=false){
- if(!draft||saving||!by('wheel').hidden)return;
+ if(!draft||saving||!by('wheel').hidden||!by('book').hidden)return;
  // Only offer another date on a fresh TV launch. An existing editor may have unsaved changes.
  const next=fromTv&&(draft.cook||draft.home==='2222')&&[1,2,3,4,5,6].find(i=>needsCook(getDay(iso(today+i*D))));
  by('nextWheel').hidden=!next;

@@ -15,6 +15,12 @@ try{
    if(!rows[i].trim())continue;
    let a=JSON.parse(rows[i]);
    if(!valid(a)||a.rev!==(p[a.date]?p[a.date].rev:0)+1)throw Error("Format");
+   if(a.poll){
+    const b=a.poll;
+    if(!Number.isSafeInteger(b.id)||b.id<1||b.id>a.rev||!Array.isArray(b.options)||
+       b.options.length<2||b.options.length>3||!b.options.every(x=>Number.isSafeInteger(x.id)&&typeof x.name==="string"&&x.name.length<=90)||
+       !Array.isArray(b.votes)||b.votes.length!==4||!b.votes.every(v=>Number.isInteger(v)&&v>=-1&&v<b.options.length))throw Error("Poll");
+   }
    p[a.date]=a;
  }
  flow.set("dinners",p);flow.set("pending",0);flow.set("ready",true);

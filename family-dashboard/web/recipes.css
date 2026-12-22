@@ -1,0 +1,75 @@
+.menuHead,#bookTabs,#bookFoot,#bookActions,.bookSearch,.dishTop,#overlay .recipeRow,#voters button,#ballot>div,#ballot [data-book=vote]{display:flex;align-items:center;gap:8px}
+.menuHead{margin:8px 0 4px;flex-wrap:wrap}
+#overlay .menuHead label{margin:0 auto 0 0}
+#overlay .menuHead button,#overlay #book button{border:1px solid #c5d2c9;background:#f4f6ed;color:#18433b;border-radius:12px;padding:8px 13px;font-size:16px;line-height:1.22;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#overlay #book button[aria-pressed=true],#overlay #book .bookPrimary,#overlay #ideas{background:#154f4a;color:white;border-color:#154f4a}
+#overlay .sheet:has(#book:not([hidden])){width:min(980px,100%);padding:14px 24px 0}
+#book{--paper:#fbfaf4;--ink:#163c39;margin:4px -24px 0;padding:14px 24px 0;background:var(--paper);color:var(--ink);font-size:16px}
+#bookTabs button{flex:1}
+#bookMessage:not(:empty){padding:10px 0;font-weight:600;color:#8b451c}
+.bookIntro{padding:14px 0;line-height:1.4}
+#bookFoot{position:sticky;bottom:0;background:var(--paper);padding:12px 0;justify-content:space-between;border-top:1px solid #d5dad1;margin-top:12px;z-index:1}
+#bookActions{justify-content:flex-end}
+.dishes,#pollChoices,#voters,.bookForm,.recipePage>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dishes article{padding:16px;border-radius:18px;background:#dceee4;display:flex;flex-direction:column;gap:6px;min-width:0}
+.dishes article:nth-child(2){background:#fce8c4}
+.dishes article:nth-child(3){background:#e5e9f8}
+.dishTop{justify-content:space-between}
+.dishTop b{font-size:26px;opacity:.65;font-weight:450}
+.dishTop strong{background:#ffffffa8;padding:5px 10px;border-radius:16px;font-size:14px}
+#overlay .dishes h2,#overlay .recipePage h2{color:#163c39;font-weight:700;font-size:clamp(20px,2.1vw,28px);line-height:1.15;overflow-wrap:anywhere;margin:6px 0}
+.dishes article>div:last-child{margin-top:auto;display:flex;gap:6px;padding-top:10px}
+.dishes article>div:last-child button{flex:auto}
+.bookSearch{margin:12px 0}
+.bookSearch input{flex:1}
+#overlay #book .recipeRow{border:0;border-bottom:1px solid #d6ddd4;width:100%;border-radius:0;background:transparent;justify-content:space-between;text-align:left;padding:14px 4px}
+.recipeRow span{font-size:14px;color:#425962;font-weight:400;text-align:right}
+#book .recipePage>div{grid-template-columns:2fr 3fr;gap:20px}
+.recipePage p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.recipePage section{background:#edf1e9;padding:16px;border-radius:14px;margin-top:12px}
+.recipePage h3{margin:0 0 8px}
+.bookForm{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#overlay #book .bookForm label{grid-column:span 2;color:var(--ink);margin:0;font-size:15px}
+#overlay #book .bookForm label:first-child{grid-column:1/-1}
+#overlay #book .bookForm label:has(textarea){grid-column:span 3}
+#overlay #book :is(input,textarea,select){display:block;font:inherit;width:100%;min-height:44px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:8px;margin-top:5px;resize:vertical}
+#voters{grid-template-columns:repeat(4,minmax(0,1fr))}
+#voters button{justify-content:center}
+#overlay #voters .avatar{display:flex;width:30px;border-radius:50%}
+#ballot>div{margin-top:10px}
+#overlay #book #ballot [data-book=vote]{justify-content:space-between;flex:1;text-align:left;padding:14px;opacity:1}
+#ballot span{white-space:nowrap}
+#overlay #book #pollChoices button[aria-pressed=true]:before{content:'✓ '}
+@media(max-width:850px){
+ #overlay #book button,#overlay .menuHead button{padding:6px 9px;font-size:14px}
+ .dishes article{padding:12px}
+ .dishes,#pollChoices,#voters{gap:7px}
+}
+@media(min-width:681px) and (max-height:550px){
+ #overlay .sheet:has(#book:not([hidden])){padding-top:4px}
+ #book{padding-top:6px;margin-top:0}
+ #bookFoot{padding:5px 0;margin-top:6px}
+ .bookIntro{padding:7px 0}
+ .dishes article{gap:3px;padding:10px}
+ .dishes article>div:last-child{padding-top:4px}
+ #overlay .dishes h2{margin:2px 0;font-size:18px}
+ #ballot>div{margin-top:5px}
+ #overlay #book #ballot [data-book=vote]{padding:7px}
+}
+@media(max-width:680px){
+ #overlay .sheet:has(#book:not([hidden])){padding:8px 12px 0}
+ #book{margin:4px -12px 0;padding:10px 12px 0;font-size:14px}
+ #overlay #book button,#overlay .menuHead button{padding:6px;font-size:13px}
+ #bookTabs,#bookActions,#bookFoot{gap:5px}
+ .dishes,#book .recipePage>div,#pollChoices{grid-template-columns:minmax(0,1fr);gap:8px}
+ .dishes article{position:relative;gap:3px}
+ .dishTop{position:absolute;top:10px;right:9px}
+ .dishTop b{display:none}
+ #overlay .dishes h2{margin:0 85px 4px 0;font-size:18px}
+ .dishes article>div:last-child{padding-top:2px}
+ #voters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bookForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #overlay #book .bookForm label{grid-column:span 1}
+ #overlay #book .bookForm label:has(textarea){grid-column:1/-1}
+ .recipeRow span{font-size:12px;max-width:45%}
+}

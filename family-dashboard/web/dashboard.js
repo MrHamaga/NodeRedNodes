@@ -76,11 +76,11 @@ function renderSupper(a,who){
  const summary=!online?'Afventer forbindelse':diners(a).replace('Ubesvaret','4 mangler svar').replace(' ?',' mangler svar');
  by('meal').innerHTML=(who>=0?avatar(who,'mid'):food)+'<span class="grow"><span class="label">Aftensmad i dag</span><strong class="cut">'+title+'</strong>'+menu+'<small class="cut">'+summary+'</small></span>'+arrow;
  by('todayWheel').hidden=!needsCook(a);
- if(ready&&online)by('meal').querySelector('.label').textContent=dinnerReminder(a,reminderHour);
+ if(ready&&online)by('meal').querySelector('.label').textContent=a.poll?'Stem om aftensmaden · '+a.poll.votes.filter(v=>v>=0).length+'/4':dinnerReminder(a,reminderHour);
  const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online;
  t.disabled=!known;
  t.classList.toggle('missing',needsCook(next));
- t.textContent='I morgen · '+(!known?'Afventer madplan':!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:''))
+ t.textContent='I morgen · '+(!known?'Afventer madplan':next.poll?'Afstemning i gang':!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:''))
 }
 function render(){
  const base=start();
@@ -106,6 +106,7 @@ function render(){
    by('rows').innerHTML=days.map((a,i)=>{
     const t=base+i*D,day=new Date(t),j=people.indexOf(a.cook),mine=person>=0&&j===person;
     const icon=needsCook(a)?missingCook:j>=0?avatar(j,'sm'):'';
+    if(a.poll)a=Object.assign({},a,{menu:'Afstemning i gang'});
     return '<button class="row '+((person>=0?mine:t===today)?'focus':'')+'" data-do="edit" data-val="'+i+'"><span class="when">'+short[i]+'<small>'+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'</small></span><span class="chef flex '+(!a.cook?'empty':'')+'">'+icon+(mine?'Din tur':chefs[a.cook])+'</span><span class="menu cut grow">'+esc(a.menu||'—')+'</span><span class="meta">'+(person>=0?states[+a.home[person]]:diners(a))+'</span>'+arrow+'</button>'
    }).join('');
  }
@@ -132,7 +133,7 @@ function readPlan(){
   const changed=!ready||!wasOnline||lastStart!==b||JSON.stringify(data)!==JSON.stringify(r.days)||JSON.stringify(previousCooks)!==JSON.stringify(r.previous||[]);
   previousCooks=r.previous||[];
   ready=true;data=r.days;lastStart=b;if(changed)render()
-  if(draft)refreshCookHelp();
+  if(draft){refreshCookHelp();cookbook.sync()}
   checkWheelRequest()
  },b)
 }
@@ -145,10 +146,12 @@ function drawOptions(){
 function edit(i){
  if(!ready||!online){toast('Venter på forbindelse til madplanen');readPlan();return}
  let t=start()+i*D;draft=Object.assign({},getDay(iso(t)));
+ cookbook.begin();
  by('editorDay').textContent=desc(t);by('menu').value=draft.menu;by('error').textContent='';by('save').disabled=false;
  drawOptions();by('overlay').hidden=false;document.body.style.overflow='hidden';document.querySelector('.sheet').scrollTop=0;by('notice').hidden=true
 }
 function closeSheet(){
+ if(!by('book').hidden){cookbook.back();return}
  if(!by('wheel').hidden){leaveWheel();return}
  by('overlay').hidden=true;document.body.style.overflow='';draft=null;clock();readPlan()
 }
@@ -164,7 +167,7 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=volume24b&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=recipes25&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();
@@ -185,6 +188,7 @@ document.addEventListener('click',e=>{
  if(a==='tomorrow')edit(1);
  if(a==='next'||a==='prev'||a==='reset')show('plan',person,a==='reset'?0:Math.min(260,Math.max(-260,offset+(a==='next'?1:-1))));
  if(a==='edit'||a==='today')edit(a==='today'?0:+v);
+ if((a==='today'||a==='tomorrow')&&draft&&draft.poll)cookbook.open('poll');
  if(a==='cancel')closeSheet();
  if(a==='cook'){draft.cook=v;drawOptions()}
  if(a==='answer'){const j=+v;draft.home=draft.home.slice(0,j)+((+draft.home[j]+1)%3)+draft.home.slice(j+1);drawOptions()}

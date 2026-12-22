@@ -9,7 +9,8 @@
 @@seasons.css@@
 @@idle.css@@
 @@lyrics.css@@
-@@wheel.css@@</style>
+@@wheel.css@@
+@@recipes.css@@</style>
 <script>@@themes.js@@</script></head><body>
 <header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
 <span id="status" role="status">Forbinder</span>
@@ -85,9 +86,16 @@
 <div id="mealEdit">
 <h2>Hvem laver mad?</h2><div class="cooks" id="picks"></div><div class="others" id="others"></div>
 <div id="cookHelp" hidden><button id="suggestCook"></button><button id="openWheel">Drej Madhjulet</button></div>
-<label for="menu">På menuen <small>· valgfrit</small></label><input id="menu" placeholder="Skriv en ret" maxlength="90" autocomplete="off">
+<div class="menuHead"><label for="menu">På menuen</label><button id="ideas">Madforslag</button><button id="recipes">Opskrifter</button></div>
+<input id="menu" placeholder="Skriv en ret" maxlength="90" autocomplete="off">
 <h2>Hvem spiser hjemme? <small>· Tryk for at skifte</small></h2><div class="attendance" id="attendance"></div>
 <div class="action"><div id="error" role="alert"></div><button data-do="cancel">Annuller</button><button data-do="save" id="save" class="primary">Gem</button></div>
+</div>
+<div id="book" hidden>
+ <div id="bookTabs"><button id="tabIdeas">Forslag</button><button id="tabList">Opskrifter</button><button id="tabPoll">Afstemning</button></div>
+ <div id="bookMessage" role="status"></div>
+ <div id="bookContent"></div>
+ <div id="bookFoot"><button id="backBook">Tilbage til dagen</button><div id="bookActions"></div></div>
 </div>
 <div id="wheel" hidden>
   <div id="dialFrame" aria-hidden="true"><div id="dial"></div></div>
@@ -154,7 +162,8 @@
 <div id="nowWx"></div><div id="wxHours"></div><div class="wxByline"><span id="wxInfo"></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Afrundede værdier</div></section></div><div id="agenda" class="overlay" hidden><section id="agendaBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="calTitle"><div class="bar"><h1 id="calTitle">Familiekalender</h1><button class="close" id="closeAgenda" aria-label="Luk kalender">✕</button></div><div id="calNote"></div><div id="calFilters"></div><div id="calList"></div></section></div><script>dashboardTheme.init();
 @@idle.js@@
 @@dashboard.js@@
-@@wheel.js@@</script><div id="radioPanel" class="overlay" hidden>
+@@wheel.js@@
+@@recipes.js@@</script><div id="radioPanel" class="overlay" hidden>
 <section id="radioSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radioHeading">
 <div class="bar"><h1 id="radioHeading">Morgenradio</h1><button class="close" id="radioClose" aria-label="Luk morgenradio">✕</button></div>
 <div class="radioTime"><span>Sonos</span> Mandag–fredag</div>

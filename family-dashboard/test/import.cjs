@@ -5,7 +5,7 @@ const http = require('node:http');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {setTimeout: wait} = require('node:timers/promises');
-const RED = require('../dist/runtime/node_modules/node-red');
+const RED = require(require.resolve('node-red',{paths:[path.resolve(__dirname,'../dist/runtime')]}));
 const {build} = require('../build.cjs');
 const site = require('../site.example.json');
 const root = fs.mkdtempSync(path.resolve(__dirname, '../dist/import-'));
@@ -38,6 +38,7 @@ async function main() {
   write('familie-kalender-v1.json', JSON.stringify({version:1,mode:'titles',at:new Date().toISOString(),
     events:[[0,date,'2026-02-03','Example']],from:date,until:'2026-02-08'}));
   write('familie-madplan-v1.jsonl','');
+  write('familie-opskrifter-v1.jsonl','');
   write('flows.json', JSON.stringify(nodes));
   RED.init(server,{userDir:root,flowFile:'flows.json',httpAdminRoot:false,disableEditor:true,
     functionExternalModules:false,logging:{console:{level:'warn'}},diagnostics:{enabled:false}});
@@ -74,7 +75,8 @@ async function main() {
     assert.equal(await (await request('/puls?v=lyrics22')).text(),'reload');
     assert.equal(await (await request('/puls?v=wheel23')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
-    const heartbeat=await request('/puls?v=volume24b');
+    assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
+    const heartbeat=await request('/puls?v=recipes25');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
@@ -92,6 +94,18 @@ async function main() {
     assert.equal((await request('/madplan',meal)).status,200);
     assert.equal((await request('/madplan',meal)).status,409);
     assert.equal((await (await request('/madplan?from='+date)).json()).days[date].rev,1);
+    const book=async()=> (await request('/madplan?book=1&from='+date)).json();
+    const starters=(await book()).recipes;
+    assert.equal(starters.length,9);
+    const recipe={...starters[0],id:0,name:'Æblegrød',action:'recipe'};
+    const added=await (await request('/madplan',recipe)).json();
+    assert.equal(added.recipe.name,recipe.name);
+    assert.equal((await book()).recipes.length,10);
+    const poll=await (await request('/madplan',{date:'2026-02-03',action:'poll',rev:0,ids:[1,added.recipe.id]})).json();
+    assert.equal(poll.day.poll.options[1].name,recipe.name);
+    const vote=await (await request('/madplan',{date:'2026-02-03',action:'vote',pollId:poll.day.poll.id,person:0,choice:1})).json();
+    assert.deepEqual(vote.day.poll.votes,[1,-1,-1,-1]);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root,'familie-opskrifter-v1.jsonl'),'utf8')).name,recipe.name);
     console.log('PASS imported example and exercised all eight routes on loopback');
   } finally { await RED.stop(); }
 }

@@ -12,6 +12,16 @@ Open **Madhjulet** on the home screen or in an unassigned day from today onward.
 
 The initial selection prefers confirmed diners. If none are available, unanswered profiles can participate. Timed personal appointments overlapping 16:30–18:30 on a fresh calendar start unchecked. Shared or all-day events do not exclude anyone. Tap names to adjust the draw. Away profiles cannot be selected until their attendance changes. **Spring over** removes a winner for the current draw. **Vælg** fills in the day editor. Only **Gem** saves a change, with the usual check for edits on another device.
 
+## Recipes and voting
+
+Open a date and choose **Madforslag** for three ideas or **Opskrifter** to search names and ingredients. **Ny opskrift** adds a recipe. **Redigér** lets you change ingredients, steps, cooking time, difficulty, servings, preferred cook, family rating and favourite flag. Nine Danish recipes are included. Each save is shared immediately. Use a phone for long text.
+
+Suggestions favour dishes with more time since their last appearance, family favourites, highly rated dishes, a matching cook and enough servings for confirmed or undecided diners. Recipes of up to 25 minutes get priority after 16:00 today or when the cook has a dinner-time calendar conflict. History matches menu names, ignoring case and extra spaces. **Tre nye forslag** cycles through the ranked list.
+
+On a day without a menu, **Afstemning** lets you select two or three dishes or use the suggested set. **Start afstemning** shares it on the home network. Choose a profile and a dish to vote. The dashboard trusts the selected profile. Each person has one changeable vote per ballot. Opening the dinner card shows today's live vote. When tied, either leading dish can be chosen. **Vælg ret** puts a dish in the editor. **Gem** confirms the menu and ends the vote. **Afbryd afstemning** cancels after confirmation.
+
+Each day stores its active ballot in the meal log. Recipes are saved separately in `familie-opskrifter-v1.jsonl`. Keep both files private and back them up together. The recipe book loads only when opened and uses the existing meal endpoint.
+
 ## Appearance
 
 **Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
@@ -71,7 +81,7 @@ node test/import.cjs
 | `functions/` | Node-RED function bodies and the local photo directory listing script |
 | `sonos/` | Function bodies for a separate, existing SmartSettings integration |
 | `site.example.json` | Public example settings |
-| `dist/example/flows.json` | Importable dashboard tab with 41 nodes |
+| `dist/example/flows.json` | Importable dashboard tab with 47 nodes |
 | `dist/example/sonos-functions.json` | Named function bodies for manual integration |
 | `dist/example/dashboard.html` | Assembled template for inspection. Live data requires the dashboard routes. |
 
@@ -80,7 +90,7 @@ node test/import.cjs
 1. Copy `site.example.json` to `site.local.json`. Set the labels, stable profile IDs, weather location, seven room names and an absolute Linux data directory. The first two rooms share their morning schedule. Calendar source 0 is shared. Sources 1 through 5 belong to profiles 3, 4, 3, 1 and 1 respectively. Keep profile order and IDs stable once data exists.
 2. Set `server` to the internal HTTP IPv4 address and port and `display` to an address on the same /24. The functions check the request address, Host, Origin when present and dashboard header. The example uses loopback. Keep the service on a trusted network behind appropriate access controls. The page and heartbeat have no login check.
 3. Run `node build.cjs --local`. Review the generated files in `dist/local/`. Values are embedded in the output, including the HTML. Never publish that directory.
-4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and an empty `familie-madplan-v1.jsonl`. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
+4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and empty `familie-madplan-v1.jsonl` and `familie-opskrifter-v1.jsonl` files. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
 5. The optional calendar input is `familie-kalender-v1.json`. The flow reads it at startup and once a minute. A separate local process supplies the file. The dashboard uses Europe/Copenhagen time. This example hides event titles.
 
 ```json

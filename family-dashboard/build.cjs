@@ -52,7 +52,9 @@ function build(site = JSON.parse(read('site.example.json'))) {
   for (const n of nodes) {
     if (n.type === 'template') n.template = html;
     if (n.type === 'function') {
-      n.func = render(read('functions/' + n.source));
+      n.func = render(read('functions/' + n.source)
+        .replace('// @recipes', () => read('functions/recipes.js'))
+        .replace('/* @starters */', () => JSON.stringify(JSON.parse(read('recipes.json')))));
       delete n.source;
     }
     if (n.type === 'exec') {
