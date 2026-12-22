@@ -25,11 +25,26 @@ function conflict(){return reply(409,{error:"Planen er ændret. Tjek den og prø
 function encode(item){
  return JSON.stringify(item).replace(/[^\x20-\x7e]/g,c=>"\\u"+("0000"+c.charCodeAt(0).toString(16)).slice(-4))
 }
+function nextMonday(date){
+ const start=Date.parse(date);
+ return dayKey(start+(7-(new Date(start).getUTCDay()+6)%7)*dayMs)
+}
 if(r.method==="GET"){
  if(r.query.attendance==="1"){
   const date=localMoment(Date.now()).slice(0,10),day=p[date]||blank(date);
-  return reply(200,{date,rev:day.rev,home:day.home,out:day.cook==="ude",cook:profiles.indexOf(day.cook),
-   names:["__NAME0__","__NAME1__","__NAME2__","__NAME3__"]})
+  const view={date,rev:day.rev,home:day.home,out:day.cook==="ude",cook:profiles.indexOf(day.cook),
+   names:["__NAME0__","__NAME1__","__NAME2__","__NAME3__"]};
+  if(r.query.planning==="1"){
+   if(!weekly||!recipes)return unavailable();
+   const from=nextMonday(date),rules=routines();
+   const days=datesOf(from).map((key,d)=>{
+    const row=p[key]||blank(key);
+    return {home:row.home,out:row.cook==="ude",cook:profiles.indexOf(row.cook),
+     activities:rules.map(rule=>rule.items.filter(x=>x.day===d).map(x=>x.name).join(" og ").slice(0,100))}
+   });
+   view.next={from,days,prefer:Date.parse(from)-Date.parse(date)<=3*dayMs&&attendance(from).missing.some(Boolean)}
+  }
+  return reply(200,view)
  }
  const from=r.query.from;
  if(!dateOK(from))return reply(400,{error:"Dato"});
@@ -57,7 +72,7 @@ if(r.method==="GET"){
    const day=p[new Date(start-(7-i)*86400000).toISOString().slice(0,10)];
    return day?day.cook:"";
  });
- const next=dayKey(start+(7-(new Date(start).getUTCDay()+6)%7)*dayMs);
+ const next=nextMonday(from);
  return reply(200,{days:days,previous:previous,routines:routines(),upcoming:attendance(next)});
 }
 const a=msg.payload;
@@ -77,6 +92,12 @@ if(a.action==="recipe"){
  return [null,null,msg]
 }
 if(flow.get("pending"))return reply(503,{error:"Vent et øjeblik, og prøv igen"});
+if(a.action==="weeklyAttendance"){
+ if(a.from!==nextMonday(localMoment(Date.now()).slice(0,10)))return conflict();
+ if(!Array.isArray(a.edits)||!a.edits.length||a.edits.some(e=>!e||e.before!=="0"||!["1","2"].includes(e.value)))
+  return reply(400,{error:"Tjek svarene"});
+ return updateWeek({op:"answers",from:a.from,edits:a.edits})
+}
 if(a.action==="week")return updateWeek(a);
 if(!dateOK(a.date))return reply(400,{error:"Tjek dato"});
 const day=p[a.date]||{date:a.date,cook:"",menu:"",home:"0000",rev:0};

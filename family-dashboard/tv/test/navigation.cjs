@@ -53,6 +53,18 @@ const {origin}=require('../app.example.json');
    assert.equal(await key('Right'),'askDinner');
    assert.equal(await page.evaluate(()=>familieTv.key('OK')),'dinner');
    assert(await page.evaluate(()=>document.getElementById('askDinner').getBoundingClientRect().right<=innerWidth));
+   if(width===1280){
+    await page.clock.setFixedTime(new Date('2026-12-27T08:59:00Z'));
+    const prompt=page.locator('#weeklyPrompt');
+    await prompt.evaluate(el=>{el.hidden=false;el.textContent='2 mangler svar'});
+    const title=()=>page.locator('#askDinner').textContent();
+    assert.equal(await title(),'Spørg familien');
+    await page.clock.setFixedTime(new Date('2026-12-27T09:00:00Z'));
+    await prompt.evaluate(el=>el.textContent='1 mangler svar');
+    assert.equal(await title(),'Spørg om ugen');
+    await prompt.evaluate(el=>el.textContent='Alle har svaret');
+    assert.equal(await title(),'Spørg familien');
+   }
    assert.deepEqual(errors,[]);
    await page.waitForSelector('#tv-cursor',{state:'visible'});
    // Explore each direction from every reachable home control. A trip to the

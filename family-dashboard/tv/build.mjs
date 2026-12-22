@@ -30,7 +30,13 @@ try {
   copyFileSync(join(app, 'assets/remote.js'), join(tmp, 'assets/remote.js'));
   if (local && config.dinnerPrompts) {
     mkdirSync(join(tmp,'assets/dinner'));
-    for (const file of ['names.json','ask0.wav','ask1.wav','ask2.wav','ask3.wav']) {
+    const files=['names.json','all.wav'];
+    for(let d=0;d<7;d++) files.push('day'+d+'.wav');
+    for(let i=0;i<4;i++){
+      files.push('ask'+i+'.wav','group'+i+'.wav');
+      for(let d=0;d<7;d++) files.push('ask'+i+'-'+d+'.wav');
+    }
+    for (const file of files) {
       copyFileSync(resolve(here,config.dinnerPrompts,file), join(tmp,'assets/dinner',file));
     }
   }
@@ -51,10 +57,12 @@ try {
   run('java', '-Djava.awt.headless=true', join(app,'Artwork.java'), 'res/drawable-nodpi');
   run(tool('aapt2'), 'compile', '--dir', 'res', '-o', 'resources.zip');
   run(tool('aapt2'), 'link', '-I', android, '--manifest', join(app,'AndroidManifest.xml'),
-      '-A', 'assets', '-o', 'base.apk', 'resources.zip');
+      '-o', 'base.apk', 'resources.zip');
+  // Keep WAVs seekable and use Android paths even on Windows.
+  run('jar', 'u0f', 'base.apk', 'assets');
   run('javac', '--release', '11', '-encoding', 'UTF-8', '-cp', android,
       '-d', 'classes', join(app,'Dashboard.java'), join(app,'MicrophoneTest.java'),
-      join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'),
+      join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'), join(app,'WeeklyRound.java'),
       join(app,'DinnerActivity.java'));
   run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
   run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',

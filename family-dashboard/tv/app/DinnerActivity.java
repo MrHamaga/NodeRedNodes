@@ -30,6 +30,8 @@ import java.io.OutputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import javax.net.ssl.HttpsURLConnection;
@@ -40,6 +42,14 @@ public final class DinnerActivity extends Activity {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private LinearLayout root;
     private DinnerRound round;
+    private WeeklyRound week;
+    private Boolean nextMode;
+    private boolean weekly() { return Boolean.TRUE.equals(nextMode); }
+    private boolean changed() { return weekly() ? week!=null && week.changes()>0 : round!=null && round.changed(); }
+    private String period() { return weekly() ? "NÆSTE UGE" : "I DAG"; }
+    private void switchMode(LinearLayout actions) {
+        button(actions,weekly() ? "I dag" : "Næste uge",() -> { nextMode=!weekly(); load(); });
+    }
     private EditText field;
     private InputMethodManager keyboard;
     private TextView hint;
@@ -114,8 +124,8 @@ public final class DinnerActivity extends Activity {
 
     private void load() {
         pendingQuestion=null;
-        screen("I DAG");
-        line("Henter dagens svar …", 25, PAPER);
+        screen("SPØRG FAMILIEN");
+        line("Henter svar …", 25, PAPER);
         request(null);
     }
 
@@ -134,7 +144,7 @@ public final class DinnerActivity extends Activity {
         worker.execute(() -> {
             HttpsURLConnection c = null;
             try {
-                c = (HttpsURLConnection)new URL(endpoint + (edit==null ? "?attendance=1" : "")).openConnection();
+                c = (HttpsURLConnection)new URL(endpoint + (edit==null ? "?attendance=1&planning=1" : "")).openConnection();
                 c.setInstanceFollowRedirects(false);
                 c.setUseCaches(false);
                 c.setConnectTimeout(6000);
@@ -161,11 +171,18 @@ public final class DinnerActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         saving = false;
         if (code==409) {
-            problem("Dagens plan er ændret. Hent de nye svar, før I fortsætter."); return;
+            problem("Planen er ændret. Hent de nye svar, før I fortsætter."); return;
         }
         try {
             if (response==null) throw new IOException();
             if (write) {
+                if (weekly()) {
+                    if (!response.getBoolean("saved")) throw new IOException();
+                    saved=true;
+                    setResult(RESULT_OK);
+                    weekReview();
+                    return;
+                }
                 JSONObject day = response.getJSONObject("day");
                 if (!round.date.equals(day.getString("date")) || !round.home().equals(day.getString("home"))
                         || round.rev+1!=day.getInt("rev")) throw new IOException();
@@ -177,16 +194,25 @@ public final class DinnerActivity extends Activity {
                 setResult(RESULT_OK);
                 return;
             }
-            if (response.getBoolean("out")) {
-                screen("I DAG");
-                line("I spiser ude i aften", 27, PAPER);
-                line("Ret dagens madplan først, hvis I alligevel spiser hjemme.", 17, MINT);
-                button(row(),"Tilbage",this::finish).requestFocus();
-                return;
-            }
             JSONArray labels = response.getJSONArray("names");
             String[] names = new String[4];
             for (int i=0;i<4;i++) names[i]=labels.getString(i);
+            JSONObject next=response.getJSONObject("next");
+            if (nextMode==null) nextMode=next.getBoolean("prefer");
+            if (weekly()) {
+                receiveWeek(next,names);
+                return;
+            }
+            if (response.getBoolean("out")) {
+                if (pendingQuestion!=null) { problem("Planen er ændret. I spiser ude i aften."); return; }
+                screen("I DAG");
+                line("I spiser ude i aften", 27, PAPER);
+                line("Ret dagens madplan først, hvis I alligevel spiser hjemme.", 17, MINT);
+                LinearLayout actions=row();
+                switchMode(actions);
+                button(actions,"Tilbage",this::finish).requestFocus();
+                return;
+            }
             String date=LocalDate.parse(response.getString("date")).toString();
             DinnerRound latest = new DinnerRound(date,response.getInt("rev"),names,response.getString("home"),response.getInt("cook"));
             if (pendingQuestion!=null) {
@@ -204,46 +230,159 @@ public final class DinnerActivity extends Activity {
             round=latest;
             if (round.reviewing()) { review(); return; }
             prepareVoice();
-            screen(date);
+            screen("I DAG    •    "+date);
             line("Hvem spiser hjemme i aften?", 30, PAPER);
             line("Jeg spørger kun dem, der mangler at svare.",17,MINT);
             for (int i=0;i<4;i++) line(round.names[i]+"   ·   "+round.label(i), 18, PAPER);
             line("Hold mikrofonknappen på fjernbetjeningen nede, mens tastaturet er åbent. Sig ja eller nej, og vælg ✓. Tastaturet kan behandle tale online.", 16, MINT);
             LinearLayout actions=row();
             button(actions,"Start spørgerunde",() -> ask("")).requestFocus();
+            switchMode(actions);
             button(actions,"Se svar",this::review);
             button(actions,"Tilbage",this::finish);
         } catch (Exception e) {
-            problem(write ? "Kunne ikke bekræfte, om svarene blev gemt. Hent dagens plan og tjek."
+            problem(write ? "Kunne ikke bekræfte, om svarene blev gemt. Hent svarene og tjek."
                 : "Kunne ikke hente svar fra madplanen.");
         }
+    }
+
+    private void receiveWeek(JSONObject next,String[] names) throws Exception {
+        LocalDate from=LocalDate.parse(next.getString("from"));
+        JSONArray rows=next.getJSONArray("days");
+        DinnerRound[] days=new DinnerRound[7];
+        String[][] activities=new String[7][4];
+        for(int d=0;d<7;d++) {
+            JSONObject row=rows.getJSONObject(d);
+            if(row.getBoolean("out")) continue;
+            days[d]=new DinnerRound(from.plusDays(d).toString(),0,names,row.getString("home"),row.getInt("cook"));
+            for(int i=0;i<4;i++) activities[d][i]=row.getJSONArray("activities").getString(i);
+        }
+        WeeklyRound latest=new WeeklyRound(from,names,days,activities);
+        if(pendingQuestion!=null) {
+            String feedback=pendingQuestion;
+            pendingQuestion=null;
+            if(!latest.resumeFrom(week)) {
+                problem("Ugen eller svarene er ændret på en anden skærm. Hent svar igen.");
+                return;
+            }
+            week=latest;
+            if(week.reviewing()) review();
+            else showQuestion(feedback);
+            return;
+        }
+        week=latest;
+        if(week.reviewing()) { review(); return; }
+        prepareVoice();
+        screen(weekTitle());
+        line("Hvem spiser hjemme i næste uge?",28,PAPER);
+        line("Svar senest søndag kl. 12. Madforslaget er klar kl. 14.",17,MINT);
+        for(int i=0;i<4;i++) {
+            int n=week.count(i);
+            line(names[i]+"   ·   "+(n==0 ? "Afklaret" : "Mangler svar for "+n+(n==1 ? " dag" : " dage")),18,PAPER);
+        }
+        line("Ja gælder kun de nævnte dage. Svar nej for at tage én dag ad gangen. Hold mikrofonknappen nede, og vælg ✓. Tastaturet kan behandle tale online.",16,MINT);
+        LinearLayout actions=row();
+        button(actions,"Start spørgerunde",() -> ask("")).requestFocus();
+        switchMode(actions);
+        button(actions,"Se svar",this::review);
+        button(actions,"Tilbage",this::finish);
+    }
+
+    private String weekTitle() { return "NÆSTE UGE    •    "+week.from+"  –  "+week.from.plusDays(6); }
+
+    private String weekRow(int i) {
+        StringBuilder text=new StringBuilder();
+        for(int d=0;d<7;d++) {
+            text.append(WeeklyRound.DAYS[d],0,2).append(" ").append(week.label(d,i));
+            if(!saved && week.changed(d,i)) text.append("*");
+            text.append("     ");
+        }
+        return text.toString();
+    }
+
+    private void weekReview() {
+        screen(weekTitle());
+        boolean complete=week.reviewing() && !changed() && java.util.stream.IntStream.range(0,4)
+            .allMatch(i -> week.count(i)==0);
+        line(saved ? "Svarene er gemt i madplanen" : complete ? "Alle dage er afklaret" : "Er svarene rigtige?",25,PAPER);
+        line(saved || complete ? "– betyder ubesvaret. Ude betyder, at familien spiser ude." :
+            "Vælg en person for at rette et nyt svar (*) eller besvare en åben dag (–).",16,MINT);
+        for(int i=0;i<4;i++) {
+            final int person=i;
+            String title=week.names[i]+"     "+weekRow(i);
+            boolean editable=false;
+            for(int d=0;d<7;d++) editable |= week.canAsk(d,i);
+            if(saved || !editable) line(title,16,MINT);
+            else button(row(),title,() -> chooseDay(person));
+        }
+        if(week.cookAway()) line("En kok spiser ikke hjemme. Tjek madansvaret i madplanen.",15,GOLD);
+        LinearLayout commands=row();
+        if(saved) {
+            button(commands,"Tilbage til Familie",this::finish).requestFocus();
+            return;
+        }
+        if(changed()) button(commands,"Bekræft og gem",this::save).requestFocus();
+        else switchMode(commands);
+        button(commands,changed() ? "Annuller" : "Tilbage",this::leave);
+    }
+
+    private void chooseDay(int i) {
+        java.util.ArrayList<Integer> indices=new java.util.ArrayList<>();
+        java.util.ArrayList<String> labels=new java.util.ArrayList<>();
+        for(int d=0;d<7;d++) if(week.canAsk(d,i)) {
+            indices.add(d);
+            labels.add(WeeklyRound.DAYS[d]+"  ·  "+week.label(d,i));
+        }
+        new AlertDialog.Builder(this).setTitle(week.names[i]).setItems(labels.toArray(new String[0]),(dialog,n) -> {
+            int d=indices.get(n);
+            Runnable edit=() -> { week.edit(d,i); ask(""); };
+            if(!week.changed(d,i)) { edit.run(); return; }
+            new AlertDialog.Builder(this).setTitle(labels.get(n))
+                .setItems(new String[]{"Spørg igen","Fjern svar"},(box,k) -> {
+                    if(k==0) edit.run();
+                    else { week.undo(d,i); review(); }
+                }).show();
+        }).show();
+    }
+
+    private JSONObject weekEdit() throws Exception {
+        JSONArray edits=new JSONArray();
+        for(int d=0;d<7;d++) for(int i=0;i<4;i++) if(week.changed(d,i))
+            edits.put(new JSONObject().put("day",d).put("person",i).put("before","0")
+                .put("value",String.valueOf(week.value(d,i))));
+        return new JSONObject().put("action","weeklyAttendance").put("from",week.from.toString()).put("edits",edits);
     }
 
     private void problem(String message) {
         screen("TJEK MADPLAN");
         line(message,22,GOLD);
-        if (round!=null && round.changed()) {
+        if (weekly() && changed()) {
+            line("Jeres forslag",17,MINT);
+            for(int i=0;i<4;i++) line(week.names[i]+"   ·   "+weekRow(i),16,PAPER);
+        } else if (changed()) {
             line("Jeres forslag",17,MINT);
             for(int i=0;i<4;i++) line(round.names[i]+"   ·   "+round.label(i),17,PAPER);
         }
         LinearLayout actions=row();
-        button(actions,"Hent dagens svar",() -> { round=null; load(); }).requestFocus();
+        button(actions,"Hent svar igen",() -> { round=null; week=null; load(); }).requestFocus();
         button(actions,"Luk",this::finish);
     }
 
     private void ask(String feedback) {
-        if (round.reviewing()) { review(); return; }
+        if (weekly() ? week.reviewing() : round.reviewing()) { review(); return; }
         reviewing=false;
         pendingQuestion=feedback;
-        screen("I DAG");
+        screen(period());
         line("Tjekker, hvem der mangler at svare …",20,PAPER);
         request(null);
     }
 
     private void showQuestion(String feedback) {
-        int i=round.person();
-        screen("I DAG    •    " + round.number() + " / " + round.questions() + (feedback.isEmpty() ? "" : "      " + feedback));
-        line(round.question(),26,PAPER).setSingleLine(true);
+        int i=weekly() ? week.person() : round.person();
+        String progress=weekly() ? week.from+"  –  "+week.from.plusDays(6) : round.number()+" / "+round.questions();
+        screen(period()+"    •    "+progress+(feedback.isEmpty() ? "" : "      " + feedback));
+        if (weekly()) line(week.details(),17,MINT).setSingleLine(true);
+        line(weekly() ? week.question() : round.question(),weekly() ? 23 : 26,PAPER).setSingleLine(true);
         EditText answer = new EditText(this);
         field = answer;
         answer.setSingleLine(true);
@@ -266,12 +405,14 @@ public final class DinnerActivity extends Activity {
             answer.setBackground(bg);
         });
         root.addView(answer,-1,dp(57));
-        hint=line("Nuværende svar · " + round.label(i) + "     Vælg ✓ eller Næste, når ordet står i feltet.",16,MINT);
+        String help=weekly() ? (week.group() ? "Ja gælder alle viste dage. Nej giver ét spørgsmål pr. dag." : "Sig ja eller nej.") :
+            "Nuværende svar · " + round.label(i);
+        hint=line(help+"     Vælg ✓ eller Næste.",16,MINT);
         hint.setPadding(0,dp(9),0,dp(7));
         LinearLayout controls = row();
         button(controls,"Næste",() -> submit(answer));
         button(controls,"Gentag",() -> { speak(); showKeyboard(answer); });
-        button(controls,"Spring over",() -> { round.skip(); ask(""); });
+        button(controls,"Spring over",() -> { if(weekly()) week.skip(); else round.skip(); ask(""); });
         button(controls,"Se svar",this::review);
         answer.setOnEditorActionListener((view,id,key) -> {
             if (id!=EditorInfo.IME_ACTION_DONE && (key==null || key.getKeyCode()!=KeyEvent.KEYCODE_ENTER)) return false;
@@ -293,19 +434,24 @@ public final class DinnerActivity extends Activity {
 
     private void submit(EditText answer) {
         if (answer!=field) return;
-        int i=round.person();
-        if (!round.answer(answer.getText().toString())) {
+        int i=weekly() ? week.person() : round.person();
+        String text=answer.getText().toString();
+        int before=weekly() ? week.changes() : 0;
+        boolean grouped=weekly() && week.group();
+        if (!(weekly() ? week.answer(text) : round.answer(text))) {
             hint.setText("Uklart svar. Sig kun ja eller nej, eller vælg Spring over.");
             hint.setTextColor(GOLD);
             answer.selectAll();
             showKeyboard(answer);
             return;
         }
-        ask(round.names[i]+" · "+round.label(i));
+        if (weekly()) ask(grouped && week.changes()==before ? "Vi tager én dag ad gangen" : "");
+        else ask(round.names[i]+" · "+round.label(i));
     }
 
     private void review() {
         reviewing=true;
+        if (weekly()) { weekReview(); return; }
         screen(round.date+"    •    GENNEMGANG");
         boolean complete=round.questions()==0;
         line(complete ? "Alle har svaret" : "Er svarene rigtige?",26,PAPER);
@@ -328,17 +474,18 @@ public final class DinnerActivity extends Activity {
         LinearLayout commands=row();
         if (round.changed()) button(commands,"Bekræft og gem",this::save);
         else if (!complete) line("Ingen ændringer at gemme.",16,MINT);
+        if (!round.changed()) switchMode(commands);
         Button close=button(commands,round.changed() ? "Annuller" : "Tilbage",this::leave);
         if (complete) close.requestFocus();
     }
 
     private void save() {
-        if (!reviewing || saving || saved || !round.changed()) return;
+        if (!reviewing || saving || saved || !changed()) return;
         try {
-            JSONObject data=new JSONObject().put("action","attendance").put("date",round.date)
+            JSONObject data=weekly() ? weekEdit() : new JSONObject().put("action","attendance").put("date",round.date)
                 .put("rev",round.rev).put("before",round.before).put("home",round.home());
             saving=true;
-            screen("I DAG");
+            screen(period());
             line("Gemmer svarene …",24,PAPER);
             request(data);
         } catch (Exception e) {
@@ -348,7 +495,7 @@ public final class DinnerActivity extends Activity {
     }
 
     private void leave() {
-        if (!saved && round!=null && round.changed()) {
+        if (!saved && changed()) {
             new AlertDialog.Builder(this).setTitle("Luk uden at gemme?")
                 .setNegativeButton("Tilbage",null).setPositiveButton("Kassér", (d,w) -> finish()).show();
         } else finish();
@@ -360,14 +507,15 @@ public final class DinnerActivity extends Activity {
         else leave();
     }
 
-    // Private builds can bundle one locally synthesized WAV per profile. Reject
+    // Private builds can bundle locally synthesized WAV files. Reject
     // stale recordings after a profile rename or reordering.
     private JSONArray recorded;
     private void prepareVoice() {
+        String[] names=weekly() ? week.names : round.names;
         try {
             recorded = new JSONArray(read(getAssets().open("dinner/names.json")));
             if (recorded.length()==4 && java.util.stream.IntStream.range(0,4)
-                    .allMatch(i -> round.names[i].equals(recorded.optString(i)))) return;
+                    .allMatch(i -> names[i].equals(recorded.optString(i)))) return;
         } catch (Exception ignored) { recorded=null; }
         if (tts!=null) return;
         tts=new TextToSpeech(this, code -> runOnUiThread(() -> {
@@ -385,22 +533,37 @@ public final class DinnerActivity extends Activity {
     private void speak() {
         silence();
         if (!active || field==null) return;
-        int i=round.person();
-        if (recorded!=null && round.names[i].equals(recorded.optString(i))) {
-            try (AssetFileDescriptor clip=getAssets().openFd("dinner/ask"+i+".wav")) {
-                player=new MediaPlayer();
-                player.setDataSource(clip.getFileDescriptor(),clip.getStartOffset(),clip.getLength());
-                player.setOnCompletionListener(mp -> { if (mp==player) silence(); });
-                player.setOnErrorListener((mp,what,extra) -> {
-                    if (mp==player) { silence(); hint.setText("Lyd mangler. Læs spørgsmålet på skærmen."); }
-                    return true;
-                });
-                player.prepare();
-                player.start();
-                return;
-            } catch (Exception e) { silence(); }
+        int i=weekly() ? week.person() : round.person();
+        String name=weekly() ? week.names[i] : round.names[i];
+        if (recorded!=null && name.equals(recorded.optString(i))) {
+            play(weekly() ? week.clips() : Collections.singletonList("ask"+i),0);
+            return;
         }
-        if (!localVoice || tts.speak(round.question(),TextToSpeech.QUEUE_FLUSH,null,"question")!=TextToSpeech.SUCCESS)
+        fallbackVoice();
+    }
+
+    private void play(List<String> clips,int index) {
+        if (!active || field==null || index==clips.size()) return;
+        try (AssetFileDescriptor clip=getAssets().openFd("dinner/"+clips.get(index)+".wav")) {
+            player=new MediaPlayer();
+            player.setDataSource(clip.getFileDescriptor(),clip.getStartOffset(),clip.getLength());
+            player.setOnCompletionListener(mp -> {
+                if (mp!=player) return;
+                silence();
+                play(clips,index+1);
+            });
+            player.setOnErrorListener((mp,what,extra) -> {
+                if (mp==player) { silence(); fallbackVoice(); }
+                return true;
+            });
+            player.prepare();
+            player.start();
+        } catch (Exception e) { silence(); fallbackVoice(); }
+    }
+
+    private void fallbackVoice() {
+        String text=weekly() ? week.speech() : round.question();
+        if (!localVoice || tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"question")!=TextToSpeech.SUCCESS)
             hint.setText("Ingen lokal dansk stemme. Læs spørgsmålet og svar med ja eller nej.");
     }
 

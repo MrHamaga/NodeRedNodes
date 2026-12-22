@@ -16,7 +16,24 @@
   const dinner = document.createElement('button');
   dinner.id='askDinner';
   dinner.textContent='Spørg familien';
-  dinner.title='Spørg om aftensmad i dag';
+  dinner.title='Spørg om aftensmad i dag eller næste uge';
+  // Offer the conversation without opening the keyboard or interrupting the TV.
+  const prompt=by('weeklyPrompt');
+  if(prompt){
+    const clock=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Copenhagen',weekday:'short',hour:'2-digit',hourCycle:'h23'});
+    const offer=()=>{
+      const parts=clock.formatToParts(new Date());
+      const sunday=parts.some(p=>p.type==='weekday' && p.value==='Sun');
+      const morningOver=parts.some(p=>p.type==='hour' && Number(p.value)>=10);
+      const missing=!prompt.hidden && /mangler svar/.test(prompt.textContent);
+      const highlight=sunday && morningOver && missing;
+      dinner.textContent=highlight?'Spørg om ugen':'Spørg familien';
+      dinner.style.boxShadow=highlight?'inset 0 0 0 2px #ffdc65':'';
+    };
+    new MutationObserver(offer).observe(prompt,{childList:true,attributes:true,attributeFilter:['hidden']});
+    setInterval(offer,60000);
+    offer();
+  }
   dinner.style.whiteSpace='nowrap';
   if(by('photosBtn'))by('photosBtn').after(dinner);
   const microphone = document.createElement('button');

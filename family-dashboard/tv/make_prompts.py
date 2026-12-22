@@ -14,14 +14,23 @@ if not isinstance(names, list) or len(names) != 4 or any(
 voice = PiperVoice.load(sys.argv[1])
 folder = Path(sys.argv[2])
 folder.mkdir(parents=True, exist_ok=True)
-questions = [f"{name}, spiser du hjemme i aften?" for name in names]
-for index, text in enumerate(questions):
-    with wave.open(str(folder / f"ask{index}.wav"), "wb") as out:
+days = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
+questions = {"all": "Spiser du hjemme alle de dage?"}
+for day, label in enumerate(days):
+    questions[f"day{day}"] = label.capitalize() + "."
+for index, name in enumerate(names):
+    questions[f"ask{index}"] = f"{name}, spiser du hjemme i aften?"
+    questions[f"group{index}"] = f"{name}, vi mangler svar for følgende dage."
+    for day, label in enumerate(days):
+        questions[f"ask{index}-{day}"] = f"{name}, spiser du hjemme på {label}?"
+
+for key, text in questions.items():
+    with wave.open(str(folder / f"{key}.wav"), "wb") as out:
         voice.synthesize_wav(text, out)
-    with wave.open(str(folder / f"ask{index}.wav"), "rb") as audio:
+    with wave.open(str(folder / f"{key}.wav"), "rb") as audio:
         duration = audio.getnframes() / audio.getframerate()
-        if not 0.6 < duration < 15:
+        if not 0.25 < duration < 15:
             raise ValueError("Unexpected prompt duration")
-        print(f"Prompt {index + 1} verified ({duration:.1f} s)")
+        print(f"Prompt {key} verified ({duration:.1f} s)")
 
 (folder / "names.json").write_text(json.dumps(names), encoding="utf-8")

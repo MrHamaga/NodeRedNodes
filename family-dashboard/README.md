@@ -24,7 +24,7 @@ Each day stores its active ballot in the meal log. Recipes are saved separately 
 
 ## Next week's dinners and shopping
 
-For tonight's missing replies on the TV, open **Spørg familien**. The [Danish dinner conversation](tv/README.md#dinner-attendance-on-tv) includes a review step and uses the same shared attendance as the weekly planner.
+For missing replies today or next week on the TV, open **Spørg familien**. The [Danish dinner conversation](tv/README.md#dinner-attendance-on-tv) defaults to next week Friday through Sunday when replies are missing, includes a review step and uses the same shared attendance as the weekly planner.
 
 From Friday through Sunday the home screen shows a shortcut to the following Monday–Sunday week. Open **Madplan → Ugeplan og indkøb** any time, then use **Næste uge** to look ahead. On **Deltagelse**, tap each reply or use **Resten hjemme** under one name to fill only their unanswered days. **Gem svar** shares the changes. Replies are due Sunday at 12:00 Copenhagen time. Late changes are welcome.
 

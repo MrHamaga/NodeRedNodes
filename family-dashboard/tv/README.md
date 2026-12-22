@@ -36,11 +36,15 @@ Use a paired TV in place of `TV_SERIAL`. Disable temporary debugging after insta
 
 ## Dinner attendance on TV
 
-Choose **Spørg familien** in the top navigation. Check today's existing replies, then select **Start spørgerunde**. The TV checks the Pi before each question and skips everyone who already replied. When everyone has replied it shows the summary directly. With the Danish keyboard visible, hold the remote microphone button, say **ja** or **nej**, then select **✓** or **Næste**. The keyboard may process speech online. Typing works too.
+Choose **Spørg familien** in the top navigation. From Friday through Sunday in Copenhagen, **Næste uge** opens by default if the coming Monday–Sunday has missing replies. Otherwise **I dag** opens. From Sunday at 10:00 the button highlights **Spørg om ugen** while answers are outstanding. It never starts the microphone automatically.
 
-**Gentag** repeats the question. **Spring over** preserves the current answer. Use **Se svar** to review early, select a person to ask again or undo a change. Only **Bekræft og gem** writes the reviewed answers. A changed plan or a Copenhagen date rollover requires a fresh review. A person who declines dinner keeps any assigned cooking duty, with a warning on the review screen.
+Select **Start spørgerunde**. The TV checks the Pi before each question and skips everyone who already replied. When everyone has replied it shows the summary directly. With the Danish keyboard visible, hold the remote microphone button, say **ja** or **nej**, then select **✓** or **Næste**. The keyboard may process speech online. Typing works too.
 
-The app loads today's names and replies from the configured HTTPS dashboard and sends only the date, revision and attendance codes in its confirmation. It stores no recording or transcript. Install the matching meal function on the Pi before updating the TV.
+For **Næste uge**, each person hears only their outstanding weekdays. **Ja** covers all the listed days. **Nej** starts individual questions, leaving the days open until answered. A single missing day gets a direct question with recurring activities shown on screen. Family meals marked **Ude** are excluded. Skipped replies remain unknown and still count toward portions for the Sunday draft.
+
+**Gentag** repeats the question. **Spring over** preserves the current answer. Use **Se svar** to review early, select a person to ask again or undo a change. Only **Bekræft og gem** writes the reviewed answers. The Pi rejects conflicting replies and expired dates. Weekly saves merge unrelated changes and stop if the target week has rolled over. A person who declines dinner keeps any assigned cooking duty, with a warning on the review screen.
+
+The app loads names, replies and recurring activities from the configured HTTPS dashboard. Daily saves use the date, revision and attendance codes. Weekly saves specify the Monday and the individual unanswered cells being confirmed. It stores no recording or transcript. Install the matching meal function on the Pi before updating the TV.
 
 For offline questions, the app uses a bundled matching prompt or a local Danish Android voice. To bundle private audio, use a local Piper installation and a Danish voice such as [Talesyntese](https://huggingface.co/rhasspy/piper-voices/tree/main/da/da_DK/talesyntese/medium). Run `python make_prompts.py path/to/voice.onnx ../dist/dinner` with a UTF-8 JSON array of four display names in dashboard order on standard input. Keep the matching model configuration next to the model. Set `dinnerPrompts` in `app.local.json` to `../dist/dinner` and rebuild locally. Keep generated clips and the signed APK private. Without a usable voice the questions still appear on screen.
 
@@ -69,9 +73,10 @@ The native screen has no web or attendance integration. Familie saves no audio o
 Run the standalone answer tests from the TV directory with JDK 11 or later.
 
 ```sh
-javac --release 11 -encoding UTF-8 -d ../dist/tv/answers app/DanishAnswers.java app/DinnerRound.java test/DanishAnswersTest.java test/DinnerRoundTest.java
+javac --release 11 -encoding UTF-8 -d ../dist/tv/answers app/DanishAnswers.java app/DinnerRound.java app/WeeklyRound.java test/DanishAnswersTest.java test/DinnerRoundTest.java test/WeeklyRoundTest.java
 java -ea -cp ../dist/tv/answers org.noderednodes.familydashboard.DanishAnswersTest
 java -ea -cp ../dist/tv/answers org.noderednodes.familydashboard.DinnerRoundTest
+java -ea -cp ../dist/tv/answers org.noderednodes.familydashboard.WeeklyRoundTest
 ```
 
 ## Optional button controller

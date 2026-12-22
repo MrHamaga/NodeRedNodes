@@ -43,7 +43,46 @@ function setup(){
  record(4,{cook:'takeaway'});record(5,{home:'2222'});
  assert.equal(api({date:days[6],rev:0,action:'poll',ids:[1,2]}).statusCode,200);
 }
-// The TV can confirm only today's answers, with a stale-write check on the whole day.
+// The weekly TV conversation always targets the next Copenhagen Monday.
+function checkWeekConversation(){
+ setup();
+ const view=()=>api(null,{attendance:"1",planning:"1"}).payload.next;
+ const edit=(day,person,value="1")=>({day,person,before:"0",value});
+ const save=(edits,fail=false)=>api({action:"weeklyAttendance",from,edits}, {},false,fail);
+ record(3,{cook:'ude'});
+ for(const [stamp,prefer] of [['24T22:59',false],['24T23:00',true],['26T18:00',true],['27T22:59',true]]){
+  now=Date.parse('2026-12-'+stamp+'Z');
+  assert.equal(view().from,from);assert.equal(view().prefer,prefer);
+ }
+ assert.equal(view().days[0].activities[0],'Håndbold');
+ assert.equal(view().days[3].out,true);
+ assert.equal(save([]).statusCode,400);
+ assert.equal(save([edit(1,0,'0')]).statusCode,400);
+ assert.equal(save([{...edit(0,0),before:'1'}]).statusCode,400);
+ assert.equal(save([edit(3,0)]).statusCode,409);
+ assert.equal(save([edit(0,3),edit(1,1)]).statusCode,409);
+ assert.equal(view().days[0].home,'1110');
+ const edits=[edit(0,3),edit(1,0,'2'),edit(2,2),edit(6,1)];
+ assert.deepEqual(save(edits).payload,{saved:true});
+ assert.equal(save(edits).statusCode,409);
+ restart();
+ assert.deepEqual(view().days.map(d=>d.home),['1111','2212','1112','0000','0000','2222','0100']);
+ assert.equal(flow.get('dinners')[days[2]].cook,profiles[1]);
+ assert(flow.get('dinners')[days[6]].poll);
+ assert.equal(save([edit(6,0)],true).statusCode,503);
+ restart();assert.equal(view().days[6].home,'0100');
+ assert.equal(save([edit(4,0),edit(4,1),edit(4,2),edit(4,3),edit(6,0),edit(6,2),edit(6,3)]).statusCode,200);
+ assert.equal(view().prefer,false);
+ now=Date.parse('2026-12-27T23:00:00Z');
+ assert.equal(view().from,'2027-01-04');
+ assert.equal(save([edit(6,0)]).statusCode,409);
+ now=Date.parse('2026-03-29T21:59:00Z');
+ assert.equal(view().from,'2026-03-30');assert(view().prefer);
+ now+=60000;
+ assert.equal(view().from,'2026-04-06');assert(!view().prefer);
+}
+checkWeekConversation();
+// Today's confirmation uses a stale-write check on the whole day.
 function checkConversation(){
  setup();
  const snapshot=()=>api(null,{attendance:"1"}).payload;

@@ -138,7 +138,17 @@ async function main() {
     assert.equal((await attendance()).home,home);
     const last=fs.readFileSync(path.join(root,'familie-madplan-v1.jsonl'),'utf8').trim().split('\n').pop();
     assert.equal(JSON.parse(last).home,home);
-    console.log('PASS imported example, eight routes, dinner confirmation on disk and stale replay');
+    const planning=async()=> (await (await request('/madplan?attendance=1&planning=1')).json()).next;
+    const nextWeek=await planning();
+    const weeklyEdits=nextWeek.days.flatMap((day,d)=>day.out?[]:[0,1,2,3].filter(i=>day.home[i]==='0')
+      .map(person=>({person,day:d,before:'0',value:'2'})));
+    assert(weeklyEdits.length>0);
+    const patch={action:'weeklyAttendance',from:nextWeek.from,edits:weeklyEdits};
+    assert.deepEqual(await (await request('/madplan',patch)).json(),{saved:true});
+    const updated=await planning();
+    assert(weeklyEdits.every(e=>updated.days[e.day].home[e.person]==='2'));
+    assert.equal((await request('/madplan',patch)).status,409);
+    console.log('PASS imported example, daily and weekly dinner confirmation and stale replay');
   } finally { await RED.stop(); }
 }
 main().then(()=>{server.close();process.exit(0)}, e=>{console.error(e);server.close();process.exit(1)});
