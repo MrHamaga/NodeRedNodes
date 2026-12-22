@@ -22,6 +22,7 @@ function basket(from){
 }
 function groceries(from,rows){
  const base=pantry(),list=basket(from);
+ const market=marketFor(from);
  const extras=base.items.filter(x=>x.from===from||x.repeat&&x.from<from||list.extra.includes(x.id));
  const items=shoppingList(rows,list.items,extras);
  const saved=new Map(list.lines.map(x=>[x.id,x]));
@@ -41,6 +42,15 @@ function groceries(from,rows){
   item.customSection=line?line.section:"";
   item.entered=line?line.price:null;
   if(item.estimate===undefined)item.estimate=past.has(item.id)?past.get(item.id):null;
+  if(item.done&&line&&line.snapshot!=null)item.estimate=line.snapshot;
+  if(!item.done&&!item.stock){
+   item.quote=market.quote(item);
+   if(item.quote){
+    item.estimate=item.quote.total;
+    const other=market.info.stores.find(store=>store!==item.quote.store);
+    if(other)item.alternative=market.quote(item,other)
+   }
+  }
   item.price=item.entered===null?item.estimate:item.entered;
   if(item.stock)continue;
   if(item.price===null){
@@ -52,7 +62,7 @@ function groceries(from,rows){
   }
  }
  items.sort((a,b)=>shopSections.indexOf(a.section)-shopSections.indexOf(b.section)||a.name.localeCompare(b.name,"da"));
- const shopping={budget,sections:shopSections,units:stapleUnits,staples:base.items,pantryRev:base.rev,rev:list.rev};
+ const shopping={market:market.info,budget,sections:shopSections,units:stapleUnits,staples:base.items,pantryRev:base.rev,rev:list.rev};
  return {items,shopping}
 }
 function updateShopping(a,rows){
@@ -82,7 +92,11 @@ function updateShopping(a,rows){
   }
   return saveWeekEntry(next)
  }
- if(a.op==="budget"){
+ if(a.op==="market"){
+  if(a.rev!==list.rev)return conflict();
+  if(!Array.isArray(a.stores)||typeof a.deals!=="boolean"||typeof a.trip!=="string")return bad();
+  list.trip=a.trip;list.stores=a.stores;list.deals=a.deals
+ }else if(a.op==="budget"){
   if(a.rev!==list.rev)return conflict();
   if(!validMoney(a.limit))return bad();
   list.limit=a.limit
@@ -106,6 +120,12 @@ function updateShopping(a,rows){
    if(a.done)list.items.push(a.id);
    if(a.stock)list.stock.push(a.id)
   }else return bad()
+  // Keep the estimate at checkout separate from an actual entered price.
+  if(a.done&&item.estimate!==null&&validMoney(item.estimate)){
+   const current=list.lines.find(x=>x.id===item.id);
+   if(!current)list.lines.push({id:item.id,price:null,section:"",snapshot:item.estimate});
+   else if(current.price===null)list.lines=list.lines.map(x=>x===current?Object.assign({},x,{snapshot:item.estimate}):x)
+  }
  }
  list.rev++;
  return saveWeekEntry(list)

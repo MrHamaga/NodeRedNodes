@@ -749,6 +749,21 @@
     "source": "import-result.js", "z": "da54b04d00000000"
   },
   {
+    "id": "da54b04d00000056", "type": "inject", "name": "Opdatér priser",
+    "x": 180, "y": 2070, "wires": [["da54b04d00000057"]], "once": true,
+    "onceDelay": 1, "repeat": "3600", "topic": "market-clock", "payloadType": "date", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000057", "type": "exec", "name": "Lidl og Netto",
+    "x": 445, "y": 2070, "wires": [["da54b04d00000058"],[],[]],
+    "addpay": false, "append": "", "useSpawn": "false", "timer": "150", "oldrc": false,
+    "source": "market-feed.cjs", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000058", "type": "function", "name": "Indlæs priser",
+    "x": 705, "y": 2070, "wires": [], "outputs": 0, "source": "load-market.js", "z": "da54b04d00000000"
+  },
+  {
     "id": "da54b04d00000040",
     "type": "http response",
     "name": "Svar · kalender",

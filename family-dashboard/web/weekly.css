@@ -123,3 +123,15 @@
  .shopHead span{text-align:right}
  #groceries button[aria-pressed] strong{font-size:13px}
 }
+.marketBar{background:#e8f3eb;padding:10px 12px;border-radius:12px;color:#154f4a}
+.marketBar button{flex-shrink:0}
+.marketRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #c9d8cd}
+.marketRow div{min-width:0;overflow-wrap:anywhere}
+.marketRow small{display:block;color:#365950}
+.marketRow strong{font-size:15px;text-align:right;color:#12654d}
+@media(max-width:480px){
+ .marketBar,.marketRow{font-size:14px}
+ .marketBar{padding:9px}
+ .marketRow strong{min-width:92px}
+ #planForm input[type=date]{min-width:0}
+}

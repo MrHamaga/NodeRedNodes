@@ -285,8 +285,75 @@ function smartShopping(){
  console.log('PASS staple quantities, sections, weekly repeats, stock, price history, budget overrides and legacy checks')
 }
 smartShopping();
+
+function samplePrices(){
+ const {flyer,observation}=require('../functions/market-feed.cjs');
+ const cat={id:'a',run_from:'2026-12-26T23:00:00+0000',run_till:'2026-12-27T22:59:59+0000',label:'Lidl avis'};
+ const raw={...cat,heading:'Danske kartofler',catalog_id:'a',dealer_id:'71c90',description:'2 kg',
+  pricing:{currency:'DKK',price:12.95},quantity:{unit:{symbol:'kg'},size:{from:2,to:2},pieces:{from:1,to:1,max:2}}};
+ const deal=flyer(raw,cat,'Lidl');
+ assert.equal(deal.start,'2026-12-27');assert.equal(deal.end,deal.start);assert.equal(deal.price,1295);
+ for(const patch of [{heading:'Kartofler på glas'},{description:'Med Lidl Plus'},{dealer_id:'other'},
+  {quantity:{...raw.quantity,size:{from:1,to:2}}},{pricing:{currency:'EUR',price:3}}]){
+  assert.equal(flyer({...raw,...patch},cat,'Lidl'),undefined)
+ }
+ const obs={store:'Netto',name:'Kartofler',price_status:'observed',size:'1 kg',price_last_seen_at:'2026-12-25',price:11};
+ assert(!observation({...obs,price_last_seen_at:'2026-12-18'},now));
+ assert(!observation({...obs,store:'Lidl',lidl_availability:'future'},now));
+ const payload=JSON.stringify({Lidl:{at:now,items:[deal]},Netto:{at:now,items:[
+  {...deal,store:'Netto',start:from,end:from,price:500}]},Madpris:{at:now,items:[observation(obs,now)]}});
+ run('Indlæs priser',{payload});
+}
+function marketTests(){
+ weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-25T10:00:00Z');
+ samplePrices();
+ const trip=(opts={})=>post('market',{trip:from,stores:['Netto'],deals:true,rev:get().shopping.rev,...opts});
+ const item=()=>get().items[0];
+ assert.equal(get().shopping.market.date,'2026-12-27');
+ assert.equal(get().shopping.market.offers.length,1);
+ assert.equal(post('staple',{rev:0,id:0,name:'Kartofler',quantity:3,unit:'kg',section:'',price:7000,repeat:false}),200);
+ assert.equal(item().price,2590);assert.equal(item().quote.packs,2);assert.equal(item().alternative.total,3300);
+ flow.get('market').Madpris.items[0].reduced=true;
+ assert(!item().alternative);
+ samplePrices();
+ flow.get('market').Lidl.items[0].max=1;
+ assert.equal(item().price,3300);
+ samplePrices();
+ assert.equal(trip({trip:'2026-12-39'}),400);assert.equal(trip({stores:['Other']}),400);
+ assert.equal(trip({rev:77}),409);
+ assert.equal(trip({trip:'2026-12-27'}),200);
+ assert.equal(item().price,3300);assert(!item().quote.offer);
+ assert.equal(trip(),200);restart();samplePrices();
+ assert.equal(item().price,1000);assert.equal(get().shopping.market.date,from);
+ assert.equal(post('check',{id:item().id,done:true}),200);
+ now+=31*3600000;
+ assert.equal(get().shopping.market.count,0);
+ assert.equal(get().shopping.budget.cart,1000);
+ assert.equal(post('check',{id:item().id,done:false}),200);
+ assert.equal(item().price,7000);
+ samplePrices();
+ assert.equal(post('line',{id:item().id,rev:get().shopping.rev,pantryRev:1,price:1550,stock:false,done:false,section:''}),200);
+ assert.equal(item().price,1550);
+ function plan(deals,avoid=''){
+  weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-27T12:59:00Z');
+  samplePrices();
+  const base=flow.get('recipes')[1];
+  flow.set('recipes',{1:{...base,id:1,name:'Pasta',ingredients:'200 g penne'},2:{...base,id:2,name:'Mos',ingredients:'800 g kartofler'}});
+  for(let i=1;i<7;i++)record(i,{home:'2222'});
+  assert.equal(trip({stores:['Lidl'],trip:'2026-12-27',deals}),200);
+  if(avoid)assert.equal(post('taste',{person:0,rev:0,likes:'',dislikes:'',avoid}),200);
+  tick('2026-12-27T13:00:00Z');
+  return get().rows[0]
+ }
+ assert.equal(plan(false).proposal,1);
+ const selected=plan(true);
+ assert.equal(selected.proposal,2);assert(selected.reasons.some(r=>r.includes('Lidl')));
+ assert.equal(plan(true,'kartofler').proposal,1);
+ console.log('PASS dated Lidl and Netto, whole packs, manual prices, stale cache, Sunday ranking and exclusions')
+}
+marketTests();
 if(process.argv.includes('--ui'))(async()=>{
- setup();now=Date.parse('2026-12-27T10:00:00Z');
+ setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
  const browser=await require('playwright').chromium.launch();
  const errors=[];
  try{
@@ -323,7 +390,13 @@ if(process.argv.includes('--ui'))(async()=>{
  assert.equal(get().rows[1].home,'1212');
  assert.equal(get().rows[3].home[0],'0','An appointment requires its own answer');
  assert.equal(get().rows[5].home,'2222');
- await action('menus');await action('generate');await saved('Ugeforslag klar');
+ await action('menus');await action('openMarket');await snap('market');
+ assert.match(await page.innerText('.marketRow'),/Danske kartofler/);
+ await page.fill('#tripDate',from);await page.selectOption('#tripStores','Netto');
+ await page.selectOption('#tripDeals','no');await action('saveMarket');await saved('Indkøbsdag og tilbud gemt');
+ assert.equal(get().shopping.market.date,from);
+ assert.equal(get().shopping.market.enabled,false);
+ flow.delete('market');await action('generate');await saved('Ugeforslag klar');
  await page.setViewportSize({width:800,height:480});await snap('small');
  await page.setViewportSize({width:1280,height:720});await snap('draft');
  await action('lock');await saved('Retten er låst');
@@ -343,7 +416,9 @@ if(process.argv.includes('--ui'))(async()=>{
  await action('remaining');assert.equal(await page.locator('#groceries [aria-pressed=true]').count(),0);
  await snap('trip');
  assert.match(await page.innerText('#groceries h3:first-child'),/vare/);
- await action('remaining');await action('budget');await page.fill('#budgetAmount','950,50');await action('saveBudget');await saved('Budget gemt');
+ await action('remaining');await action('openMarket');await snap('market-phone');
+ assert.equal(await page.inputValue('#tripStores'),'Netto');await action('shopCancel');
+ await action('budget');await page.fill('#budgetAmount','950,50');await action('saveBudget');await saved('Budget gemt');
  assert.equal(get().shopping.budget.standard,95050);
  await action('addStaple');await page.fill('#stapleName','Toiletpapir');
  await page.selectOption('#stapleUnit','pakke');await page.fill('#staplePrice','44,95');

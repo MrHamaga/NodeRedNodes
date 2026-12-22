@@ -8,7 +8,7 @@ assert.deepEqual(build(), {nodes, html, sonos});
 const index = new Map(nodes.map(n => [n.id, n]));
 assert.equal(index.size, nodes.length);
 assert.equal(nodes.filter(n => n.type === 'tab').length, 1);
-assert.equal(nodes.filter(n => n.type === 'exec').length, 2);
+assert.equal(nodes.filter(n => n.type === 'exec').length, 3);
 for (const n of nodes) {
   if (n.type !== 'tab') assert.equal(index.get(n.z).type, 'tab');
   for (const id of [...(n.wires || []).flat(), ...(n.scope || [])]) assert(index.has(id), 'Missing connection ' + id);
@@ -49,7 +49,7 @@ const prior=run('Tjek dag og version',{req:{...req,query:{from:'2026-02-03'}}})[
 assert.deepEqual(prior.previous,['','','','','','',meal.cook]);
 assert.deepEqual(prior.days,{});
 const pulse=(ip,headers={},tv='1')=>run('Tjek forbindelse',{req:{
-  query:{v:'shopping28',tv},socket:{remoteAddress:ip},headers
+  query:{v:'prices29',tv},socket:{remoteAddress:ip},headers
 }}).payload;
 const button={host:'127.0.0.1:1880','x-familie-button':'wheel'};
 assert.equal(pulse('192.0.2.1',button),'ok');

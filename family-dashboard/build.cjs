@@ -56,6 +56,7 @@ function build(site = JSON.parse(read('site.example.json'))) {
         .replace('// @weekly', () => read('functions/weekly.js'))
         .replace('// @taste', () => read('web/taste.js'))
         .replace('// @planner', () => read('functions/planner.js'))
+        .replace('// @market', () => read('functions/market.js'))
         .replace('// @basket', () => read('functions/basket.js'))
         .replace('// @shopping', () => read('functions/shopping.js'))
         .replace('// @schedule', () => read('functions/schedule.js'))
@@ -67,6 +68,11 @@ function build(site = JSON.parse(read('site.example.json'))) {
       const script=read('functions/import-recipe.js');
       assert(!script.includes("'") && n.addpay === true && !n.append);
       n.command = "node -e '" + script + "' family-import";
+      delete n.source;
+    } else if (n.type === 'exec' && n.source === 'market-feed.cjs') {
+      const script=read('functions/market-feed.cjs');
+      assert(!script.includes("'") && !n.addpay && !n.append);
+      n.command = "node -e '" + script + "' family-market " + values.DATA + "/familie-priser-v1.json";
       delete n.source;
     } else if (n.type === 'exec') {
       const script = render(read('functions/list-photos.js'));

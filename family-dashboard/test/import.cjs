@@ -27,8 +27,9 @@ async function main() {
   const {nodes,html} = build({...site,server:host,display:'127.0.0.1'});
   const data = root.replaceAll('\\','/');
   for (const n of nodes) {
-    if(n.type==='inject'&&n.topic==='weekly-clock'){n.once=false;n.repeat=''}
+    if(n.type==='inject'&&['weekly-clock','market-clock'].includes(n.topic)){n.once=false;n.repeat=''}
     if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
+    if(n.type==='exec'&&n.id.endsWith('0057')){n.command='node --version';continue}
     if (n.type === 'exec' && n.addpay) {
       const fixture=JSON.stringify({'@type':'Recipe',name:'Æblesuppe',recipeIngredient:['2 æbler'],recipeInstructions:'Kog.'});
       const mock='https.get=(url,options,callback)=>{const s=require("stream").Readable.from(['+JSON.stringify('<script type="application/ld+json">'+fixture+'</script>')+']);s.statusCode=200;callback(s);return s};';
@@ -84,7 +85,7 @@ async function main() {
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
     assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
-    const heartbeat=await request('/puls?v=shopping28');
+    const heartbeat=await request('/puls?v=prices29');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);

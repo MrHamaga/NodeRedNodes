@@ -62,7 +62,7 @@ function shoppingList(rows,checked,extras=[]){
    if(!u)u="stk.";
   }
   const qty=n===null?"":String(Math.max(0.01,Math.round(n*100)/100)).replace(".",",")+" "+u;
-  const line={id,name:item.name,qty,days:item.days,done:checked.includes(id)};
+  const line={id,name:item.name,unit:item.unit,amount:item.amount,qty,days:item.days,done:checked.includes(id)};
   if(item.staple){
    line.staple=item.staple.id;
    line.section=item.staple.section;

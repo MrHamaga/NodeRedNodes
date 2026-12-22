@@ -15,10 +15,17 @@ function validBasket(entry){
  const key=s=>typeof s==="string"&&s.length>0&&s.length<=24576;
  const list=(a,test)=>Array.isArray(a)&&a.length<=1000&&a.every(test);
  return mondayOK(entry.key)&&list(entry.items,key)&&
+  (entry.trip===undefined||typeof entry.trip==="string"&&/^20\d\d-\d\d-\d\d$/.test(entry.trip)&&
+   Date.parse(entry.trip)>=Date.parse(entry.key)-7*86400000&&Date.parse(entry.trip)<=Date.parse(entry.key)+6*86400000&&
+   new Date(entry.trip).toISOString().slice(0,10)===entry.trip)&&
+  (entry.deals===undefined||typeof entry.deals==="boolean")&&
+  (entry.stores===undefined||Array.isArray(entry.stores)&&entry.stores.length>=1&&entry.stores.length<=2&&
+   entry.stores.every(k=>k==="Lidl"||k==="Netto")&&new Set(entry.stores).size===entry.stores.length)&&
   (entry.limit===undefined||validMoney(entry.limit))&&
   (entry.stock===undefined||list(entry.stock,key))&&
   (entry.extra===undefined||list(entry.extra,x=>Number.isSafeInteger(x)&&x>0))&&
   (entry.lines===undefined||list(entry.lines,x=>x&&key(x.id)&&validMoney(x.price)&&
+    (x.snapshot===undefined||validMoney(x.snapshot))&&
     (x.section===""||shopSections.includes(x.section))))
 }
 function validSchedule(entry){

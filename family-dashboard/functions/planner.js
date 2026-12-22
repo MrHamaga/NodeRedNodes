@@ -18,7 +18,7 @@ function overlap(first,second){
  return first.filter(name=>second.includes(name))
 }
 function explainWeek(rows){
- const prefs=preferences(),settings=strategy(),used=[];
+ const prefs=preferences(),settings=strategy(),used=[],market=marketFor(rows[0].date);
  rows.forEach((row,i)=>{
   const r=row.recipe,prev=rows[i-1];
   row.reasons=[];row.blocked=[];
@@ -31,6 +31,10 @@ function explainWeek(rows){
     prev.reasons.unshift("Lav "+(prev.portions+row.portions)+" portioner i alt");
     row.reasons.push("Rester fra dagen før")
    }else row.orphan=true
+  }
+  if(!row.leftover){
+   const deal=market.deals(r,row.portions)[0];
+   if(deal)row.reasons.push("Tilbud hos "+deal.store+" · "+deal.key)
   }
   if(!row.leftover&&row.quick&&r.minutes<=settings.minutes)row.reasons.push("Hurtig på en travl dag");
   if(taste.fans.length)row.reasons.push("Matcher "+taste.fans.length+" ved bordet");
@@ -56,6 +60,7 @@ function suggestWeek(rows,swap,replan){
  const open=rows.map((r,i)=>r.eligible&&!r.locked&&(swap===undefined?replan||!r.proposal:i===swap));
  const fixed=rows.filter((r,i)=>!open[i]&&!r.skip&&r.recipe).map(r=>r.recipe);
  const book=Object.values(recipes),ingredients=new Map(book.map(r=>[r.id,sharedIngredients(r)]));
+ const market=marketFor(rows[0].date),bonus=new Map();
  const save=settings.mode==="saving",green=settings.mode==="green";
  const candidates=rows.map((row,i)=>{
   if(!open[i])return [];
@@ -73,6 +78,9 @@ function suggestWeek(rows,swap,replan){
    if(r.price==="Billig")score+=save?25:3;
    if(r.price==="Dyr")score-=save?35:5;
    if(green&&["Vegetar","Fisk"].includes(r.category))score+=32;
+   const key=r.id+"-"+row.portions;
+   if(!bonus.has(key))bonus.set(key,Math.min(2,market.deals(r,row.portions).length)*(save?10:5));
+   score+=bonus.get(key);
    if(replan&&r.id===row.proposal)score-=8;
    options.push({r,score})
   }

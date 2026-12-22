@@ -1,5 +1,6 @@
 // @schedule
 // @shopping
+// @market
 // @basket
 // @taste
 // @planner
@@ -120,7 +121,7 @@ function updateWeek(a){
   }
   return saveDays(Array.from(updated.values()))
  }
- if(["check","line","need","staple","deleteStaple","budget","defaultBudget"].includes(a.op))
+ if(["market","check","line","need","staple","deleteStaple","budget","defaultBudget"].includes(a.op))
   return updateShopping(a,rows);
  if(!Array.isArray(a.revs)||rows.some((r,i)=>r.rev!==a.revs[i]))return conflict();
  if(a.op==="generate")return saveDays(suggestWeek(rows));
