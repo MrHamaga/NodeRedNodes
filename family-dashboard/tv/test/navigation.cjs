@@ -42,7 +42,17 @@ const {origin}=require('../app.example.json');
    assert.equal(await key('Right','Right','OK'),'closeAgenda');
    assert.equal(await key('Back','Right','OK'),'sClose');
    assert.equal(await key('Back','Right','OK'),'closePictures');
+   assert.equal(await key('Down'),'tvDictation');
+   assert.equal(await page.locator('#tvDictation').innerText(),'Diktering · Ja / Nej');
+   assert.equal(await page.evaluate(()=>familieTv.key('OK')),'dictation');
+   assert.equal(await key('Down'),'tvMicrophone');
+   assert.equal(await page.locator('#tvMicrophone').innerText(),'Mikrofontest · Ja / Nej');
+   assert.equal(await page.evaluate(()=>familieTv.key('OK')),'microphone');
+   assert.equal(await page.locator('#tvMicrophone').count(),1);
    assert.equal(await key('Back'),'photosBtn');
+   assert.equal(await key('Right'),'askDinner');
+   assert.equal(await page.evaluate(()=>familieTv.key('OK')),'dinner');
+   assert(await page.evaluate(()=>document.getElementById('askDinner').getBoundingClientRect().right<=innerWidth));
    assert.deepEqual(errors,[]);
    await page.waitForSelector('#tv-cursor',{state:'visible'});
    // Explore each direction from every reachable home control. A trip to the

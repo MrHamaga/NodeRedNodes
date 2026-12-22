@@ -28,6 +28,12 @@ try {
   }
   writeFileSync(join(tmp, 'assets/dashboard.txt'), page);
   copyFileSync(join(app, 'assets/remote.js'), join(tmp, 'assets/remote.js'));
+  if (local && config.dinnerPrompts) {
+    mkdirSync(join(tmp,'assets/dinner'));
+    for (const file of ['names.json','ask0.wav','ask1.wav','ask2.wav','ask3.wav']) {
+      copyFileSync(resolve(here,config.dinnerPrompts,file), join(tmp,'assets/dinner',file));
+    }
+  }
   let source = 'system';
   if (config.caFile) {
     if (!local) throw Error('A custom CA is only supported for local builds');
@@ -47,7 +53,9 @@ try {
   run(tool('aapt2'), 'link', '-I', android, '--manifest', join(app,'AndroidManifest.xml'),
       '-A', 'assets', '-o', 'base.apk', 'resources.zip');
   run('javac', '--release', '11', '-encoding', 'UTF-8', '-cp', android,
-      '-d', 'classes', join(app,'Dashboard.java'));
+      '-d', 'classes', join(app,'Dashboard.java'), join(app,'MicrophoneTest.java'),
+      join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'),
+      join(app,'DinnerActivity.java'));
   run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
   run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',
       '--min-api', '28', '--lib', android, '--output', 'dex', 'classes.jar');

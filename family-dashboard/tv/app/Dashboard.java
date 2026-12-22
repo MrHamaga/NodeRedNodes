@@ -127,7 +127,13 @@ public final class Dashboard extends Activity {
         }
         if(event.getAction()==KeyEvent.ACTION_DOWN && (!action.equals("OK") || event.getRepeatCount()==0)){
             web.evaluateJavascript("familieTv.key('"+action+"')", result -> {
-                if("\"native\"".equals(result)){
+                if("\"dinner\"".equals(result) && hasWindowFocus()){
+                    startActivity(new Intent(this, DinnerActivity.class).putExtra("page", dashboard.toString()));
+                }else if("\"dictation\"".equals(result) && hasWindowFocus()){
+                    startActivity(new Intent(this, DictationTest.class));
+                }else if("\"microphone\"".equals(result) && hasWindowFocus()){
+                    startActivity(new Intent(this, MicrophoneTest.class));
+                }else if("\"native\"".equals(result)){
                     web.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_CENTER));
                     web.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_DPAD_CENTER));
                 }

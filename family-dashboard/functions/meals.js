@@ -26,6 +26,11 @@ function encode(item){
  return JSON.stringify(item).replace(/[^\x20-\x7e]/g,c=>"\\u"+("0000"+c.charCodeAt(0).toString(16)).slice(-4))
 }
 if(r.method==="GET"){
+ if(r.query.attendance==="1"){
+  const date=localMoment(Date.now()).slice(0,10),day=p[date]||blank(date);
+  return reply(200,{date,rev:day.rev,home:day.home,out:day.cook==="ude",cook:profiles.indexOf(day.cook),
+   names:["__NAME0__","__NAME1__","__NAME2__","__NAME3__"]})
+ }
  const from=r.query.from;
  if(!dateOK(from))return reply(400,{error:"Dato"});
  if(r.query.weekly==="1"){
@@ -85,7 +90,13 @@ if(a.action==="vote"){
  value.poll=Object.assign({},day.poll,{votes});
 }else{
  if(day.rev!==a.rev)return conflict();
- if(a.action==="poll"){
+ if(a.action==="attendance"){
+  if(day.date!==localMoment(Date.now()).slice(0,10)||day.cook==="ude"||a.before!==day.home)return conflict();
+  if(typeof a.home!=="string"||!/^[012]{4}$/.test(a.home)||a.home===day.home||
+    a.home.split("").some((v,i)=>v==="0"&&day.home[i]!=="0"))
+   return reply(400,{error:"Tjek svarene"});
+  value.home=a.home;
+ }else if(a.action==="poll"){
   if(!recipes)return unavailable();
   if(day.poll||day.menu||day.cook==="takeaway"||day.cook==="ude"||day.home==="2222")return conflict();
   if(!Array.isArray(a.ids)||a.ids.length<2||a.ids.length>3||new Set(a.ids).size!==a.ids.length||

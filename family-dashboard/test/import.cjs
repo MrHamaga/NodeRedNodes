@@ -126,7 +126,19 @@ async function main() {
       const entries=fs.readFileSync(path.join(root,file),'utf8').trim().split('\n').map(line=>JSON.parse(line));
       assert.equal(entries.length,file.includes('madplan')?12:2);
     }
-    console.log('PASS imported example and exercised all eight routes on loopback');
+    const attendance=async()=> (await request('/madplan?attendance=1')).json();
+    const before=await attendance();
+    assert.deepEqual(before.names,site.people.map(x=>x.name));
+    const home=before.home==='1212'?'2121':'1212';
+    const confirmation={action:'attendance',date:before.date,before:before.home,rev:before.rev,home};
+    const reply=await request('/madplan',confirmation);
+    assert.equal(reply.status,200);
+    assert.equal((await reply.json()).day.home,home);
+    assert.equal((await request('/madplan',confirmation)).status,409);
+    assert.equal((await attendance()).home,home);
+    const last=fs.readFileSync(path.join(root,'familie-madplan-v1.jsonl'),'utf8').trim().split('\n').pop();
+    assert.equal(JSON.parse(last).home,home);
+    console.log('PASS imported example, eight routes, dinner confirmation on disk and stale replay');
   } finally { await RED.stop(); }
 }
 main().then(()=>{server.close();process.exit(0)}, e=>{console.error(e);server.close();process.exit(1)});

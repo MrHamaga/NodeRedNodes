@@ -13,6 +13,20 @@
     #calList,#wxHours {scrollbar-width:thin}
   `;
   document.head.append(style);
+  const dinner = document.createElement('button');
+  dinner.id='askDinner';
+  dinner.textContent='Spørg familien';
+  dinner.title='Spørg om aftensmad i dag';
+  dinner.style.whiteSpace='nowrap';
+  if(by('photosBtn'))by('photosBtn').after(dinner);
+  const microphone = document.createElement('button');
+  microphone.id='tvMicrophone';
+  microphone.textContent='Mikrofontest · Ja / Nej';
+  microphone.style.cssText='display:block;width:100%;margin:12px 0;padding:12px;border-radius:12px;background:#165860;color:white;font:inherit';
+  const dictation = microphone.cloneNode(false);
+  dictation.id='tvDictation';
+  dictation.textContent='Diktering · Ja / Nej';
+  if(by('themePicker'))by('themePicker').before(dictation, microphone);
   const ring = document.createElement('div');
   ring.id='tv-cursor'; ring.setAttribute('aria-hidden','true');
   document.body.append(ring);
@@ -113,6 +127,9 @@
       }else (root.querySelector('button.close,#sNo')||by('sClose')).click();
     }else if(!current)return false;
     else if(k==='OK'){
+      if(current===dinner)return 'dinner';
+      if(current===dictation)return 'dictation';
+      if(current===microphone)return 'microphone';
       if(current.matches('select,input:not([type=checkbox]):not([type=radio]):not([type=range])')){
         current.focus();return 'native';
       }

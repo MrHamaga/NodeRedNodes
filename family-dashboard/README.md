@@ -24,6 +24,8 @@ Each day stores its active ballot in the meal log. Recipes are saved separately 
 
 ## Next week's dinners and shopping
 
+For tonight's missing replies on the TV, open **Spørg familien**. The [Danish dinner conversation](tv/README.md#dinner-attendance-on-tv) includes a review step and uses the same shared attendance as the weekly planner.
+
 From Friday through Sunday the home screen shows a shortcut to the following Monday–Sunday week. Open **Madplan → Ugeplan og indkøb** any time, then use **Næste uge** to look ahead. On **Deltagelse**, tap each reply or use **Resten hjemme** under one name to fill only their unanswered days. **Gem svar** shares the changes. Replies are due Sunday at 12:00 Copenhagen time. Late changes are welcome.
 
 The Pi checks every minute and drafts missing meals from Sunday at 14:00, with a catch-up window until Monday at 08:00. No screen needs to stay open. **Lav ugeforslag** lets you plan earlier. The planner preserves confirmed menus, cooks, open polls, meals out, takeaway and nights when everyone is away. It favours variety, recent cooking history and quick meals on busy days. Only confirmed diners without cooking conflicts are suggested as cooks. Review the proposed cooks and dishes on **Ugeforslag**, use **Skift ret** where needed and approve the proposals together. A day without an eligible cook stays unassigned.

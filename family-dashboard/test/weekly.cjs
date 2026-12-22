@@ -43,6 +43,38 @@ function setup(){
  record(4,{cook:'takeaway'});record(5,{home:'2222'});
  assert.equal(api({date:days[6],rev:0,action:'poll',ids:[1,2]}).statusCode,200);
 }
+// The TV can confirm only today's answers, with a stale-write check on the whole day.
+function checkConversation(){
+ setup();
+ const snapshot=()=>api(null,{attendance:"1"}).payload;
+ const save=(d,home,fail=false)=>api({action:"attendance",date:d.date,rev:d.rev,before:d.home,home,
+  cook:"ude",menu:"ignored"}, {},false,fail);
+ const first=snapshot();
+ assert.deepEqual(first,{date:"2026-12-25",rev:0,home:"0000",out:false,cook:-1,names:site.people.map(x=>x.name)});
+ for(const invalid of ["0000","yyyn",1234,null,"11111"])assert.equal(save(first,invalid).statusCode,400);
+ assert.equal(save(first,"1200").statusCode,200);
+ assert.equal(save(first,"2222").statusCode,409);
+ restart();assert.equal(snapshot().home,"1200");
+ assert.equal(save(snapshot(),"0000").statusCode,400);
+ const edited=snapshot();
+ now=Date.parse('2026-12-25T23:00:00Z');
+ assert.equal(snapshot().date,'2026-12-26');
+ assert.equal(save(edited,'1211').statusCode,409);
+ record(2,{home:'1102',menu:'Suppe',cook:profiles[1],rev:1});
+ now=Date.parse('2026-12-30T14:00:00Z');
+ const saved=save(snapshot(),'1122').payload.day;
+ assert.equal(saved.menu,'Suppe');assert.equal(saved.cook,profiles[1]);
+ now=Date.parse('2026-12-28T14:00:00Z');
+ const poll=api({action:'poll',date:days[0],rev:1,ids:[1,2]}).payload.day.poll;
+ assert.deepEqual(save(snapshot(),'1111').payload.day.poll,poll);
+ record(3,{cook:'ude'});
+ now=Date.parse('2026-12-31T14:00:00Z');
+ assert(snapshot().out);assert.equal(save(snapshot(),'1111').statusCode,409);
+ now=Date.parse('2027-01-02T14:00:00Z');
+ assert.equal(save(snapshot(),'1111',true).statusCode,503);
+ restart();assert.equal(snapshot().home,'2222');
+}
+checkConversation();
 setup();
 tick('2026-12-27T12:59:59Z');
 assert(!get().rows.some(r=>r.proposal));

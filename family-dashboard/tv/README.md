@@ -34,6 +34,46 @@ adb -s TV_SERIAL install -r Familie.apk
 
 Use a paired TV in place of `TV_SERIAL`. Disable temporary debugging after installation. Check navigation from the TV launcher first. The app requires Android API 28 or newer. The launch link is `family-dashboard://dashboard/home`.
 
+## Dinner attendance on TV
+
+Choose **Spørg familien** in the top navigation. Check today's existing replies, then select **Start spørgerunde**. The TV checks the Pi before each question and skips everyone who already replied. When everyone has replied it shows the summary directly. With the Danish keyboard visible, hold the remote microphone button, say **ja** or **nej**, then select **✓** or **Næste**. The keyboard may process speech online. Typing works too.
+
+**Gentag** repeats the question. **Spring over** preserves the current answer. Use **Se svar** to review early, select a person to ask again or undo a change. Only **Bekræft og gem** writes the reviewed answers. A changed plan or a Copenhagen date rollover requires a fresh review. A person who declines dinner keeps any assigned cooking duty, with a warning on the review screen.
+
+The app loads today's names and replies from the configured HTTPS dashboard and sends only the date, revision and attendance codes in its confirmation. It stores no recording or transcript. Install the matching meal function on the Pi before updating the TV.
+
+For offline questions, the app uses a bundled matching prompt or a local Danish Android voice. To bundle private audio, use a local Piper installation and a Danish voice such as [Talesyntese](https://huggingface.co/rhasspy/piper-voices/tree/main/da/da_DK/talesyntese/medium). Run `python make_prompts.py path/to/voice.onnx ../dist/dinner` with a UTF-8 JSON array of four display names in dashboard order on standard input. Keep the matching model configuration next to the model. Set `dinnerPrompts` in `app.local.json` to `../dist/dinner` and rebuild locally. Keep generated clips and the signed APK private. Without a usable voice the questions still appear on screen.
+
+## Danish keyboard dictation
+
+Open **Tema og billeder → Diktering · Ja / Nej**. The field requests Danish (da-DK) from the current Android TV keyboard. The keyboard controls voice input and may process audio online. The TV can stay in English.
+
+1. Keep the white Familie field focused. When Gboard shows **Hold fingeren på 🎙 for at tale**, hold the remote microphone button, say **ja** and release it. Check that the word appears in the field. If Assistant opens separately, return to the field and verify that the keyboard is visible.
+2. Select **✓** or **Done** on the keyboard. If the keyboard closes first, choose **Tjek svar**. Only a submitted, standalone answer earns a mark. Choose **Nyt forsøg** and repeat with **nej**.
+3. If there is no microphone on the keyboard, **Vælg tastatur** opens Android's input method picker. Selecting another keyboard there may affect other apps. Return to your usual keyboard when finished.
+
+The field accepts typed and dictated text alike. Marks show which words reached Familie. The keyboard controls how input is captured. This test keeps both marks in memory until you leave the screen and makes no meal changes.
+
+## Danish microphone test
+
+Open **Tema og billeder → Mikrofontest · Ja / Nej**. The first screen asks **Spiser du hjemme i aften?**. It checks for a microphone on the remote and requests Danish (da-DK). A provider may ignore language hints, choose its own microphone or omit language information. The TV can stay in English.
+
+1. Select **Svar med stemmen** with OK. Review the provider prompt before starting. Online services may send audio to a server. If Android asks for microphone access, select the test again after granting it.
+2. When **Lytter** appears, say **ja** near the remote. Check the returned text in Familie. Press OK again for a separate attempt and say **nej**. Each direct test lasts at most 12 seconds. Back stops it.
+3. Two checkmarks show that the same provider returned both words during this test. Only a standalone top result counts. A competing opposite answer makes the result ambiguous. Silence and uncertain replies leave the marks unchanged.
+4. **Skift tjeneste** switches providers and clears the marks. Entries marked **dialog** open the provider’s own screen. Follow its prompts and check what returns to Familie. The remote’s Assistant button can open a separate app. Words shown only in that overlay do not count.
+5. **Prøv en hel sætning** switches to the longer Danish test. **Lydindgang** requests an input for **Mål lyd i 5 sekunder** only. The meter shows the route Android actually used.
+
+The native screen has no web or attendance integration. Familie saves no audio or replies to disk. To revoke access, use Android TV settings under Apps → Familie → Permissions. Turn off wireless debugging after installation.
+
+Run the standalone answer tests from the TV directory with JDK 11 or later.
+
+```sh
+javac --release 11 -encoding UTF-8 -d ../dist/tv/answers app/DanishAnswers.java app/DinnerRound.java test/DanishAnswersTest.java test/DinnerRoundTest.java
+java -ea -cp ../dist/tv/answers org.noderednodes.familydashboard.DanishAnswersTest
+java -ea -cp ../dist/tv/answers org.noderednodes.familydashboard.DinnerRoundTest
+```
+
 ## Optional button controller
 
 Use a dedicated local account with a writable home directory outside the checkout. Run all commands as this same account in `tv/button`. These dependencies are separate from both dashboard development and Node-RED. Use Node.js 22.13+ and a network that permits Matter discovery and local IPv6 communication. The TV must support Android TV Remote Service pairing and launching app links.
