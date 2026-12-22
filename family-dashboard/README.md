@@ -103,6 +103,8 @@ The first two configured rooms are the default playback target when they form an
 
 The strip uses the displayed group's transport controls. Unsupported commands are disabled. The volume buttons adjust each member by two points and show the rounded average where space allows. Use the full Sonos panel to raise levels above 40. Changing group membership or volume outside the dashboard can invalidate a pending adjustment.
 
+On the TV, open **Sonos → Rum** and use Up and Down to move between room sliders. Press Left or Right for one point or hold to keep adjusting. After half a second without another adjustment, the dashboard sends the final level. It asks once if the increase exceeds 10 points or crosses from 40 or below to above 40. Reductions never prompt on the remote. Back cancels an unsubmitted change. Touch sliders still apply on release and ask for any target above 40 or an increase of more than 10 points.
+
 For album covers, connect a third output on the Sonos handler to an HTTP request node set to GET, URL from `msg.url`, binary buffer response. Connect it to the `cover` function and then the existing HTTP response node. The handler resolves short-lived cover IDs to the coordinator's local artwork path and disables redirects. The browser requests the displayed cover through SmartSettings and keeps the image while the cover ID stays the same. Missing artwork leaves the track controls available.
 
 ### Sangtekst

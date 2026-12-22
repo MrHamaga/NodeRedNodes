@@ -4,7 +4,7 @@
   "scripts": {
     "build": "node build.cjs",
     "test": "node test/flow.cjs && node test/sonos.cjs",
-    "test:ui": "node build.cjs && node test/home.cjs && node test/slideshow.cjs && node test/music.cjs && node test/lyrics.cjs && node test/wheel.cjs"
+    "test:ui": "node build.cjs && node test/home.cjs && node test/slideshow.cjs && node test/music.cjs && node test/volume.cjs && node test/lyrics.cjs && node test/wheel.cjs"
   },
   "engines": {
     "node": ">=20"

@@ -8,7 +8,7 @@ if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && h["x-familie-bu
  msg.payload="queued";
  return msg;
 }
-if(q.tv==="1" && q.v==="wheel23" && ip!=="__DISPLAY__"){
+if(q.tv==="1" && q.v==="volume24" && ip!=="__DISPLAY__"){
  msg.headers={"Cache-Control":"no-store"};
  if(flow.get("wheelUntil")>Date.now()){
    flow.set("wheelUntil",0);
@@ -22,6 +22,6 @@ if (ip==="__DISPLAY__") {
  if(!q.v)flow.set("legacy",now);
  if(q.tap==="touch"||q.tap==="click"){flow.set("tap",q.tap+" "+new Date(now).toISOString())}
  const tap=flow.get("tap");
- node.status({fill:"green",shape:"dot",text: (q.v==="wheel23"?"wheel23":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
+ node.status({fill:"green",shape:"dot",text: (q.v==="volume24"?"volume24":q.v?"tidligere":"original")+" "+new Date(now).toISOString()+(tap?" · "+tap:"")});
 }
-msg.payload = q.v && q.v!=="wheel23"?"reload":"ok";return msg;
+msg.payload = q.v && q.v!=="volume24"?"reload":"ok";return msg;

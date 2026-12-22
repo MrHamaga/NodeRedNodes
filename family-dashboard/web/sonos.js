@@ -40,7 +40,7 @@ function ask(question,fn){
  confirmFn=fn;$("sQuestion").textContent=question;$("sConfirm").hidden=false;
  $("sConfirm").scrollIntoView({block:"nearest"});$("sNo").focus();
 }
-$("sNo").onclick=cancel;
+$("sNo").onclick=()=>{cancel();flushLevels()};
 $("sYes").onclick=()=>{const fn=confirmFn;cancel();if(fn)fn()};
 function lock(value){
  busy=value;hint();for(const id of ["sClose","sSave","sUndo","sHome","sRadio"])$(id).disabled=value;
@@ -48,6 +48,8 @@ function lock(value){
 }
 async function command(payload){
  if(busy)return;
+ if(sendingLevel)return note("Vent på lydstyrken…");
+ clearLevels();
  cancel();lock(true);note("Arbejder…");stamp++;
  try{const r=await api("sonos",payload);note(r.note)}
  catch(e){note(e.message)}
@@ -151,8 +153,57 @@ function targetTrack(){
  line.hidden=!g||g.state!=="playing";
  line.textContent=line.hidden?"":"Spiller nu · "+track(g);
 }
+// The TV adapter sends input + change for each arrow repeat. Keep a draft
+// per room and serialize settled edits because Sonos accepts one write at a time.
+const levels=new Map();
+let sendingLevel=false;
+function clearLevels(){
+ for(const [slider,edit] of levels){
+   clearTimeout(edit.timer);
+   edit.paint(edit.room.volume);
+ }
+ levels.clear();
+}
+function adjustLevel(slider,room,key,paint){
+ stamp++;
+ clearTimeout(levels.get(slider)?.timer);
+ const edit={room,key,paint,timer:setTimeout(()=>{
+   edit.timer=null;
+   flushLevels();
+ },500)};
+ levels.set(slider,edit);
+}
+function flushLevels(){
+ if(sendingLevel||confirmFn||busy)return;
+ for(const [slider,edit] of levels){
+   if(edit.timer!==null)continue;
+   levels.delete(slider);
+   const {room,key,paint}=edit,value=Number(slider.value),previous=room.volume;
+   if(value===previous)continue;
+   const apply=async()=>{
+     sendingLevel=true;
+     paint(value);
+     try{
+       await api("sonos",{action:"volume",room:room.name,key,value,previous});
+       room.volume=value;
+     }catch(e){
+       clearLevels();paint(previous);note(e.message);
+     }finally{
+       sendingLevel=false;
+       flushLevels();
+       refresh();
+     }
+   };
+   if(value>previous+10||(previous<=40&&value>40)){
+     paint(previous);
+     ask("Sæt "+room.name+" til "+value+"?",apply);
+   }else apply();
+   return;
+ }
+}
 function cards(){
  const grid=$("sGrid");grid.textContent="";
+ $("sound").classList.toggle("tvLevels",!!window.familieTv);
  for(const g of live.groups){
     const current=g.state==="playing",card=add(grid,"div","","sCard"+(current?" live":"")),bar=add(card,"div","","sTop");
     add(bar,"strong",title(g));
@@ -164,6 +215,7 @@ function cards(){
       const row=add(card,"div","","sLevel");
       add(row,"span",g.rooms.length>1?r.name:"Lyd");
       const slider=add(row,"input");slider.type="range";slider.min=0;slider.max=100;slider.step=1;
+      slider.id="sVolume-"+encodeURIComponent(r.name);
       slider.setAttribute("aria-label","Lydstyrke · "+r.name);
       slider.disabled=r.volume===null;slider.value=r.volume||0;
       const paintLevel=()=>slider.style.setProperty("--volume",slider.value+"%");
@@ -171,8 +223,12 @@ function cards(){
       const out=add(row,"output",r.volume===null?"–":String(r.volume));
       slider.oninput=()=>{drag=true;paintLevel();out.textContent=slider.value};
       slider.onblur=slider.onpointercancel=()=>{drag=false};
-      slider.onchange=()=>{
+      slider.onchange=event=>{
         drag=false;const value=Number(slider.value);
+        if(!event.isTrusted&&window.familieTv?.selected===slider){
+          adjustLevel(slider,r,g.key,v=>{out.textContent=slider.value=v;paintLevel()});
+          return;
+        }
         if(value===r.volume)return;
         const apply=()=>command({action:"volume",room:r.name,key:g.key,value,previous:r.volume});
         if(value>r.volume+10||value>40){out.textContent=slider.value=r.volume;paintLevel();ask("Sæt "+r.name+" til "+value+"?",apply)}
@@ -239,7 +295,7 @@ function music(){
  if(!p.children.length)add(p,"span","Vælg favoritter i indstillinger.");
 }
 async function refresh(){
- if(document.hidden||busy||drag||confirmFn||(!panel.hidden&&!lyrics.active()&&active==="sPrefs")||
+ if(document.hidden||busy||drag||confirmFn||levels.size||sendingLevel||(!panel.hidden&&!lyrics.active()&&active==="sPrefs")||
     (panel.hidden&&$("home").hidden))return;
  const mark=++stamp,session=serial;
  pending=mark;
@@ -333,7 +389,7 @@ $("sSave").onclick=async()=>{
 function close(){
  if(busy)return;
  if(dirty)return ask("Kassér ændringer?",()=>{dirty=false;close()});
- cancel();serial++;panel.hidden=true;
+ clearLevels();cancel();serial++;panel.hidden=true;
  if(lyrics.active())lyrics.close();
  (returnTo.offsetWidth?returnTo:open).focus();refresh();
 }
@@ -341,7 +397,7 @@ function tab(id){
  if(busy)return;
  if(dirty&&id===active)return;
  if(dirty)return ask("Kassér ændringer?",()=>{dirty=false;tab(id)});
- cancel();note("");active=id;$("sound").scrollTop=0;
+ clearLevels();cancel();note("");active=id;$("sound").scrollTop=0;
  for(const [key,section] of [["sHome","sRooms"],["sMusic","sPlay"],["sPrefs","sConfig"]]){
     $(section).hidden=key!==id;$(key).classList.toggle("on",key===id);
  }
@@ -359,7 +415,7 @@ $("sClose").onclick=close;
 panel.onclick=e=>{if(e.target===panel)close()};
 document.addEventListener("keydown",ev=>{
  if(panel.hidden)return;
- if(ev.key==="Escape"){if(confirmFn)cancel();else close()}
+ if(ev.key==="Escape"){if(confirmFn)$("sNo").click();else close()}
  if(ev.key==="Tab"){
    const elements=Array.from(panel.querySelectorAll("button,input,textarea,select")).filter(el=>el.offsetWidth&&!el.disabled);
    const first=elements[0],last=elements[elements.length-1];
@@ -377,6 +433,9 @@ open.onclick=$("playingInfo").onclick=ev=>{
  refresh();
 };
 refresh();setInterval(()=>{if(!pending&&!lyrics.active())refresh()},12000);
-document.addEventListener("visibilitychange",refresh);
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)clearLevels();
+ refresh();
+});
 $("home").addEventListener("showhome",refresh);
 })();
