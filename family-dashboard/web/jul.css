@@ -1,0 +1,57 @@
+/* Jul shares Grå's layout, including the small-screen and Sonos controls. */
+.julHearts { display:none }
+.julOnly { display:var(--jul-display,none) }
+[data-theme=jul]:is(.christmas,[data-season=winter]) { --jul-display:block }
+[data-theme=jul] {
+  --ink:#272926;
+  --dim:#535550;
+  --paper:#f3f0e9;
+  --white:#fffdf6;
+  --silver:#d5d5cd;
+  --charcoal:#253f38;
+  --accent:#8b2831;
+  --wine:#602630;
+  --candle:#ffda93;
+}
+[data-theme=jul] header { background:var(--wine) }
+[data-theme=jul] .nav { margin-right:auto }
+[data-theme=jul].christmas .julHearts { display:block }
+[data-theme=jul] .julHearts { height:100%; width:auto; margin-left:auto; flex:none }
+[data-theme=jul] #status { margin-left:0 }
+[data-theme=jul] .nav button.on { box-shadow:inset 0 -3px var(--candle) }
+[data-theme=jul] #week .today { background:var(--wine); box-shadow:inset 0 3px var(--candle) }
+[data-theme=jul] #nowPlaying { background:#233033 }
+[data-theme=jul] #playingInfo svg { color:var(--candle) }
+[data-theme=jul] .replies button:not([aria-pressed=true]) { background:#ebeae4 }
+[data-theme=jul] #home .label, [data-theme=jul] .sheet h1,
+[data-theme=jul] #plan h1 { color:var(--wine) }
+[data-theme=jul] #sound .sCard.live .sTop strong:before { border-left-color:var(--wine) }
+[data-theme=jul] #radioSheet :is(#radioGrid .chosen,#radioStations label.chosen) {
+  background:#e2e7dc; box-shadow:inset 3px 0 var(--charcoal);
+}
+@media(max-width:740px) {
+  [data-theme=jul] .julHearts { width:46px; height:auto; align-self:flex-start }
+}
+@media(max-width:374px) {
+  [data-theme=jul].christmas .julHearts { display:none }
+}
+
+[data-theme=jul] .hero.photo:after { background:linear-gradient(#050f18cc,#050f1880 72px,transparent 166px) }
+[data-theme=jul] .hero.photo .now { text-shadow:0 1px 4px #000b }
+
+/* Illustrated waterfront for devices without photos. */
+[data-theme=jul] .hero { background:linear-gradient(#1c3043,#40576b 46%,#d19c7d 84%) }
+[data-theme=jul] #home :is(.now,#weatherBox) { color:#fff9e9 }
+[data-theme=jul] #home #wxLine svg { filter:none }
+[data-theme=jul] .quayTree { transform-origin:402px 197px; transform:scale(1.48) }
+[data-theme=jul] .quayTree > path:first-child { fill:#153931 }
+[data-theme=jul] .gulls { display:none }
+[data-theme=jul] .distant { fill:#65717a }
+[data-theme=jul] .steeple { fill:#223743 }
+[data-theme=jul] .steeple path:last-child { fill:var(--candle) }
+[data-theme=jul] .quay { filter:brightness(.85) }
+[data-theme=jul] #panes path { fill:#ffdb8d; opacity:1 }
+[data-theme=jul] #brickWindows path { fill:#333b40 }
+[data-theme=jul] .water { fill:#354d5b }
+[data-theme=jul] .reflections { opacity:.11 }
+[data-theme=jul] .reflections + path { opacity:.3 }

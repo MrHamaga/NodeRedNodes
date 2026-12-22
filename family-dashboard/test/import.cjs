@@ -1,0 +1,94 @@
+'use strict';
+// Optional real runtime check. Only the example site is used.
+const fs = require('node:fs');
+const http = require('node:http');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {setTimeout: wait} = require('node:timers/promises');
+const RED = require('../dist/runtime/node_modules/node-red');
+const {build} = require('../build.cjs');
+const site = require('../site.example.json');
+const root = fs.mkdtempSync(path.resolve(__dirname, '../dist/import-'));
+const write = (name, value) => fs.writeFileSync(path.join(root, name), value);
+const server = http.createServer((req,res) => {
+  if (req.url !== '/forecast') return RED.httpNode(req,res);
+  const time = Math.floor(Date.now()/1000);
+  const hourly = {time:Array.from({length:24}, (_,i) => time + i*3600)};
+  for (const key of ['temperature_2m','weather_code','wind_speed_10m','precipitation_probability','precipitation','is_day']) {
+    hourly[key] = Array(24).fill(1);
+  }
+  res.setHeader('content-type','application/json');
+  res.end(JSON.stringify({current:{time,temperature_2m:9}, hourly}));
+});
+
+async function main() {
+  await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
+  const host = '127.0.0.1:' + server.address().port;
+  const {nodes,html} = build({...site,server:host,display:'127.0.0.1'});
+  const data = root.replaceAll('\\','/');
+  for (const n of nodes) {
+    if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
+    if (n.type === 'exec') {
+      write('photos.cjs', n.command.slice(9,-1).replace(site.dataDir,data));
+      n.command = 'node "' + data + '/photos.cjs"';
+    }
+    for (const key of ['filename','func']) if (n[key]) n[key] = n[key].replaceAll(site.dataDir,data);
+  }
+  const date = '2026-02-02';
+  write('familie-kalender-v1.json', JSON.stringify({version:1,mode:'titles',at:new Date().toISOString(),
+    events:[[0,date,'2026-02-03','Example']],from:date,until:'2026-02-08'}));
+  write('familie-madplan-v1.jsonl','');
+  write('flows.json', JSON.stringify(nodes));
+  RED.init(server,{userDir:root,flowFile:'flows.json',httpAdminRoot:false,disableEditor:true,
+    functionExternalModules:false,logging:{console:{level:'warn'}},diagnostics:{enabled:false}});
+  await RED.start();
+  try {
+    async function request(route,body) {
+      return fetch('http://' + host + '/familie' + route, {
+        method:body?'POST':'GET',body:body && JSON.stringify(body),signal:AbortSignal.timeout(3000),
+        headers:{'X-Familie':'1','Content-Type':'application/json'}
+      });
+    }
+    for (let i=0;i<35;i++) {
+      if ((await request('/vejr')).ok) break;
+      await wait(300);
+    }
+    assert.equal((await (await request('')).text()).trim(),html.trim());
+    assert.equal(await (await request('/puls?v=mix4')).text(),'reload');
+    assert.equal(await (await request('/puls?v=foto5')).text(),'reload');
+    assert.equal(await (await request('/puls?v=play6')).text(),'reload');
+    assert.equal(await (await request('/puls?v=art7')).text(),'reload');
+    assert.equal(await (await request('/puls?v=theme8')).text(),'reload');
+    assert.equal(await (await request('/puls?v=blue9')).text(),'reload');
+    assert.equal(await (await request('/puls?v=gray10')).text(),'reload');
+    assert.equal(await (await request('/puls?v=hub11')).text(),'reload');
+    assert.equal(await (await request('/puls?v=gray12')).text(),'reload');
+    assert.equal(await (await request('/puls?v=jul13')).text(),'reload');
+    assert.equal(await (await request('/puls?v=season14')).text(),'reload');
+    assert.equal(await (await request('/puls?v=motion15')).text(),'reload');
+    assert.equal(await (await request('/puls?v=days16')).text(),'reload');
+    assert.equal(await (await request('/puls?v=chef18')).text(),'reload');
+    assert.equal(await (await request('/puls?v=frame19')).text(),'reload');
+    assert.equal(await (await request('/puls?v=slides20')).text(),'reload');
+    const heartbeat=await request('/puls?v=tvframe21');
+    assert.equal(await heartbeat.text(),'ok');
+    assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
+    assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);
+    assert.deepEqual((await (await request('/fotos')).json()).items,{});
+    assert.equal((await (await request('/kalender')).json()).events[0][3],'Example');
+    const id = site.people[0].id;
+    const bytes = Buffer.concat([Buffer.from([255,216,255]),Buffer.alloc(120),Buffer.from([255,217])]);
+    const photo = await (await request('/fotos',{action:'add',id,rev:0,jpeg:bytes.toString('base64')})).json();
+    assert.equal(photo.items[id].size,bytes.length);
+    assert.deepEqual(Buffer.from(await (await request('/fotos?id='+id)).arrayBuffer()),bytes);
+    const removed = await request('/fotos',{action:'remove',id,rev:photo.items[id].v});
+    assert.deepEqual((await removed.json()).items,{});
+    assert.equal((await request('/fotos?id='+id)).status,404);
+    const meal = {date,home:'1200',cook:site.people[0].id,menu:'Suppe',rev:0};
+    assert.equal((await request('/madplan',meal)).status,200);
+    assert.equal((await request('/madplan',meal)).status,409);
+    assert.equal((await (await request('/madplan?from='+date)).json()).days[date].rev,1);
+    console.log('PASS imported example and exercised all eight routes on loopback');
+  } finally { await RED.stop(); }
+}
+main().then(()=>{server.close();process.exit(0)}, e=>{console.error(e);server.close();process.exit(1)});

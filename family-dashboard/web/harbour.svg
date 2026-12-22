@@ -1,0 +1,117 @@
+<svg id="harbour" aria-hidden="true" viewBox="0 0 600 245" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="flurries" width="139" height="93" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+      <path d="M7 39h.1m32-26h.1m31 69h.1m35-40h.1m22 28h.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M18 64h.1m9-39h.1m27 28h.1m26-41h.1m18 52h.1m25-43h.1m-47 20h.1M44 76h.1m-40 9h.1" stroke="#fef9eb" stroke-width="1.5" stroke-linecap="round"/>
+    </pattern>
+    <g id="candleWake" fill="none" stroke="#ffce80" stroke-linecap="round">
+      <path d="M-5 0H6m-15 4H1m3 0h3m-10 5h9m-6 4h3m-11 5h9" stroke-width="2"/>
+      <path d="M-5 23h10m-3 5h6m-12 5h5"/>
+    </g>
+    <pattern id="panes" width="10" height="12" patternUnits="userSpaceOnUse">
+      <path fill="#f3ede1" d="M3 3h4v6H3z" opacity=".66"/>
+    </pattern>
+    <pattern id="brickWindows" width="9" height="11" patternUnits="userSpaceOnUse">
+      <path fill="#46494a" d="M3 2h3v6H3z"/>
+    </pattern>
+    <g id="quayHouse">
+      <path fill="currentColor" d="M0 0v-48h7l12-15 12 15h7V0Z"/>
+      <path fill="url(#panes)" d="M4-46h30v42H4z"/>
+      <path fill="#494c4d" d="M-1-47v-3h8l12-15 12 15h8v3h-9L19-61 8-47Zm16 47v-11h8V0Z"/>
+      <path class="julOnly" d="M-1-50h8l12-15 12 15h8" stroke="#fcf5e8" stroke-width="3" fill="none"/>
+      <circle cx="19" cy="-50" r="2" fill="#efe9d8"/>
+    </g>
+    <g id="townHouse">
+      <path fill="currentColor" d="M0-40h33V0H0z"/>
+      <path fill="#494c4d" d="M-1-40l4-13h20v-6h4v6h3l4 13Z"/>
+      <path class="julOnly" d="M3-53h20m4 0h3m-8-6h6" stroke="#fcf5e8" stroke-width="3"/>
+      <path fill="url(#brickWindows)" d="M3-38h26v33H3z"/>
+      <path fill="#ffda91" d="M12-31h3v6h-3zM21-20h3v6h-3z"/>
+    </g>
+    <g id="waterfront">
+      <use href="#townHouse" x="-4" color="#b4b1a9"/>
+      <use href="#quayHouse" x="30" color="#85817d"/>
+      <use href="#townHouse" x="69" color="#cec9bb"/>
+      <use href="#quayHouse" x="103" color="#71777a"/>
+      <use href="#townHouse" x="142" color="#b0a599"/>
+    </g>
+    <g id="cutter" stroke-linejoin="round" stroke="#363a3c" fill="#363a3c">
+      <path fill="none" stroke-width=".8" d="M-57-14 3-81l45 70M-19-9-23-56l-25 43M3-61l-26 7"/>
+      <path d="M2-84h1v78H2zM-24-60h1v52h-1zM-59-14q57 8 109 1L40-1h-87Zm15-5h22v7h-22z"/>
+      <path stroke="#eae8df" fill="none" d="M-53-10q40 5 97 0m-85-7h4m2 0h4m2 0h4"/>
+      <path stroke="none" fill="#914c3a" d="M4-83l15 3-15 3Z"/>
+    </g>
+  </defs>
+  <!-- Distant roofs and the copper spire. -->
+  <path class="distant" fill="#c5c6c3" d="M0 159h66v-12h25v7h31v-13h51v15h24v-10h11v-13h17v18h27v-19h24l10-17 11 17h27v8h57v-11h21v-13h38v25h42v-15h54v18h39v-7h25v70H0Z"/>
+  <g class="steeple" fill="#747977">
+    <path d="M313 172v-52h3v-6h3v-13h-2l5-9v-9l5-17 2-23 2 23 5 17v9l5 9h-2v13h3v6h3v52Z"/>
+    <path d="M328 36h2v15h-2zm-3 4h8v1h-8zM310 119h38v3h-38zm6-18h26v2h-26z"/>
+    <path fill="#eee" d="M323 106h3v7h-3zm9 0h3v7h-3zm-7-22h2v7h-2zm6 0h2v7h-2z"/>
+  </g>
+  <g class="gulls" stroke="#7d8281" fill="none" stroke-linecap="round">
+    <path d="M255 86q5-1 8 3 2-5 8-6m7-12q4 0 6 3 2-4 6-4"/>
+  </g>
+  <g class="julOnly">
+    <path fill="#fff1c8" d="M274 34a17 17 0 1 0 18 24 20 20 0 0 1-18-24Z"/>
+    <path fill="#ffdfa1" d="m241 27 1.4 6 5.6 1-5.6 1-1.4 6-1.4-6-5.6-1 5.6-1ZM378 23l1 5 4 1-4 1-1 5-1-5-4-1 4-1Z"/>
+  </g>
+  <g class="quay" transform="translate(0 195)">
+    <path fill="#bcb8b1" d="M82 0v-31h63v-7h27V0z"/>
+    <path fill="#606561" d="m79-31 13-9h35l16 9Zm59-7 19-17 19 17Z"/>
+    <path fill="url(#brickWindows)" d="M86-29h48V0H86zm61-7h22V0h-22z"/>
+    <use href="#quayHouse" transform="translate(175) scale(1.13 .82)" color="#948d7d"/>
+    <use href="#waterfront" transform="translate(219) scale(.76 .85)"/>
+    <use href="#quayHouse" x="346" color="#965e4e"/>
+    <use href="#townHouse" transform="translate(385) scale(1.1 1.24)" color="#c6b8a4"/>
+    <use href="#townHouse" transform="translate(422) scale(.83 1.06)" color="#c7c4c0"/>
+    <path fill="#797974" d="M450 0v-48l32-25 32 25V0Z"/>
+    <path fill="url(#panes)" d="M453-47h58v46h-58Z"/>
+    <path d="M446-45l36-29 36 29" fill="none" stroke="#4a4948" stroke-width="4"/>
+    <path d="M477-59h10v9h-10zm-1 48h12V0h-12z" fill="#484947"/>
+    <use href="#quayHouse" transform="translate(515) scale(1.2 .86)" color="#a19c96"/>
+    <use href="#townHouse" transform="translate(561) scale(1.2 1.16)" color="#cac6bc"/>
+    <use href="#waterfront" transform="translate(-61) scale(.95 .91)"/>
+    <path fill="#424749" d="M0 0h600v8H0z"/>
+    <path class="julOnly" stroke="#f8f2e7" stroke-width="4" fill="none" d="M0 0H600M446-45l36-29 36 29M138-38l19-17 19 17"/>
+  </g>
+  <path class="water" fill="#9ea5a5" d="M0 203h600v42H0z"/>
+  <g class="reflections" opacity=".17" transform="translate(0 200) scale(1 -.85)">
+    <use href="#waterfront" x="-30"/><use href="#waterfront" x="150"/>
+    <use href="#waterfront" x="330"/><use href="#waterfront" x="510"/>
+  </g>
+  <path stroke="#e1dfd7" opacity=".82" stroke-width="1.5" d="M0 211h78m11 1h26m67-4h52m32 4h68m57-4h49m70 9h78M51 231h85m82 2h89m28-9h49m37 5h63m-316 11h34m344-1h54m-298-2h74m-310-15h98"/>
+  <!-- A low harbour bus with a glazed cabin, aft deck and roof antenna. -->
+  <g class="julOnly" opacity=".82">
+    <use href="#candleWake" x="48" y="207"/><use href="#candleWake" x="66" y="205"/>
+    <use href="#candleWake" x="252" y="207"/><use href="#candleWake" x="277" y="205"/>
+    <use href="#candleWake" x="366" y="206"/><use href="#candleWake" x="401" y="205"/>
+    <use href="#candleWake" x="546" y="208"/><use href="#candleWake" x="568" y="205"/>
+  </g>
+  <g transform="translate(102 191)">
+    <path d="M-39 24H-5m-18 3H4m105-3h30" fill="none" stroke="#deded9"/>
+    <path fill="#343738" d="M0 16h126l-11 8H13L3 20Z"/>
+    <path fill="#c69d48" d="M6 17v-6h10l4-9h78l12 10h10v5Zm5 3h104l-4 2H15Z"/>
+    <path fill="#383f42" d="M16 12l5-8h77l9 8Zm2-11h80v2H18z"/>
+    <path stroke="#beb8a2" d="M26 4v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8"/>
+    <path stroke="#3b4142" fill="none" d="M79 1v-8m-3 3h6M5 10V7h11m96 6v-3h9v4"/>
+    <path fill="#687172" d="M28-2h10v3H28zm24 0h15v3H52z"/>
+    <path fill="#f1ddb1" d="M8 14h10v2H8zm102 0h7v2h-7z"/>
+  </g>
+  <use href="#cutter" transform="translate(480 219) scale(1.12)"/>
+  <path fill="#4a5050" opacity=".63" d="M110 217h108l-14 3h-81zm303 5h93l-11 3h-60zm-287 3h32v1h-32zm304 5h52v1h-52z"/>
+  <g class="december">
+    <g class="quayTree">
+    <path fill="#344641" d="M402 130l-12 25h5l-13 22h7l-14 20h54l-14-20h7l-13-22h5Z"/>
+    <path fill="#ffdc8d" d="m402 122 1.6 4.7h5l-4 3 1.5 4.6-4.1-2.9-4.1 2.9 1.5-4.6-4-3h5z"/>
+    <path stroke="#ffe0a2" stroke-width="2.5" stroke-dasharray=".1 5" stroke-linecap="round" fill="none" d="M396 149q6 5 12 0m-19 18q13 8 26 0m-32 19q19 10 38 0"/>
+      <g class="julOnly">
+        <path stroke="#f6efe3" fill="none" stroke-width="1.8" d="M390 155l6-3m18 3-5-2m-27 24 8-4m32 4-7-3m-39 22 9-4m42 4-9-5"/>
+        <path stroke="#d64c39" stroke-width="4" stroke-linecap="round" d="M401 145h.1m5 17h.1m-11 2h.1m4 16h.1m11-3h.1m-19 14h.1m18 2h.1"/>
+      </g>
+    </g>
+    <path stroke="#ffedbd" fill="none" stroke-width="2" stroke-linecap="round" stroke-dasharray=".1 5" d="M425 202q35 4 58-70 14 57 45 71"/>
+  </g>
+  <!-- Leave the clock, date and weather clear even on short screens. -->
+  <path class="julOnly snowfall" d="M0 121Q245 121 251 0H388Q401 107 600 107V214H0Z" fill="url(#flurries)" opacity=".74"/>
+</svg>

@@ -1,0 +1,157 @@
+const assert=require("node:assert/strict");
+const pw=require(process.env.PW_MODULE||"playwright");
+const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
+(async()=>{
+ const browser=await pw.chromium.launch();
+ try{
+ for(const theme of ['family','winamp','blue','gray','jul'])
+ for(const [width,height] of [[1024,600],[390,844],[800,480]]){
+  const page=await browser.newPage({viewport:{width,height}});
+  page.setDefaultTimeout(4500);
+  const errors=[],commands=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  const cfg={mode:"pause",rev:"a",station:"p6",plan:{},zones:[],extra:{back:"",enabled:true,skip:"",artists:[],favs:["s45455"],lists:[[["Demo","a".repeat(22)],...selected],[],[],[]]}};
+  const sonos={today:"2026-12-20",tomorrow:"2026-12-21",missing:[],groups:["A","B"].map(key=>({key,state:"stopped",rooms:[{name:key,volume:8,mute:false}]}))};
+  sonos.groups[0].state="playing";sonos.groups[0].title="Other music";
+  const pair={key:"pair",state:"playing",title:"Weekend",artist:"Demo",pause:true,next:true,position:3,
+    rooms:[{name:"Rum 1",volume:11},{name:"Rum 2",volume:15}]};
+  sonos.groups.push(pair);
+  const art=await page.screenshot({type:"jpeg",clip:{x:0,y:0,width:48,height:48}});
+  const covers=[];pair.cover="first";
+  await page.route("**/*",route=>{
+   const request=route.request(),url=new URL(request.url());
+   if(url.pathname==="/familie")return route.fulfill({contentType:"text/html; charset=utf-8",body:html});
+   if(url.pathname==="/SmartSettings"){
+    if(url.searchParams.has("cover")){
+      const key=url.searchParams.get("cover");
+      covers.push(key);
+      if(request.headers()["x-familie"]!=="1"||key==="missing")return route.fulfill({status:404,body:""});
+      return route.fulfill({contentType:"image/jpeg",body:art});
+    }
+    const isRadio=url.searchParams.has("radio");
+    if(request.method()==="POST"){
+      if(isRadio)Object.assign(cfg,request.postDataJSON());
+      else{
+       const cmd=request.postDataJSON();commands.push(cmd);
+       if(cmd.action==="pause")Object.assign(pair,{state:"paused",play:true,pause:false,next:false});
+       if(cmd.action==="play")Object.assign(pair,{state:"playing",play:false,pause:true,next:true});
+       if(cmd.action==="next")Object.assign(pair,{title:"New song",position:4,cover:"second"});
+       if(cmd.action==="groupVolume")pair.rooms.forEach(r=>r.volume+=cmd.value);
+       return route.fulfill({json:{note:"Ok"}})
+      }
+    }
+    return route.fulfill({json:isRadio?cfg:sonos});
+   }
+   if(url.pathname.endsWith("puls"))return route.fulfill({body:"ok"});
+   if(url.pathname.endsWith("fotos"))return route.fulfill({json:{items:{}}});
+   if(url.pathname.endsWith("kalender"))return route.fulfill({json:{mode:"titles",events:[]}});
+   return route.fulfill({status:503,body:""});
+  });
+  const click=s=>page.locator(s).click();
+  async function checkLayout(){
+    assert(await page.locator('#sound').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
+  }
+  await page.addInitScript(theme=>localStorage.setItem('familie.theme',theme),theme);
+  await page.goto("http://mock.local/familie");
+  await page.waitForSelector("#nowPlaying");
+  await page.waitForSelector("#playingCover");
+  assert(await page.isHidden("#playingInfo svg"));
+  const firstCover=await page.getAttribute("#playingCover","src");
+  assert.equal(await page.innerText("#playingNames"),"Rum 2 + Rum 1");
+  assert.equal(await page.textContent("#playingRoom"),"Spiller nu · Rum 2 + Rum 1");
+  assert.equal(await page.innerText("#playingTrack"),"Demo · Weekend");
+  assert.equal(await page.innerText("#playingLevel"),"13");
+  const tap=async id=>{
+    await click("#"+id);
+    await page.waitForSelector("#nowPlaying:not([aria-busy])");
+    assert(await page.isHidden("#sonosPanel"));assert(await page.isHidden("#lightbox"));
+  };
+  await tap("quickToggle");
+  assert.equal(await page.getAttribute("#quickToggle","aria-label"),"Afspil");
+  assert(await page.isDisabled("#quickNext"));
+  assert.match(await page.textContent("#playingRoom"),/^Pause/);
+  await tap("quickToggle");await tap("quickNext");
+  assert.equal(await page.innerText("#playingTrack"),"Demo · New song");
+  await tap("quieter");assert.equal(await page.innerText("#playingLevel"),"11");
+  await tap("louder");assert.equal(await page.innerText("#playingLevel"),"13");
+  await page.waitForSelector("#playingCover");
+  assert.notEqual(await page.getAttribute("#playingCover","src"),firstCover);
+  assert.deepEqual(covers,["first","second"]);
+  assert.deepEqual(commands.map(c=>c.action),["pause","play","next","groupVolume","groupVolume"]);
+  assert(commands.every(c=>c.key==="pair"&&c.room==="Rum 1"));
+  assert.equal(commands[2].position,3);
+  assert.deepEqual(commands[3].previous,{"Rum 1":11,"Rum 2":15});
+  commands.length=0;
+  for(const w of [width,320,360,480,741,1024,1280]){
+   await page.setViewportSize({width:w,height});
+   const ok=await page.evaluate(()=>{
+    const strip=document.querySelector('#nowPlaying'),bounds=strip.getBoundingClientRect();
+    return strip.scrollWidth<=strip.clientWidth+1&&[...strip.querySelectorAll("button")].every(b=>{
+      const box=b.getBoundingClientRect();
+      return box.left>=bounds.left-1&&box.right<=bounds.right+1&&box.width>=44&&
+       box.top>=bounds.top&&box.bottom<=bounds.bottom&&(b.id==="playingInfo"||box.height>=44);
+    });
+   });
+   assert(ok,'inline controls fit at '+w);
+  }
+  await page.setViewportSize({width,height});
+  pair.title="Next song";pair.cover="missing";
+  await click("#plantab");await click("#daytab");
+  await page.waitForFunction(()=>document.querySelector("#playingTrack").textContent==="Demo · Next song");
+  await page.waitForSelector("#playingCover",{state:"hidden"});
+  if(width===1024)assert(await page.isVisible(theme==='winamp'?'#spectrum':'#playingInfo svg'));
+  pair.cover=null;
+  pair.title="Weekend";
+  await click("#playingInfo");await click("#sMusic");await checkLayout();
+  assert.equal(await page.inputValue("#sTarget"),"pair");
+  assert.equal(await page.innerText("#sPlaying"),"Spiller nu · Demo · Weekend");
+  assert.equal(await page.locator("#sLists button").count(),6);
+  await page.selectOption("#sTarget","B");
+  await click("#sHome");await click("#sMusic");
+  assert.equal(await page.inputValue("#sTarget"),"B");
+  assert(await page.isHidden("#sPlaying"));
+  if(process.env.PREVIEW)await page.screenshot({path:"dist/"+theme+"-music-"+width+".png"});
+  await click("#sLists button:last-child");
+  assert.match(await page.innerText("#sQuestion"),/Erstat køen i B .*Weekend/);
+  await click("#sNo");assert.equal(commands.length,0);
+  await click("#sLists button:nth-child(4)");await click("#sYes");
+  await page.waitForFunction(()=>document.querySelector("#sNote").textContent==="Ok");
+  assert.deepEqual(commands,[{key:"B",room:"B",action:"list",value:0,id:selected[2][1]}]);
+  await click("#sPeople button:nth-child(2)");await click("#sManage");
+  await checkLayout();
+  for(let i=0;i<2;i++){
+   await click("#sLinks .sManage:visible");
+   const row=page.locator("#sLinks .sEntry:visible").last();
+   await row.locator("input").first().fill("Test "+i);
+   await row.locator("input").last().fill("spotify:playlist:"+selected[0][1]);
+  }
+  await click("#sSave");assert.match(await page.innerText("#sFormError"),/allerede/);
+  await page.locator("#sLinks .sEntry:visible input").last().fill("https://open.spotify.com/playlist/"+selected[1][1]+"?si=abc");
+  await click("#sEditPeople button:first-child");
+  if(process.env.PREVIEW)await page.screenshot({path:"dist/"+theme+"-edit-"+width+".png"});
+  await click("#sSave");await page.waitForSelector("#sRooms:visible");
+  assert.deepEqual(cfg.extra.lists.map(l=>l.length),[6,2,0,0]);
+  await click("#sMusic");assert.equal(await page.locator("#sLists button").count(),6);
+  await click("#sPeople button:nth-child(2)");assert.equal(await page.locator("#sLists button").count(),2);
+  await click("#sManage");await page.locator("#sLinks .sEntry:visible button").first().click();await click("#sSave");
+  await page.waitForSelector("#sRooms:visible");
+  assert.equal(cfg.extra.lists[1].length,1);assert.deepEqual(cfg.extra.lists[0].slice(1),selected);
+  await click("#sClose");pair.rooms.reverse();
+  await click("#radioOpen");await click("#sMusic");
+  assert.equal(await page.inputValue("#sTarget"),"pair");
+  assert.equal(await page.locator("#sTarget option:checked").innerText(),"Rum 2 + Rum 1");
+  pair.rooms.push({name:"Rum 3"});pair.state="paused";
+  await click("#sClose");
+  await page.getByText("Other music",{exact:true}).first().waitFor();
+  assert(await page.isDisabled("#quickNext"));assert(await page.isDisabled("#quickToggle"));
+  await click("#radioOpen");await click("#sMusic");
+  assert.equal(await page.inputValue("#sTarget"),"");
+  await click("#sLists button:first-child");
+  assert.equal(await page.innerText("#sNote"),"Vælg først et rum.");
+  assert.equal(commands.length,1);
+  sonos.groups[0].state="stopped";
+  await click("#sClose");await page.waitForSelector("#nowPlaying",{state:"hidden"});
+  assert.deepEqual(errors,[]);await page.close();console.log(theme,width,"PASS");
+ }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

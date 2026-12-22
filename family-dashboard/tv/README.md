@@ -1,0 +1,60 @@
+# Google TV and Matter button
+
+The optional **Familie** app loads the existing dashboard on Android TV or Google TV. Use the arrows to move the highlight, OK to activate a control and Back to leave a dialog, return to **I dag** or exit. Upload photos from a phone. Each display keeps its own theme. The dashboard heartbeat can reload an updated page without an app release. Rebuild the app for changes to its origin, trust settings or remote adapter.
+
+The app works on its own. An optional Node.js controller pairs with a TV and a Matter switch or bridge. A single press can wake the TV from network standby and open the app. It can interrupt playback. This does not require an open Cast session, debugging after installation, or changes to the Nest Hub flow.
+
+## Application
+
+Run the following from `family-dashboard/tv`. Use Node.js 20+, a JDK with Java 11 support and Android SDK Platform 34 with Build Tools 34.0.0. Put `java`, `javac` and `jar` on PATH. Set `ANDROID_HOME` to the SDK root. Set `ANDROID_BUILD_TOOLS` only if the build tools are outside the standard SDK location.
+
+```sh
+node build.mjs
+```
+
+This produces an unsigned example in `../dist/tv/example/` that deliberately points to an invalid example domain. The build generates the launcher art and uses system certificate authorities by default.
+
+1. Provide an HTTPS origin for the dashboard on the trusted LAN. The standalone Node-RED example serves HTTP. If using a reverse proxy, route the page, its API and optional Sonos endpoints to the existing flow and respect its Host, Origin and client network checks. The TV needs a modern WebView and access to this origin. Keep the dashboard off the public Internet.
+2. Copy `app.example.json` to `app.local.json`. Set `origin` to the HTTPS origin without a trailing slash. The app always opens `/familie`. The app link cannot supply a different destination.
+3. For a private CA, set `caFile` to the path of its public PEM or DER CA certificate, relative to this directory or absolute. This replaces the app's system trust anchors. The server certificate must match the configured host. Never supply a private key.
+4. Run `node build.mjs --local`. Keep the resulting APK private. It contains the origin and any custom CA certificate.
+
+### Signing and installation
+
+Keep the signing key outside Git and back it up securely. Use the same key for each update. Increase the manifest version code for releases. The example below uses an interactive shell with the Android build tools and platform tools on PATH. Generate the keystore only once.
+
+```sh
+keytool -genkeypair -keystore "$HOME/dashboard.p12" -alias dashboard -keyalg RSA -keysize 3072 -validity 10000
+cd ../dist/tv/local
+apksigner sign --ks "$HOME/dashboard.p12" --out Familie.apk Familie-unsigned.apk
+apksigner verify Familie.apk
+adb devices
+adb -s TV_SERIAL install -r Familie.apk
+```
+
+Use a paired TV in place of `TV_SERIAL`. Disable temporary debugging after installation. Check navigation from the TV launcher first. The app requires Android API 28 or newer. The launch link is `family-dashboard://dashboard/home`.
+
+## Optional button controller
+
+Use a dedicated local account with a writable home directory outside the checkout. Run all commands as this same account in `tv/button`. These dependencies are separate from both dashboard development and Node-RED. Use Node.js 22.13+ and a network that permits Matter discovery and local IPv6 communication. The TV must support Android TV Remote Service pairing and launching app links.
+
+```sh
+npm ci --ignore-scripts
+npm test
+```
+
+Copy `controller.example.json` to `controller.local.json`. The example addresses are documentation placeholders. Configure a stable TV IPv4 address. Set `wake` to null to disable network wake packets. Otherwise provide the controller's local IPv4 interface, the LAN broadcast address and the TV's active interface MAC. Verify those values before testing.
+
+1. Open a Matter pairing window for the switch or its bridge. Run `node matter.mjs pair` and enter the numeric Matter code at the hidden prompt. For Zigbee buttons, use the bridge's third-party Matter code. The bridge must expose the switch. Pairing grants the controller access to the devices that bridge shares.
+2. Run `node matter.mjs list` to inspect switch endpoints. Set `button.endpoint` and `button.event` in the local file. Add `productName` and `uniqueId` to the button object when available to check the device identity. Recheck after replacement or pairing changes.
+3. Prefer `multiPressComplete` for one-click actions. The listener accepts a press count of one and ignores larger counts. For switches with fewer events, `shortRelease` or `initialPress` cannot reliably distinguish all gestures. Choose just one event.
+4. With the TV awake, run `node remote.mjs pair`. Enter the six characters displayed by the TV. This separate pairing allows the controller to operate the TV. Run `node remote.mjs check` to test connectivity and `node remote.mjs show` to open the app.
+5. Start `npm start` and press the button after the initial three-second guard. Test from both Home and standby. The optional wake packet is sent once per launch attempt. Success depends on the TV remaining reachable in standby. Android's wake-only key avoids a power toggle. A foreground confirmation is available only when the TV reports it.
+
+For unattended use, run `node matter.mjs listen` with a service manager that restarts on failure. Set the working directory to the absolute path of `tv/button` and use the same home directory as during pairing. Stop the service before running other Matter commands against its storage.
+
+The controller stores its Matter state under `~/.family-dashboard-tv/matter` and its TV remote credentials in `~/.family-dashboard-tv/remote.json`. Keep that directory, private settings, pairing codes, logs, signing material and build output outside version control. The listener uses the installed app link and has no access to the APK signing key.
+
+## Tests
+
+Run `node tv/test/navigation.cjs` from the dashboard directory after installing its Playwright dependencies and browser. It intercepts requests, uses the fictional dashboard, checks the home controls at three sizes, exercises dialogs and verifies navigation after a heartbeat reload. The controller tests simulate button and TV events without contacting devices.

@@ -1,0 +1,1 @@
+try{const p=JSON.parse(msg.payload);if(!p||typeof p!=="object")throw Error();flow.set("photos",p);flow.set("photoSaving",null);node.status({fill:"green",shape:"dot",text:"Billeder klar"})}catch(e){node.status({fill:"red",shape:"ring",text:"Tjek billedmappe"})}return;

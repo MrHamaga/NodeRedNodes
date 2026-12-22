@@ -1,0 +1,102 @@
+# Family dashboard
+
+A Danish touchscreen dashboard for four people. It combines meal planning, attendance, a calendar, photos, weather and optional Sonos controls.
+
+The home date strip starts today and shows the next six days. It advances at midnight in Copenhagen. The strip and weekly planner show the cook’s avatar on assigned days and a chef’s hat with a question mark when someone still needs to volunteer. Takeaway and Spise ude count as planned and have no icon. Tap a date to edit that day's meal. The week number opens the Monday–Sunday meal planner.
+
+## Appearance
+
+**Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
+
+Blå adapts a 2013 website stylesheet with a light blue title, navy navigation, gray side columns and the original tiled background. Set the optional `blueTitle` in your private site settings to replace the Familie heading. On phones the side columns move below the calendar and meal plan.
+
+Grå uses the Familie layout with a single navigation bar and no heading. It uses gray dividers and a waterfront illustration when no family photo is selected. In December, lights appear on the tree along the waterfront.
+
+Jul shares Grå’s layout with a burgundy header and a harbour at dusk. **Pynt** controls the decorations separately on every theme. Set it to **Ingen** to hide decorations, choose a fixed season or leave it on **Auto**. Automatic decorations use Copenhagen dates.
+
+| Decoration | Dates |
+| --- | --- |
+| Jul | December 1–30 |
+| Nytår | December 31 and January 1 |
+| Vinter | January 2 through the end of February |
+| Påske | Palm Sunday through Easter Monday |
+| Sommer | June 1 through August 31 |
+| Ingen | All other days |
+
+With both settings on Auto, the fireworks continue when the layout changes to Grå on January 1. Snow drifts slowly down the edges during Jul and Vinter. Nytår alternates small fireworks about 11 seconds apart. Winamp uses only the right edge to leave the clock clear. Decorations stay above the Sonos player, pause behind dialogs and remain still when the device requests reduced motion. The full-screen viewer shows the original photo without decorations.
+
+Select the home photo to start a full-screen slideshow immediately. On the TV, highlight the photo and press OK. Photos advance every minute and loop. Use the arrows to change photos or tap the picture, press Escape or use the TV Back button to return. Photos opened from **Tema og billeder** remain individual previews.
+
+The Familie TV app and the configured Nest Hub switch to a full-screen photo frame after two idle minutes on the home screen. Tap anywhere or press a direction, OK or Back to return. The first press only wakes the dashboard. Under **Tema og billeder → Fotoramme**, choose 1, 2, 5 or 10 minutes, or **Fra**. The choice is local to the display and lasts until reload if storage is unavailable. The dashboard detects the TV app through its remote controls. The heartbeat identifies the Hub by the configured display address. Other devices keep their normal layout.
+
+The frame uses the existing local background rotation, clock, weather and next upcoming calendar event. It respects calendar privacy, hides stale appointments and leaves open dialogs alone. With no background photos the dashboard stays visible. Google Photos albums are not synced. Winter and Christmas each use six distinct snow crystals that change between falls, with static crystals for reduced motion.
+
+The Winamp spectrum is decorative. The adjacent meter follows the displayed Sonos group's average volume. All artwork, styles and theme logic are embedded by the existing build. No new routes or external assets are needed.
+
+## Build and test
+
+Use Node.js 20 or newer. Run these commands from this directory. The default build uses fictional profiles and loopback addresses. The build and core tests use only Node.js.
+
+```sh
+npm run build
+npm test
+npm ci
+npx playwright install chromium
+npm run test:ui
+```
+
+The browser tests intercept all network requests. Set `PREVIEW=1` to save synthetic screenshots under `dist/`. The Sonos tests simulate speakers, including queue replacement, shuffle, changed groups and failed requests.
+
+For an optional import test, run the following from the same directory. It starts Node-RED on a random loopback port with the editor disabled, substitutes temporary data paths and a weather fixture, and tests all eight dashboard routes. The photo listing command runs from a file for Windows compatibility. The test stops its server on exit.
+
+```sh
+npm install --prefix dist/runtime --ignore-scripts --no-audit --no-fund node-red@4.1.20
+node test/import.cjs
+```
+
+## Source and generated files
+
+| Path | Role |
+| --- | --- |
+| `web/` | Page template, styles, meal, calendar, photos, weather and music UI |
+| `flow.json` | Wiring with references to source files |
+| `functions/` | Node-RED function bodies and the local photo directory listing script |
+| `sonos/` | Function bodies for a separate, existing SmartSettings integration |
+| `site.example.json` | Public example settings |
+| `dist/example/flows.json` | Importable dashboard tab with 41 nodes |
+| `dist/example/sonos-functions.json` | Named function bodies for manual integration |
+| `dist/example/dashboard.html` | Assembled template for inspection. Live data requires the dashboard routes. |
+
+## Local setup
+
+1. Copy `site.example.json` to `site.local.json`. Set the labels, stable profile IDs, weather location, seven room names and an absolute Linux data directory. The first two rooms share their morning schedule. Calendar source 0 is shared. Sources 1 through 5 belong to profiles 3, 4, 3, 1 and 1 respectively. Keep profile order and IDs stable once data exists.
+2. Set `server` to the internal HTTP IPv4 address and port and `display` to an address on the same /24. The functions check the request address, Host, Origin when present and dashboard header. The example uses loopback. Keep the service on a trusted network behind appropriate access controls. The page and heartbeat have no login check.
+3. Run `node build.cjs --local`. Review the generated files in `dist/local/`. Values are embedded in the output, including the HTML. Never publish that directory.
+4. Use an isolated Node-RED instance for the first import. Create the data directory with write access for the service and an empty `familie-madplan-v1.jsonl`. Import the generated `flows.json` via the editor and open `/familie`. The photo listing node expects a POSIX shell and Node.js. The weather node contacts Open-Meteo with the configured coordinates every 15 minutes.
+5. The optional calendar input is `familie-kalender-v1.json`. The flow reads it at startup and once a minute. A separate local process supplies the file. The dashboard uses Europe/Copenhagen time. This example hides event titles.
+
+```json
+{
+  "version": 1, "mode": "time",
+  "from": "2030-01-01", "until": "2030-01-08", "at": "2030-01-01T08:00:00Z",
+  "events": [[0, "2030-01-02", "2030-01-03", ""]]
+}
+```
+
+## Sonos integration
+
+The music panel calls GET and POST on `/SmartSettings?radio=1` and `/SmartSettings?sonos=1`. The standalone tab does not register these shared routes. The page's other features work without them.
+
+For an existing integration, `get` and `set` read and validate settings, `save` acknowledges a successful persistent write, and `restore` reads the last saved record at startup. The `handler` uses the Sonos library in global context and a recently refreshed `sonosMonitorRoster`. Its second output hands off morning radio to the local automation. Discovery, scheduling, persistence wiring, display casting and account setup stay in the local installation.
+
+Each person can save up to 20 playlists. Starting a playlist replaces the selected group's queue after Sonos accepts the new tracks. The controller picks a random first track and checks shuffle without repeat. It never writes to the Spotify library.
+
+The first two configured rooms are the default playback target when they form an exact group. If they are split or grouped with other speakers, choose a room manually. The home screen checks Sonos every 12 seconds while visible. It shows the preferred pair when playing, otherwise the first playing group. Pausing from the strip keeps that group available to resume. Tap the track for individual room controls or the home photo to start the slideshow.
+
+The strip uses the displayed group's transport controls. Unsupported commands are disabled. The volume buttons adjust each member by two points and show the rounded average where space allows. Use the full Sonos panel to raise levels above 40. Changing group membership or volume outside the dashboard can invalidate a pending adjustment.
+
+For album covers, connect a third output on the Sonos handler to an HTTP request node set to GET, URL from `msg.url`, binary buffer response. Connect it to the `cover` function and then the existing HTTP response node. The handler resolves short-lived cover IDs to the coordinator's local artwork path and disables redirects. The browser requests the displayed cover through SmartSettings and keeps the image while the cover ID stays the same. Missing artwork leaves the track controls available.
+
+## Updating an existing installation
+
+Keep credentials, private settings, calendar feeds, meal records, photos, playlist choices, server backups and generated files outside Git. Review the staged diff and test with the example site before publishing. Build private output on a trusted machine. Back up the current flow and settings together. Compare the changed functions and wiring before applying an update. The generated tab has independent IDs, so importing it alongside an existing dashboard would duplicate routes. Keep production deployment separate from Git pushes.

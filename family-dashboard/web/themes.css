@@ -1,0 +1,436 @@
+/* Appearance settings and seasonal details shared across themes. */
+.missingCook { width:20px; height:20px; color:#ffda8b; pointer-events:none }
+#week svg { margin:0 }
+#home #week .avatar { display:flex; width:26px; pointer-events:none; box-shadow:0 0 0 1px #ffffff59 }
+.chef .missingCook, [data-theme=winamp] .day:not(.today) .missingCook,
+[data-theme=blue] .today .missingCook, [data-theme=family]:not(.christmas) .today .missingCook {
+  color:#823c20; --hat-ink:white;
+}
+[data-theme=winamp] .chef .missingCook { color:var(--gold); --hat-ink:#191a26 }
+@media(min-width:741px) {
+  :is([data-theme=family],[data-theme=blue]) #week .day { position:relative }
+  :is([data-theme=family],[data-theme=blue]) #week :is(.missingCook,.avatar) { position:absolute; left:calc(50% + 16px) }
+}
+@media(min-width:741px) and (max-width:900px) {
+  #home #week:has(.missingCook,.avatar) .day { gap:3px; font-size:14px }
+  #home #week:has(.missingCook,.avatar) .day strong { font-size:18px }
+}
+@media(max-width:900px) {
+  #home #week .avatar { width:18px }
+  #week .missingCook { width:17px; height:17px }
+}
+@media(max-width:740px) {
+  /* Reserve the same space below every date, including meals out. */
+  #home #week:has(.missingCook,.avatar) .day { line-height:1.04; gap:1px }
+  #week:has(.missingCook,.avatar) .day:not(:has(.missingCook,.avatar))::after { content:""; height:18px; flex:none }
+  #week .missingCook { height:18px }
+}
+
+#themePicker {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  padding:0;
+  border:0;
+  margin:12px 0 6px;
+}
+@media(max-width:480px) {
+  #themePicker { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+#pictureBox #themeHint { margin-bottom:18px }
+#themePicker legend { font-weight:650; margin-bottom:6px }
+#themePicker label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px;
+  min-height:46px;
+  margin:0;
+  background:var(--mint);
+  border-radius:12px;
+  cursor:pointer;
+}
+#themePicker input { width:20px; height:20px; margin:0; accent-color:var(--ink) }
+#themePicker label:has(:checked) { box-shadow:inset 0 0 0 2px var(--ink) }
+.brand .bolt, #daytab svg, #photosBtn span, #pixelScene, #digits, #spectrum, .december { display:none }
+@media(min-width:1000px) {
+  #photosBtn { display:flex; padding:0 12px }
+  #photosBtn span { display:inline }
+}
+@media(max-width:999px) {
+  #photosBtn span { display:block; font-size:11px; line-height:1 }
+  #photosBtn svg { width:20px }
+  #photosBtn { align-content:center; gap:1px }
+}
+.christmas .december { display:block }
+.christmas .birds { display:none }
+.christmas header { position:relative }
+.christmas header:after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:0; right:0; bottom:0;
+  height:8px;
+  background:
+    radial-gradient(circle at 8px 3px,#ffc951 2px,transparent 3px),
+    radial-gradient(circle at 28px 4px,#ff7468 2px,transparent 3px),
+    radial-gradient(circle at 48px 3px,#b7f0cc 2px,transparent 3px),
+    radial-gradient(circle at 68px 4px,#fffae5 2px,transparent 3px);
+  background-size:80px 8px;
+}
+.christmas[data-theme=family] .hero { background:linear-gradient(#bddce3,#fff3db 70%,#e1ecec) }
+.christmas[data-theme=family] .nav .on,
+.christmas[data-theme=family] .today { background:#a92739; color:white }
+
+/* Winamp Classic. Reuse the dashboard's responsive grids and native controls. */
+[data-theme=winamp] {
+  color-scheme:dark;
+  --ink:#f3f4ff;
+  --dim:#c4c9e2;
+  --mint:#27293f;
+  --paper:#393a52;
+  --rule:#63657d;
+  --gold:#ffda80;
+  --led:#a1ff7f;
+  --lcd:#0b0d14;
+  --panel:linear-gradient(130deg,#53556e,#38394f 55%,#464761);
+  --frame:inset 1px 1px #999ab1,inset -1px -1px #1e1e2d,1px 1px #6b6d84;
+  --well:inset 2px 2px #03040a,1px 1px #84859e,-1px -1px #24253b;
+  --key:linear-gradient(#dadbe7,#b1b2c5 54%,#a1a2b9);
+  --edge:inset 2px 2px #f4f4fa,inset -2px -2px #64647a,inset -3px -3px #8a8ca5;
+  --selected:linear-gradient(#222233,#33354a);
+  --rails:repeating-linear-gradient(#181824 0 1px,#9091ad 1px 2px,#565770 2px 3px,#282838 3px 4px);
+  --mono:Consolas,"Courier New",monospace;
+  --head:78px;
+}
+[data-theme=winamp] body { background:var(--panel); min-height:100vh; font-family:Tahoma,Arial,sans-serif }
+[data-theme=winamp] :is(button,input,select,textarea):focus-visible { outline:3px solid var(--gold); outline-offset:-3px }
+[data-theme=winamp] header {
+  display:grid;
+  height:var(--head);
+  grid-template-columns:18% 1fr;
+  grid-template-rows:24px 44px;
+  gap:4px;
+  padding:3px 7px;
+  color:var(--ink);
+  background:none;
+}
+[data-theme=winamp] .brand {
+  grid-column:1/-1;
+  min-height:0;
+  width:100%;
+  gap:10px;
+  font:italic 900 16px Arial,sans-serif;
+  letter-spacing:3px;
+  text-shadow:1px 2px #10101e;
+  text-transform:uppercase;
+}
+[data-theme=winamp] .brand svg { display:none }
+[data-theme=winamp] .brand .bolt { display:block; width:17px }
+[data-theme=winamp] .nav #daytab svg { display:block; width:20px }
+[data-theme=winamp] .brand:before, [data-theme=winamp] .brand:after {
+  content:""; flex:1; height:12px;
+  background:repeating-linear-gradient(#222332 0 1px,#fff2ac 1px 2px,#d59a3a 2px 3px,#583510 3px 4px);
+}
+.christmas[data-theme=winamp] header:after { bottom:auto; top:10px; mask:linear-gradient(90deg,black calc(50% - 88px),transparent calc(50% - 74px) calc(50% + 74px),black calc(50% + 88px)) }
+[data-theme=winamp] #status {
+  display:flex; align-items:center; justify-content:center;
+  align-self:stretch;
+  color:var(--led);
+  background:var(--lcd);
+  box-shadow:var(--well);
+  font:bold clamp(12px,1.4vw,16px) var(--mono);
+  text-transform:uppercase;
+  text-align:center;
+}
+[data-theme=winamp] #status:before { border-radius:0; background:currentColor; flex:none }
+[data-theme=winamp] #status.bad { color:#ff998b }
+[data-theme=winamp] .nav { width:100%; gap:3px }
+[data-theme=winamp] .nav button { flex:1; font-size:clamp(14px,1.6vw,19px); padding:0 4px }
+[data-theme=winamp] .nav #photosBtn { display:flex; align-items:center }
+[data-theme=winamp] .nav #radioOpen { padding:0 4px }
+@media(min-width:741px) {
+  [data-theme=winamp] .nav :is(#photosBtn,#radioOpen) span { display:inline }
+  [data-theme=winamp] #openAgenda svg { display:block }
+  [data-theme=winamp] #photosBtn span { font-size:inherit }
+}
+/* Hardware keys, including settings, editors and playback. */
+[data-theme=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:not(:where(#playingInfo)),
+[data-theme=winamp] #themePicker label {
+  background:var(--key);
+  box-shadow:var(--edge);
+  color:#181929;
+  text-shadow:0 1px #ffffff80;
+  border:1px solid #11121d;
+  border-radius:0;
+  font-weight:700;
+}
+[data-theme=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:is(.active,.chosen,.today,.on,[aria-pressed=true],[aria-checked=true],:active),
+[data-theme=winamp] #themePicker label:has(:checked) {
+  color:var(--gold);
+  background:var(--selected);
+  text-shadow:none;
+  box-shadow:var(--well);
+}
+[data-theme=winamp] #week strong { color:inherit }
+[data-theme=winamp] #week #wn { color:var(--led); background:var(--lcd); box-shadow:var(--well); padding:0 1vw; text-align:center; text-shadow:none; text-transform:uppercase; font:700 19px var(--mono); height:100% }
+[data-theme=winamp] #week { background:none; padding:0; gap:3px }
+[data-theme=winamp] #week .day { height:100%; flex-direction:row; gap:7px; font-size:16px }
+[data-theme=winamp] #week .day strong { font:700 23px var(--mono) }
+
+/* Clock, weather and photos. */
+[data-theme=winamp] #home {
+  height:calc(100vh - var(--head));
+  padding:5px 7px 7px;
+  gap:5px;
+  grid-template-columns:minmax(0,55fr) minmax(0,45fr);
+  grid-template-rows:30fr 28fr 30fr 12fr;
+}
+[data-theme=winamp] #home .hero {
+  background:var(--lcd);
+  box-shadow:var(--frame);
+  border:5px solid #484a62;
+  --player:0px;
+}
+[data-theme=winamp] #home .hero.hasPlayer { --player:clamp(124px,23vh,165px) }
+[data-theme=winamp] #land { display:none }
+[data-theme=winamp] .hero:not(.photo) #pixelScene { display:block; position:absolute; width:100%; image-rendering:pixelated }
+[data-theme=winamp] #home :is(#pixelScene,#scenery,.hero.photo:after) { height:calc(100% - var(--player)) }
+[data-theme=winamp] #home .now { top:0; margin:0 3%; height:calc(100% - var(--player)); display:flex; flex-direction:column; justify-content:center; gap:6px; color:var(--led) }
+[data-theme=winamp] #clock { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%) }
+[data-theme=winamp] #digits { display:block; width:44%; max-height:56%; height:auto; fill:currentColor; filter:drop-shadow(0 1px 2px #050617) }
+[data-theme=winamp] #date { font:bold clamp(14px,1.65vw,23px) var(--mono); letter-spacing:0; text-shadow:1px 1px 2px #000 }
+[data-theme=winamp] #home #weatherBox { top:2%; right:1%; background:#090c1d9e; padding:5px 8px; border-radius:0; text-align:right; box-shadow:none }
+[data-theme=winamp] #weather { text-align:right }
+[data-theme=winamp] #wxLine { justify-content:flex-end }
+[data-theme=winamp] #wxLine em { margin-left:0 }
+[data-theme=winamp] #wxAt, [data-theme=winamp] #weatherBox a { color:var(--dim) }
+
+/* Transport and real group volume. */
+[data-theme=winamp] #nowPlaying {
+  height:var(--player); padding:0 3px 3px;
+  background:var(--panel); box-shadow:var(--frame);
+  display:grid; grid-template-columns:12% 12% 1fr;
+  grid-template-rows:22px 1fr 44px; gap:4px;
+}
+[data-theme=winamp] #nowPlaying:before {
+  content:"SONOS"; position:static; z-index:auto; grid-column:1/-1;
+  text-align:center; font:bold 13px/22px Tahoma,Arial,sans-serif; letter-spacing:2px;
+  text-shadow:1px 1px black;
+  background:var(--rails) left center/40% 8px no-repeat,var(--rails) right center/40% 8px no-repeat;
+}
+[data-theme=winamp] #playingInfo {
+  grid-column:1/-1; background:var(--lcd); color:var(--led); box-shadow:var(--well);
+  margin:0; padding:0 10px; height:100%; font-family:var(--mono);
+}
+[data-theme=winamp] #playingInfo .grow { display:flex; flex-direction:column-reverse }
+[data-theme=winamp] #playingRoom { color:var(--dim); font-size:14px }
+[data-theme=winamp] #playingTrack { font-size:clamp(16px,1.85vw,24px); margin:0 }
+[data-theme=winamp] #playingCover { border-radius:0; width:38px }
+[data-theme=winamp] #playingInfo svg { display:none }
+[data-theme=winamp] #spectrum {
+  height:36px; width:20%; flex:none; display:flex; gap:1px; align-items:flex-end;
+}
+[data-theme=winamp] #spectrum i {
+  flex:1;
+  background:repeating-linear-gradient(to top,transparent 0 2px,var(--lcd) 2px 3px),
+    linear-gradient(#ff674c 15%,#ffcc54 35%,#89ef6a 65%) bottom/100% 36px;
+}
+[data-theme=winamp] #nowPlaying:has(#quickToggle[aria-label="Afspil"]) #spectrum { filter:grayscale(1); opacity:.5 }
+[data-theme=winamp] #nowPlaying button:not(#playingInfo) { width:100%; min-width:44px; margin:0; filter:none; border-radius:0 }
+[data-theme=winamp] #quickVolume {
+  justify-self:end; margin:0; gap:6px; font:bold 14px var(--mono);
+  background:none; box-shadow:none; border-radius:0;
+}
+[data-theme=winamp] #nowPlaying #quickVolume button { width:46px }
+[data-theme=winamp] #quickVolume:before { content:"LYD" }
+[data-theme=winamp] #playingLevel { display:flex; gap:8px; align-items:center; color:var(--led) }
+[data-theme=winamp] #playingLevel:before {
+  content:""; width:clamp(62px,10vw,148px); height:14px; box-shadow:var(--well);
+  background:repeating-linear-gradient(90deg,transparent 0 6px,var(--lcd) 6px 8px),
+    linear-gradient(to right,var(--led) var(--volume),#292a42 var(--volume));
+}
+/* Agenda, dinner and the four family channels. */
+[data-theme=winamp] #home :is(#nextEvent,.supper,.member) {
+  background:var(--lcd); color:var(--led);
+  box-shadow:var(--frame);
+  border:5px solid #494b65;
+  padding:0 10px;
+}
+[data-theme=winamp] #nextEvent .label, [data-theme=winamp] #meal .label {
+  display:flex; text-align:center; align-items:center; justify-content:center;
+  gap:8px; min-height:24px; color:var(--ink); background:var(--paper);
+  margin:0 -10px; text-shadow:1px 1px #000; font-size:13px;
+}
+[data-theme=winamp] #home .label:before, [data-theme=winamp] #home .label:after,
+[data-theme=winamp] .member .who:after {
+  content:""; flex:1; height:8px; background:var(--rails);
+}
+[data-theme=winamp] #nextEvent { grid-template-columns:minmax(0,1fr); gap:0 }
+[data-theme=winamp] #home :is(.arrow,#meal>svg,.member .avatar[aria-hidden]) { display:none }
+[data-theme=winamp] .slot+.slot { border-color:#303044 }
+[data-theme=winamp] :is(.slot b,.upcoming b,#calWarning) { color:var(--gold) }
+[data-theme=winamp] .slot:has(.soon) { background:#202447; margin:0 -9px; padding:0 9px }
+[data-theme=winamp] #meal { padding:0; border-radius:0; background:none; align-items:start }
+[data-theme=winamp] #meal strong { font:bold clamp(17px,2vw,28px) var(--mono); margin:3px 0 1px }
+[data-theme=winamp] #meal small { color:var(--dim); font-size:clamp(14px,1.46vw,18px) }
+[data-theme=winamp] #meal .avatar { display:none }
+[data-theme=winamp] #home #tomorrow { padding:0; border-color:#383851; color:var(--gold); background:none; min-height:38px }
+[data-theme=winamp] #people { padding:0; gap:5px }
+[data-theme=winamp] #people .member {
+  grid-template-rows:1fr 1fr auto;
+  padding:0 6px;
+  min-height:0;
+  min-width:0;
+}
+[data-theme=winamp] .member .who {
+  font:bold clamp(17px,2vw,23px) var(--mono); background:none;
+  min-height:0; gap:8px; border-radius:0;
+}
+[data-theme=winamp] .member .who:before { content:counter(channel,decimal-leading-zero); color:#aab1cf; font:14px var(--mono) }
+[data-theme=winamp] #people { counter-reset:channel }
+[data-theme=winamp] .member { counter-increment:channel }
+[data-theme=winamp] .member .avatar { width:32px; border-radius:0 }
+[data-theme=winamp] .member .who:after { opacity:.4 }
+[data-theme=winamp] .upcoming { color:var(--dim); min-height:0; margin:0; align-self:stretch }
+[data-theme=winamp] .upcoming span { display:block; white-space:nowrap; text-overflow:ellipsis }
+[data-theme=winamp] .replies { gap:3px; margin:3px -6px 0; background:var(--paper) }
+[data-theme=winamp] #people .replies [data-answer="1"][aria-pressed=true] { color:var(--led) }
+
+/* Week view, editors, galleries and dialogs. */
+[data-theme=winamp] .overlay { background:#080912b8 }
+[data-theme=winamp] .sheet {
+  background:var(--panel); color:var(--ink); border-radius:0;
+  box-shadow:var(--frame),0 10px 24px #06061190; border:3px solid #53556f;
+}
+[data-theme=winamp] .sheet h1, [data-theme=winamp] #plan h1 {
+  font:bold clamp(18px,2.4vw,27px) var(--mono); color:var(--gold); letter-spacing:0;
+  text-shadow:1px 2px #121221;
+}
+[data-theme=winamp] .sheet .bar:after { content:""; background:var(--rails); height:8px; flex:1; order:1 }
+[data-theme=winamp] .sheet .bar .close { order:2 }
+[data-theme=winamp] #radioSheet .bar:after { display:none }
+[data-theme=winamp] .sheet h2, [data-theme=winamp] .sheet legend { color:var(--gold) }
+[data-theme=winamp] .sheet .action { background:var(--paper) }
+[data-theme=winamp] :is(#overlay,#pictures,#sound,#radioSheet) .primary { background:linear-gradient(#fff0b0,#ffbf55); color:#201909; box-shadow:inset 2px 2px #fff3cc,inset -2px -2px #916039 }
+[data-theme=winamp] :is(#overlay,#sound,#radioSheet,#radioGrid,#pictures) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),
+[data-theme=winamp] :is(#rows,#wxHours,#calList,#nowWx,#sPlaying) {
+  color:var(--led); background:var(--lcd); box-shadow:var(--well); border-radius:0; border-color:#212134;
+}
+[data-theme=winamp] .sheet :is(input,textarea)::placeholder { color:#abb2c4 }
+[data-theme=winamp] #plan .row { color:var(--led); border-radius:0; border-color:#36364c }
+[data-theme=winamp] #plan .row:is(.focus,:hover), [data-theme=winamp] #calList h2,
+[data-theme=winamp] .wxRow.head { color:var(--gold); background:#262846; border-radius:0 }
+[data-theme=winamp] #overlay .answer.a1 { color:var(--led); background:var(--lcd); text-shadow:none; box-shadow:var(--well) }
+[data-theme=winamp] #overlay .answer.a2 { color:var(--gold); background:var(--mint); text-shadow:none; box-shadow:var(--well) }
+[data-theme=winamp] :is(#wxHours,#nowWx,#sPlaying) { padding:8px }
+[data-theme=winamp] #photosGrid img { border-radius:0 }
+[data-theme=winamp] #userPictures small { color:inherit }
+[data-theme=winamp] #picReport { color:var(--led) }
+[data-theme=winamp] #notice,
+[data-theme=winamp] #sound :is(#sConfirm,#sNote:not(:empty)) {
+  background:#202137; color:var(--gold); border:2px solid #f4bf57; border-radius:0;
+}
+[data-theme=winamp] :is(#sound #sFormError,#radioError,#picReport.bad,.action #error) { color:#ffc2ac }
+
+/* Sonos mixer, playlists and morning schedule. */
+[data-theme=winamp] #sound .sCard, [data-theme=winamp] #radioGrid .scheduleRow,
+[data-theme=winamp] #radioStations label {
+  border-radius:0; background:var(--mint); box-shadow:var(--well); border-color:#141525;
+}
+[data-theme=winamp] #sound .sCard.live, [data-theme=winamp] #radioGrid .chosen,
+[data-theme=winamp] #radioStations label.chosen {
+  background:var(--lcd); color:var(--led); box-shadow:var(--well);
+}
+[data-theme=winamp] #sound .sTop strong, [data-theme=winamp] #sound .sLevel output { font:bold 17px var(--mono); color:var(--gold) }
+[data-theme=winamp] #sound .live .sTrack { color:var(--led) }
+[data-theme=winamp] #sound .sLevel input {
+  appearance:none; padding:0; cursor:pointer; border:0; border-radius:0;
+  background:linear-gradient(to right,var(--led) var(--volume),#141524 var(--volume)) center/100% 7px no-repeat;
+}
+[data-theme=winamp] .sLevel input::-webkit-slider-thumb {
+  appearance:none; width:18px; height:24px;
+  background:var(--key); border:1px solid #11121d; box-shadow:var(--edge);
+}
+[data-theme=winamp] .sLevel input::-moz-range-thumb {
+  width:18px; height:24px; border-radius:0;
+  background:var(--key); border:1px solid #11121d; box-shadow:var(--edge);
+}
+[data-theme=winamp] #sound .sLevel span { min-width:0; overflow-wrap:anywhere }
+[data-theme=winamp] #sound .sLevel button { flex:none }
+[data-theme=winamp] #sound #sStop { background:linear-gradient(#ffded4,#e8aea0) }
+[data-theme=winamp] #sound :is(#sStop,.sEntry button), [data-theme=winamp] #pictures .removePhoto { color:#631b17 }
+[data-theme=winamp] #sound .sPicks button { background:var(--lcd); color:var(--led); font-family:var(--mono); text-shadow:none; box-shadow:var(--well) }
+[data-theme=winamp] #sound .sPicks button:active { background:#262846; color:var(--gold) }
+[data-theme=winamp] #sound .sPicks button:before { color:var(--gold) }
+[data-theme=winamp] #sound .sManage { padding:6px 10px; text-decoration:none }
+[data-theme=winamp] #radioSheet .radioTime span { color:#211d19; border-radius:0 }
+[data-theme=winamp] #radioSheet #radioPause[aria-checked=true] { color:var(--gold); background:var(--selected) }
+[data-theme=winamp] #radioPause i, [data-theme=winamp] #radioPause i:after { border-radius:0; background:#28293f }
+[data-theme=winamp] #radioPause i:after { background:var(--key); box-shadow:var(--edge) }
+[data-theme=winamp] #radioPause[aria-checked=true] i { background:#6b422d }
+[data-theme=winamp] #radioPause:not([aria-checked=true]) small { color:#292a42 }
+[data-theme=winamp] :is(#themePicker,#radioSheet,#sound) input:is([type=radio],[type=checkbox]) { accent-color:#86d976 }
+
+@media(min-width:741px) and (max-height:587px) {
+  [data-theme=winamp] { --head:68px }
+  [data-theme=winamp] header { grid-template-rows:16px 44px; gap:2px }
+  [data-theme=winamp] .brand { font-size:13px }
+  [data-theme=winamp] #home { min-height:412px; gap:3px; padding:3px 5px 5px; grid-template-rows:29fr 28fr 31fr 12fr }
+  [data-theme=winamp] #home .hero.hasPlayer { --player:106px }
+  [data-theme=winamp] #nowPlaying { gap:2px; grid-template-rows:15px 1fr 44px }
+  [data-theme=winamp] #nowPlaying:before { line-height:15px; font-size:11px }
+  [data-theme=winamp] #playingRoom { font-size:12px }
+  [data-theme=winamp] #home #weatherBox { padding:2px 6px }
+  [data-theme=winamp] #home :is(#nextEvent,.supper,.member) { border-width:3px }
+  [data-theme=winamp] #home .label { font-size:11px; min-height:16px }
+  [data-theme=winamp] #meal strong { margin:0 }
+  [data-theme=winamp] #home #tomorrow { min-height:34px }
+  [data-theme=winamp] #people .replies button { min-height:40px }
+  [data-theme=winamp] #people .member { grid-template-rows:32px 1fr auto }
+  [data-theme=winamp] #home .member .who { font-size:16px }
+}
+@media(max-width:740px) {
+  [data-theme=winamp] header { grid-template-columns:1fr; padding-inline:4px; position:relative }
+  [data-theme=winamp] #status { position:absolute; right:6px; top:4px; height:22px; background:var(--paper); font-size:0; width:22px; z-index:1 }
+  [data-theme=winamp] #status:before { margin:0 }
+  [data-theme=winamp] .nav #daytab svg { display:none }
+  [data-theme=winamp] .nav #photosBtn { flex-direction:column; gap:1px }
+  [data-theme=winamp] .nav button { white-space:nowrap; padding:0 6px; min-width:44px }
+  [data-theme=winamp] #home {
+    padding:3px 4px 6px; gap:5px; grid-template-columns:minmax(0,1fr);
+    height:auto; min-height:calc(100svh - var(--head));
+    grid-template-rows:auto auto auto auto 62px;
+  }
+  [data-theme=winamp] #home .hero { height:calc(clamp(150px,40vw,235px) + var(--player)) }
+  [data-theme=winamp] #home .hero.hasPlayer { --player:132px }
+  [data-theme=winamp] #home #weatherBox { padding:4px 6px }
+  [data-theme=winamp] #home #date { font-size:clamp(12px,3.7vw,18px) }
+  [data-theme=winamp] #nowPlaying { grid-template-columns:48px 48px 1fr }
+  [data-theme=winamp] #nowPlaying:before { background-size:34% 8px }
+  [data-theme=winamp] #quickVolume { gap:4px }
+  [data-theme=winamp] #quickVolume:before { display:none }
+  [data-theme=winamp] #playingLevel { gap:4px }
+  [data-theme=winamp] #playingLevel:before { width:clamp(40px,calc(100vw - 290px),125px) }
+  [data-theme=winamp] #playingInfo { padding:0 6px; gap:6px }
+  [data-theme=winamp] #playingRoom { font-size:12px }
+  [data-theme=winamp] #nextEvent { grid-template-rows:auto repeat(3,auto) }
+  [data-theme=winamp] #meal { min-height:92px }
+  [data-theme=winamp] #home #tomorrow { min-height:44px }
+  [data-theme=winamp] #people .member { grid-template-rows:40px 45px auto }
+  [data-theme=winamp] #people .member .who { font-size:16px; gap:5px }
+  [data-theme=winamp] #people .replies button { min-height:44px; font-size:13px }
+  [data-theme=winamp] #week .day { flex-direction:column; font-size:13px; gap:1px }
+  [data-theme=winamp] #week .day strong { font-size:20px }
+  [data-theme=winamp] .sheet .bar { gap:6px }
+  [data-theme=winamp] #sound .sLevel button { min-height:44px }
+  [data-theme=winamp] .sheet { padding-inline:10px }
+  [data-theme=winamp] #wxHours { padding:2px }
+}
+@media(max-width:365px) {
+  [data-theme=winamp] .nav button { font-size:13px }
+  [data-theme=winamp] #people .replies button { font-size:12px }
+  [data-theme=winamp] #sound .sQuick button { flex:1 1 auto }
+  [data-theme=winamp] #userPictures { grid-template-columns:1fr 1fr }
+  [data-theme=winamp] #playingLevel:before { display:none }
+}
