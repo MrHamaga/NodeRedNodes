@@ -52,7 +52,7 @@ function suggestWeek(rows,swap,replan){
  const prefs=preferences(),settings=strategy(),last=new Map();
  for(const date of Object.keys(p)){
   if(date>=rows[0].date||!p[date].menu)continue;
-  const key=recipeKey(p[date].menu);
+  const key=recipeKey((linkedRecipe(p[date])||{}).name||p[date].menu);
   if(!last.has(key)||last.get(key)<date)last.set(key,date)
  }
  const open=rows.map((r,i)=>r.eligible&&!r.locked&&(swap===undefined?replan||!r.proposal:i===swap));

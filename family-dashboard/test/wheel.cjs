@@ -48,6 +48,13 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
  await page.clock.setFixedTime(new Date(at('14')));
  await page.evaluate(()=>clock());
  await click('meal');
+ await page.evaluate(()=>{cal.at='2026-09-08T10:00:00Z';refreshCookHelp()});
+ assert(await page.isHidden('#suggestCook'));assert(await page.isVisible('#cookCalendar'));
+ await page.click('#openWheel');
+ assert.match(await text('wheelHint'),/Tjek kalenderen/);
+ assert.equal(await page.locator('#wheelPeople [aria-pressed=true]').count(),2);
+ await page.click('#backToDay');
+ await page.evaluate(at=>{cal.at=at;refreshCookHelp()},at('10'));
  await page.fill('#menu','Suppe');
  await click('openWheel');
  assert.equal(await page.locator('#wheelPeople [aria-pressed=true]').count(),2);

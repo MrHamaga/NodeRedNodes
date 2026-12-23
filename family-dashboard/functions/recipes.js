@@ -19,4 +19,12 @@ function recipeValid(r){
   optional("source",s=>line(s,500)&&(!s||/^https:\/\/[a-z0-9.-]+\/[^\s<>"']*$/i.test(s)))&&
   optional("photo",s=>typeof s==="string"&&(!s||s.length<=50000&&/^\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(s)));
 }
+// Rebuild old names from recipe revisions for meals saved before IDs.
+function rememberNames(item,previous){
+ const names=new Set(previous&&previous.oldNames);
+ if(previous)names.add(recipeKey(previous.name));
+ names.delete(recipeKey(item.name));
+ if(names.size)item.oldNames=Array.from(names);
+ else delete item.oldNames
+}
 function recipeKey(name){return name.trim().replace(/\s+/g," ").toLowerCase()}

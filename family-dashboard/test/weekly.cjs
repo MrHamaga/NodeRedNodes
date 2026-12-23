@@ -6,12 +6,12 @@ const site=require('../site.example.json'),profiles=site.people.map(x=>x.id);
 const functions=new Map(nodes.filter(n=>n.func).map(n=>[n.name,new Function('msg','node','flow','Date',n.func)]));
 let now,serial=0;
 class Clock extends Date{static now(){return now}}
-const flow=new Map(),weeklyLog=[],mealLog=[];
+const flow=new Map(),weeklyLog=[],mealLog=[],recipeLog=[];
 function run(name,msg){return functions.get(name)(msg,{status(){}},flow,Clock)}
 function restart(){
  flow.clear();
  run('Indlæs madplan',{payload:mealLog.join('\n')});
- run('Indlæs opskrifter',{payload:''});
+ run('Indlæs opskrifter',{payload:recipeLog.join('\n')});
  run('Indlæs ugeplan',{payload:weeklyLog.join('\n')});
  assert(flow.get('ready')&&flow.get('weekData')&&flow.get('recipes'));
 }
@@ -20,11 +20,11 @@ function api(payload,query={},timer=false,fail=false){
   socket:{remoteAddress:'127.0.0.1'},method:payload?'POST':'GET',query};
  const result=run('Tjek dag og version',{_msgid:String(++serial),req,payload,topic:timer?'weekly-clock':''});
  if(!result)return;
- const [res,meal,,weekly]=result;
+ const [res,meal,recipe,weekly]=result;
  if(res)return res;
- const write=meal||weekly;
- if(fail)write.error={code:'DISK'};else (meal?mealLog:weeklyLog).push(write.payload);
- return run(meal?'Bekræft gemt':'Bekræft ugeændring',write)
+ const write=meal||recipe||weekly;
+ if(fail)write.error={code:'DISK'};else (meal?mealLog:recipe?recipeLog:weeklyLog).push(write.payload);
+ return run(meal?'Bekræft gemt':recipe?'Bekræft opskrift':'Bekræft ugeændring',write)
 }
 const tick=stamp=>{now=Date.parse(stamp);api(null,{},true)};
 const from='2026-12-28',days=Array.from({length:7},(_,i)=>new Date(Date.parse(from)+i*86400000).toISOString().slice(0,10));
@@ -34,6 +34,7 @@ const record=(i,update)=>assert.equal(api({date:days[i],home:'0000',menu:'',cook
 const routine=(day,name)=>({name,day,start:'',end:'',skip:true});
 const choices=w=>({revs:w.rows.map(r=>r.rev),choices:w.rows.map(r=>r.proposal?{id:r.proposal,rev:r.recipe.rev,chef:r.chef}:null)});
 function setup(){
+ recipeLog.length=0;
  weeklyLog.length=mealLog.length=0;restart();now=Date.parse('2026-12-25T10:00:00Z');
  assert.equal(post('routine',{person:0,rev:0,items:[routine(0,'Håndbold'),routine(3,'Løb')]}),200);
  assert.equal(post('routine',{person:2,rev:0,items:[routine(0,'Musik'),routine(1,'Dans')]}),200);
@@ -547,6 +548,79 @@ function nutritionTests(){
  console.log('PASS all starter recipes, unit conversions, portion scaling, unknowns, label corrections and sides')
 }
 nutritionTests();
+function reliability(){
+ setup();
+ record(3,{home:'2222',cook:profiles[0]});
+ assert.equal(get().rows[3].cook,'');
+ const away={day:2,person:1,before:'1',value:'2'};
+ assert.equal(post('answers',{edits:[away]}),200);
+ restart();assert.equal(get().rows[2].cook,'');
+ record(0,{rev:1,home:'1110',cook:profiles[1]});
+ now=Date.parse(from+'T11:00:00Z');
+ assert.equal(api({action:'attendance',date:from,rev:2,before:'1110',home:'1210'}).payload.day.cook,'');
+ setup();
+ record(6,{rev:1,cook:profiles[1]});
+ assert.equal(api({action:'weeklyAttendance',from,edits:[{...away,day:6,before:'0'}]}).statusCode,200);
+ assert.equal(get().rows[6].cook,'');
+ tick('2026-12-27T13:05:00Z');
+ const plan=get();
+ assert.equal(plan.rows[0].chef,profiles[1]);
+ const cal={at:new Date(now-31*3600000).toISOString(),from,until:'2027-01-04',
+  events:[[3,from+'T16:00:00Z',from+'T17:00:00Z','']]};
+ flow.set('calendar',cal);
+ const stale=get().rows[0];
+ assert(stale.calendarWarning&&stale.busy[2]&&!stale.chef);
+ assert.equal(post('approve',choices(plan)),409);
+ cal.at=new Date(now).toISOString();cal.until=days[1];
+ assert.equal(get().rows[0].chef,profiles[1]);
+ assert(get().rows[1].calendarWarning&&!get().rows[1].chef);
+ flow.delete('calendar');
+ now=Date.parse(from+'T08:00:00Z');
+ const monday=api(null,{from}).payload.days[from];
+ assert(monday.proposalLabel.includes(plan.rows[0].recipe.name)&&!monday.menu);
+ assert.equal(api({...monday,home:'1111'}).statusCode,200);
+ assert(!flow.get('dinners')[from].proposalLabel&&get().rows[0].proposal);
+ console.log('PASS cook reassignment, stale and incomplete calendar coverage, unapproved Monday proposals');
+
+ setup();
+ const recipe=flow.get('recipes')[1];
+ record(3,{menu:recipe.name,selectedRecipe:recipe.id,home:'1111'});
+ assert.equal(flow.get('dinners')[days[3]].recipeId,recipe.id);
+ const legacy={date:days[1],rev:2,menu:recipe.name,home:'0212',cook:''};
+ mealLog.push(JSON.stringify(legacy));restart();
+ const before=get().items;
+ assert(before.some(x=>x.days.includes(3)&&x.days.includes(1)));
+ assert.equal(api({...recipe,action:'recipe',name:'Nyt navn'}).statusCode,200);
+ restart();
+ assert.equal(get().rows[3].recipe.name,'Nyt navn');
+ assert.equal(get().rows[1].recipe.name,'Nyt navn');
+ assert.deepEqual(get().items,before);
+ record(3,{menu:'Frit valg',rev:1});
+ assert(!get().rows[3].recipe);
+ console.log('PASS manual recipe link, rename, shopping quantities, restart and free text');
+
+ // Model the file node exactly, including its trailing newline.
+ const logs=[[mealLog,'Indlæs madplan','ready'],[weeklyLog,'Indlæs ugeplan','weekData'],[recipeLog,'Indlæs opskrifter','recipes']];
+ for(const [log,name,key] of logs){
+  const valid=log.join('\n')+'\n';
+  run(name,{payload:valid+'{"cut":\n'+valid});assert(!flow.get(key));
+  run(name,{payload:valid+'{}'});assert(!flow.get(key));
+  run(name,{payload:valid+'{bad}'});assert(!flow.get(key));
+  log.splice(0,log.length,valid+'{"cut":');
+ }
+ restart();
+ record(3,{menu:'Ny ret',rev:2});
+ assert.equal(post('routine',{person:0,rev:1,items:[]}),200);
+ assert.equal(api({...flow.get('recipes')[1],action:'recipe',name:'Ny titel'}).statusCode,200);
+ for(const [log] of logs)log.splice(0,log.length,log.join('')+'\n');
+ restart();restart();
+ assert.equal(get().rows[3].menu,'Ny ret');
+ assert.equal(get().routines[0].rev,2);
+ assert.equal(flow.get('recipes')[1].name,'Ny titel');
+ assert.equal(get().rows[0].home,'1110');
+ console.log('PASS three interrupted journals, next append, double restart and rejection of interior damage')
+}
+reliability();
 if(process.argv.includes('--ui'))(async()=>{
  setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
  const browser=await require('playwright').chromium.launch();
@@ -575,6 +649,38 @@ if(process.argv.includes('--ui'))(async()=>{
   if(process.env.PREVIEW)await page.screenshot({path:'dist/week-'+label+'.png'})
  };
  await require('./controls.cjs')(page);
+ // Two devices change the same cell. The six remaining edits must survive.
+ await page.goto('http://127.0.0.1/familie');
+ await page.tap('#weeklyPrompt');await page.waitForSelector('.replyCell');
+ await page.tap('[data-week=later]');await page.waitForSelector('#replyTotal:text("0 / 28")');
+ await page.tap('[data-week=fill][data-n="1"]');
+ const later='2027-01-04';
+ assert.equal(post('answers',{from:later,edits:[{day:0,person:1,before:'0',value:'2'}]}),200);
+ await page.tap('[data-week=saveAnswers]');await page.waitForSelector('.changedElsewhere');
+ assert.equal(await page.locator('.changedElsewhere').getAttribute('data-reply'),'2');
+ assert.equal(await page.locator('.replyCell[data-reply="1"]').count(),6);
+ await page.evaluate(fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','utf8'));
+ await page.evaluate(()=>{
+  for(let i=0;i<12&&!familieTv.selected.closest('#weekFooter');i++)familieTv.key('Down');
+  for(let i=0;i<3&&familieTv.selected.dataset.week!=='saveAnswers';i++)familieTv.key('Right');
+  if(familieTv.selected.dataset.week!=='saveAnswers')throw Error('Remote could not reach merged answers');
+  familieTv.key('OK')
+ });
+ await saved('Svar gemt');
+ assert.equal(api(null,{from:later,weekly:'1'}).payload.rows.map(r=>r.home[1]).join(''),'2111111');
+ tick('2026-12-27T13:05:00Z');now=Date.parse(from+'T08:00:00Z');
+ await page.clock.setFixedTime(new Date(now));await page.goto('http://127.0.0.1/familie');
+ await page.waitForSelector('#weeklyPrompt');assert.match(await page.innerText('#meal'),/Forslag ·/);
+ await page.tap('#meal');
+ await page.tap('#picks button[data-val=sam]');await page.tap('[data-do=answer][data-val="1"]');
+ assert(await page.isDisabled('#picks button[data-val=sam]'));
+ assert.equal(await page.locator('#picks .active').count(),0);
+ await page.tap('#overlay .close');await page.tap('#dropDraft');
+ await page.tap('#weeklyPrompt');await page.waitForSelector('.weekDish.suggested');
+ assert.match(await page.innerText('#editorDay'),/Uge 53/);
+ console.log('PASS touch and remote conflict recovery, Monday shortcut and away cook controls');
+ setup();now=Date.parse('2026-12-27T10:00:00Z');samplePrices();
+ await page.clock.setFixedTime(new Date(now));
  await page.goto('http://127.0.0.1/familie');
  await page.waitForSelector('#weeklyPrompt');
  await snap('home');

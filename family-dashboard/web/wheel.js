@@ -27,9 +27,13 @@ function dinnerReminder(day,hour){
  if(day.home.includes('0')&&hour>=dinnerHours.attendanceHour)return 'Spiser du hjemme?';
  return label
 }
+function checkCalendar(date){
+ return calendarFailed||(['time','titles'].includes(cal.mode)&&
+  (!(Date.now()-Date.parse(cal.at)<30*3600000)||date<cal.from||date>=cal.until))
+}
 function dinnerConflict(date,i){
  if(regular[i]&&regular[i].items.some(a=>a.day===index(Date.parse(date))&&a.skip))return true;
- if(calendarFailed||!['time','titles'].includes(cal.mode)||Date.now()-Date.parse(cal.at)>30*3600000)return false;
+ if(!['time','titles'].includes(cal.mode))return false;
  const local=stamp=>{
   const p={};
   fmt.formatToParts(new Date(stamp)).forEach(v=>p[v.type]=v.value);
@@ -49,9 +53,16 @@ function cookChoices(day){
  })
 }
 function cookSuggestion(day){
+ if(checkCalendar(day.date))return;
  return cookChoices(day).filter(p=>p.home&&!p.busy).sort((a,b)=>b.weight-a.weight)[0]
 }
+const calendarNotice=document.createElement('p');
+calendarNotice.id='cookCalendar';
+calendarNotice.textContent='Tjek kalenderen, før du vælger kok. Aftalerne er muligvis ikke opdateret.';
+calendarNotice.hidden=true;
+by('cookHelp').before(calendarNotice);
 function refreshCookHelp(){
+ calendarNotice.hidden=!checkCalendar(draft.date)||draft.date<iso(today)||draft.home==='2222'||['takeaway','ude'].includes(draft.cook);
  by('cookHelp').hidden=!needsCook(draft)||draft.date<iso(today);
  if(by('cookHelp').hidden)return;
  const first=cookSuggestion(draft);
@@ -100,6 +111,7 @@ function renderWheel(){
  by('wheelResult').textContent=locked?(draft.cook?chefs[draft.cook]:'Ingen hjemme'):'Hvem laver mad?';
  by('wheelHint').textContent=locked?'Dagen er allerede afklaret.':!list.length?'Vælg en deltager ovenfor.':
   fairMode?'Færre maddage de sidste 7 dage giver større felter. I går tæller ekstra.':'Alle på hjulet har lige stor chance.';
+ if(checkCalendar(draft.date)&&!locked)by('wheelHint').textContent='Tjek kalenderen og deltagerne, før du drejer.';
  by('winnerActions').hidden=true;
  by('spin').hidden=!!locked;
  by('spin').disabled=!list.length;

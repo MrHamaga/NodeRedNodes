@@ -36,10 +36,10 @@ function weekModel(from,now){
  const today=localMoment(now).slice(0,10);
  const days=datesOf(from).map(date=>p[date]||blank(date));
  const rules=routines(),cal=flow.get("calendar"),owners=[-1,2,3,2,0,0];
- const timed=cal&&now-Date.parse(cal.at)<30*3600000?cal.events.filter(e=>e[1].length>10&&e[2].length>10&&
+ const timed=cal?cal.events.filter(e=>e[1].length>10&&e[2].length>10&&
   e[1].slice(0,10)<=days[6].date&&e[2].slice(0,10)>=from).map(e=>[owners[e[0]],localMoment(Date.parse(e[1])),localMoment(Date.parse(e[2]))]):[];
  const history=Array.from({length:7},(_,i)=>(p[dayKey(Date.parse(from)+(i-7)*dayMs)]||{}).cook);
- const list=Object.values(recipes),prefs=preferences();
+ const prefs=preferences();
  return days.map((d,i)=>{
   const skip=d.cook==="ude"||d.cook==="takeaway"||d.home==="2222";
   const portions=skip?0:d.home.split("").filter(c=>c!=="2").length;
@@ -50,11 +50,12 @@ function weekModel(from,now){
   available.sort((a,b)=>load(a)-load(b)||profiles.indexOf(a)-profiles.indexOf(b));
   const eligible=!skip&&!d.menu&&!d.poll&&d.date>=today;
   const proposal=eligible&&recipes[d.proposal]?d.proposal:0;
-  const chef=d.cook||(eligible&&available[0])||"";
+  const calendarWarning=!!cal&&(!(now-Date.parse(cal.at)<30*3600000)||d.date<cal.from||d.date>=cal.until);
+  const chef=d.cook||(eligible&&!calendarWarning&&available[0])||"";
   history.shift();history.push(chef);
-  const recipe=proposal?recipes[proposal]:recipes[d.recipeId]||list.find(r=>recipeKey(r.name)===recipeKey(d.menu));
+  const recipe=proposal?recipes[proposal]:linkedRecipe(d);
   return {date:d.date,rev:d.rev,home:d.home,cook:d.cook,menu:d.menu,poll:!!d.poll,
-    corn:preferCorn(d.home,prefs),eligible,skip,portions,busy,chef,proposal,recipe,quick:busy.some(Boolean),
+    corn:preferCorn(d.home,prefs),eligible,skip,portions,busy,calendarWarning,chef,proposal,recipe,quick:busy.some(Boolean),
     locked:!!(proposal&&d.locked),leftover:!!(recipe&&d.leftover)}
  })
 }
@@ -84,7 +85,8 @@ function publicWeek(from,rows){
 function saveDays(changes){
  if(!changes.length)return msg.req?reply(200,{saved:true}):null;
  msg.entries=changes;
- msg.payload=changes.map(encode).join("\n");
+ changes.forEach(clearAwayCook);
+ msg.payload=appendLog("meal",changes.map(encode).join("\n"));
  flow.set("pending",msg._msgid);
  return [null,msg]
 }
@@ -100,7 +102,7 @@ function autoWeek(now){
 }
 function saveWeekEntry(entry){
  if(!validSchedule(entry))return reply(400,{error:"Tjek felterne, og prøv igen."});
- flow.set("weekPending",msg._msgid);msg.weekEntry=entry;msg.payload=encode(entry);
+ flow.set("weekPending",msg._msgid);msg.weekEntry=entry;msg.payload=appendLog("week",encode(entry));
  return [null,null,null,msg]
 }
 function updateWeek(a){
@@ -134,7 +136,8 @@ function updateWeek(a){
      !["0","1","2"].includes(edit.value))return bad();
    const row=rows[edit.day],day=updated.get(row.date)||Object.assign({},p[row.date]||blank(row.date),{rev:row.rev+1});
    const i=edit.person;
-   if(day.home[i]!==edit.before||day.cook==="ude")return conflict();
+   if(day.home[i]!==edit.before||day.cook==="ude")
+    return reply(409,{error:"Svarene er ændret.",week:publicWeek(a.from,rows)});
    day.home=day.home.slice(0,i)+edit.value+day.home.slice(i+1);
    if(day.home==="2222"&&day.proposal){delete day.proposal;delete day.locked;delete day.leftover}
    updated.set(row.date,day)

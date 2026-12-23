@@ -328,8 +328,9 @@ const cookbook=(()=>{
   }
   actions.firstElementChild.disabled=selected.length<2
  }
- function choose(name){
-  by('menu').value=name;leave();
+ function choose(recipe){
+  draft.selectedRecipe=recipe.id;
+  by('menu').value=recipe.name;leave();
   toast('Tryk Gem for at bekræfte menuen')
  }
  panel.addEventListener('click',e=>{
@@ -340,7 +341,7 @@ const cookbook=(()=>{
   if(act==='import')importLink();
   if(act==='fetch')fetchLink();
   if(act==='clearPhoto'){changed=true;editing.photo='';by('dishphoto').value='';by('dishPreview').replaceChildren()}
-  if(act==='choose')choose(list.find(r=>r.id===n).name);
+  if(act==='choose')choose(list.find(r=>r.id===n));
   if(act==='more'){round=(round+3)%optionCount;show('ideas')}
   if(act==='poll')show('poll');
   if(act==='detail'){origin=mode;detail=list.find(r=>r.id===n);show('detail')}
@@ -359,7 +360,7 @@ const cookbook=(()=>{
   if(act==='vote')submit({...day,action:'vote',pollId:base.poll.id,person:voter,choice:n},()=>{
    voter=-1;show('poll');note('Stemmen er gemt')
   });
-  if(act==='winner')choose(base.poll.options[n].name);
+  if(act==='winner')choose(list.find(r=>r.id===base.poll.options[n].id)||base.poll.options[n]);
   if(act==='cancel')actions.innerHTML=button('poll','Behold')+button('confirmCancel','Ja, afbryd');
   if(act==='confirmCancel')submit({...day,action:'cancelPoll',pollId:base.poll.id},()=>{
    show('ideas');note('Afstemningen er afbrudt')

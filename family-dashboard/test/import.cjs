@@ -43,7 +43,7 @@ async function main() {
   }
   const date = '2026-02-02';
   write('familie-kalender-v1.json', JSON.stringify({version:1,mode:'titles',at:new Date().toISOString(),
-    events:[[0,date,'2026-02-03','Example']],from:date,until:'2026-02-08'}));
+    events:[[0,date,'2026-02-03','Example']],from:date,until:'2035-01-08'}));
   write('familie-madplan-v1.jsonl','');
   write('familie-opskrifter-v1.jsonl','');
   write('familie-uge-v1.jsonl','');
@@ -85,7 +85,9 @@ async function main() {
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
     assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
-    const heartbeat=await request('/puls?v=controls33');
+    assert.equal(await (await request('/puls?v=controls33')).text(),'reload');
+    assert.equal(await (await request('/puls?v=lights34')).text(),'reload');
+    const heartbeat=await request('/puls?v=meals35');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);

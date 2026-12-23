@@ -13,6 +13,15 @@ const weekPlanner=(()=>{
  let from,tab,week,answers,profile,editing=null,serialNo=0,dirty=false,loading=false;
  function prompt(){
   const target=monday+7*D;
+  let pending=0;
+  for(let t=today;t<target;t+=D)if(getDay(iso(t)).proposalLabel)pending++;
+  if(online&&ready&&pending){
+   promptButton.hidden=false;
+   promptButton.innerHTML='<b>Uge '+weekNo(monday)+' · '+pending+' forslag</b><span>Gennemgå og godkend</span>';
+   promptButton.onclick=()=>open(monday,'menus');
+   return
+  }
+  promptButton.onclick=nextWeek;
   const visible=online&&ready&&index(today)>=4&&nextAttendance&&nextAttendance.from===iso(target);
   promptButton.hidden=!visible;
   if(!visible)return;
@@ -22,7 +31,7 @@ const weekPlanner=(()=>{
   const sub=n?n+' mangler svar'+(overdue?' · Svar nu':' · Søn. kl. 12'):nextAttendance.proposed?'Gennemgå og godkend':'Plan og indkøb';
   promptButton.innerHTML='<b>Uge '+weekNo(target)+' · '+heading+'</b><span>'+sub+'</span>'
  }
- promptButton.onclick=()=>open(monday+7*D,nextAttendance.proposed?'menus':!nextAttendance.open?'shop':nextAttendance.missing.some(Boolean)?'answers':'menus');
+ const nextWeek=()=>open(monday+7*D,nextAttendance.proposed?'menus':!nextAttendance.open?'shop':nextAttendance.missing.some(Boolean)?'answers':'menus');
  by('weeklyOpen').onclick=()=>open(start(),'answers');
  by('tasteOpen').onclick=()=>open(start(),'taste');
  by('routineOpen').onclick=()=>open(start(),'routine');
@@ -85,7 +94,9 @@ const weekPlanner=(()=>{
    saving=false;
    if(status!==200){
     const text=res.error||'Kunne ikke gemme. Tjek forbindelsen.';
-    if(status===409){
+    if(status===409&&op==='answers'&&res.week?.from===week.from){
+     mergeAnswers(res.week,params.edits)
+    }else if(status===409){
      note(text);
      confirmDiscard(dirty,()=>{
       dirty=false;editing=null;if(returnTo)tab=returnTo;refresh(text)
@@ -141,6 +152,25 @@ const weekPlanner=(()=>{
   updateAnswers();
   if(by('weekAlert').textContent)note(dirty?'Afslut med Gem svar.':'Ingen ændringer.')
  }
+ function mergeAnswers(latest,edits){
+  week=latest;draw();
+  let conflicts=0;
+  for(const {day,person:i,before,value} of edits){
+   const row=week.rows[day],current=row.home[i];
+   if(row.cook!=='ude'&&current===before){
+    const s=answers[day];
+    answers[day]=s.slice(0,i)+value+s.slice(i+1)
+   }else if(row.cook==='ude'||current!==value){
+    const cell=body.querySelector('.replyCell[data-n="'+(day*4+i)+'"]');
+    cell.classList.add('changedElsewhere');
+    cell.setAttribute('aria-description','Svar fra en anden enhed');
+    conflicts++
+   }
+  }
+  updateAnswers();
+  note((conflicts?'Markerede svar er ændret på en anden enhed. ':'')+
+   (dirty?'Tjek svarene, og tryk Gem svar igen.':conflicts?'Tryk for at ændre dem.':'Svarene er allerede gemt.'))
+ }
  function saveAnswers(){
   const edits=[];
   answers.forEach((s,day)=>[...s].forEach((value,i)=>{
@@ -158,7 +188,7 @@ const weekPlanner=(()=>{
   const blocked=week.rows.some(r=>r.proposal&&(r.blocked.length||r.orphan));
   const mode={balance:'Variation',saving:'Billig mad',green:'Vegetar og fisk'}[week.strategy.mode];
   body.innerHTML='<div class="strategyBar"><div><b>'+mode+' · '+week.strategy.minutes+' min. på travle dage</b><small>Ugeforslag søndag kl. 14. Lås de retter, du vil beholde.</small></div>'+btn('settings','Indstillinger')+'</div>'+
-   marketBar()+(blocked?'<p class="weekWarning">Tjek de markerede forslag før godkendelse.</p>':'')+
+   marketBar()+(week.rows.some(r=>r.calendarWarning&&r.eligible)?'<p class="weekWarning">Tjek kalenderen. Dage uden aktuelle oplysninger får ingen automatisk kok.</p>':'')+(blocked?'<p class="weekWarning">Tjek de markerede forslag før godkendelse.</p>':'')+
    week.rows.map((r,i)=>{
     const name=r.cook==='takeaway'?'Takeaway':r.cook==='ude'?'Spise ude':r.skip?'Ingen hjemme':r.poll?'Afstemning i gang':
      r.menu||r.proposal&&(r.leftover?'Rester · ':'')+r.recipe.name||'Ingen ret';
@@ -166,7 +196,7 @@ const weekPlanner=(()=>{
     const conflict=r.busy[people.indexOf(cook)];
     const pending=missing(r);
     const status=r.skip?'':(cook?esc(chefs[cook])+(conflict?' · Aftale!':''):'Ingen kok')+' · '+r.portions+' pers.'+(r.recipe&&!r.leftover?' · '+r.recipe.minutes+' min':'');
-    const notes=[r.eligible&&!r.proposal&&week.preferences.some((p,j)=>r.home[j]!=='2'&&p.avoid)?'Tjek madpræferencer, hvis der mangler forslag':'',r.blocked.length?'Undgå · '+r.blocked.map(who).join(', '):'',r.skipBread&&r.skipBread.length?'Uden brød til '+r.skipBread.map(who).join(', '):'',r.orphan?'Mangler rester fra dagen før':'',planningNotes(r,i),!r.skip&&pending.length?'Uvist · '+esc(pending.join(', ')):''].filter(Boolean).join(' — ');
+    const notes=[r.calendarWarning&&!r.skip?'Tjek kalenderen':'',r.eligible&&!r.proposal&&week.preferences.some((p,j)=>r.home[j]!=='2'&&p.avoid)?'Tjek madpræferencer, hvis der mangler forslag':'',r.blocked.length?'Undgå · '+r.blocked.map(who).join(', '):'',r.skipBread&&r.skipBread.length?'Uden brød til '+r.skipBread.map(who).join(', '):'',r.orphan?'Mangler rester fra dagen før':'',planningNotes(r,i),!r.skip&&pending.length?'Uvist · '+esc(pending.join(', ')):''].filter(Boolean).join(' — ');
     return '<div class="weekDish'+(r.proposal?' suggested':'')+'"><div class="weekDate"><b>'+short[i]+'</b><span>'+compact(r.date)+'</span></div>'+
      '<div><strong>'+esc(name)+'</strong><span>'+status+'</span>'+
      (r.recipe&&!r.skip?'<span class="reasons">'+nutritionText(r.nutrition)+'</span>':'')+

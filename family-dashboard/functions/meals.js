@@ -10,6 +10,15 @@ function valid(a){return a&&dateOK(a.date)&&Number.isSafeInteger(a.rev)&&a.rev>=
  typeof a.home==="string"&&/^[012]{4}$/.test(a.home)}
 const p=flow.get("dinners")||{};
 const recipes=flow.get("recipes");
+function linkedRecipe(day){
+ if(!recipes||!day.menu)return;
+ if(day.recipeId)return recipes[day.recipeId];
+ const key=recipeKey(day.menu),list=Object.values(recipes);
+ const match=list.find(r=>recipeKey(r.name)===key);
+ if(match)return match;
+ const old=list.filter(r=>r.oldNames&&r.oldNames.includes(key));
+ if(old.length===1)return old[0]
+}
 // @weekly
 if(!msg.req){
  if(msg.topic==="weekly-clock")return autoWeek(Date.now());
@@ -22,6 +31,14 @@ if(!/^__NETWORK__\d{1,3}$/.test(ip)||h.host!=="__HOST__"||h["x-familie"]!=="1"||
 if(!flow.get("ready"))return reply(503,{error:"Madplanen er ikke klar"});
 function unavailable(){return reply(503,{error:"Opskrifterne er ikke klar"})}
 function conflict(){return reply(409,{error:"Planen er ændret. Tjek den og prøv igen."})}
+function appendLog(key,text){
+ const prefix=flow.get(key+"Prefix")||"";
+ flow.set(key+"Prefix","");
+ return prefix+text
+}
+function clearAwayCook(day){
+ if(day.home[profiles.indexOf(day.cook)]==="2")day.cook=""
+}
 function encode(item){
  return JSON.stringify(item).replace(/[^\x20-\x7e]/g,c=>"\\u"+("0000"+c.charCodeAt(0).toString(16)).slice(-4))
 }
@@ -58,14 +75,20 @@ if(r.method==="GET"){
   const last=new Map();
   for(const date of Object.keys(p)){
    if(date>=from||!p[date].menu)continue;
-   const key=recipeKey(p[date].menu);
+   const key=recipeKey((linkedRecipe(p[date])||{}).name||p[date].menu);
    if(!last.has(key)||last.get(key)<date)last.set(key,date)
   }
   return reply(200,{preferences:preferences(),recipes:Object.values(recipes).map(item=>
    Object.assign({},item,{nutrition:nutritionFor(item,false).serving,last:last.get(recipeKey(item.name))||""}))})
  }
  let days={};let start=Date.parse(from+"T00:00:00Z");
- for(let i=0;i<7;i++){let k=new Date(start+i*86400000).toISOString().slice(0,10);if(p[k])days[k]=p[k]}
+ for(let i=0;i<7;i++){
+  const k=dayKey(start+i*dayMs);
+  if(!p[k])continue;
+  const day=p[k],proposal=recipes&&recipes[day.proposal];
+  days[k]=proposal&&!day.menu&&day.home!=="2222"&&!day.poll&&day.cook!=="ude"&&day.cook!=="takeaway"?
+   {...day,proposalLabel:"Forslag · "+(day.leftover?"Rester · ":"")+proposal.name}:day
+ }
  if(ip==="__DISPLAY__")node.status({fill:"green",shape:"dot",text:"Display · "+new Date().toISOString()});
  // Before the requested week, only cook IDs are needed for rotation.
  const previous=Array.from({length:7},(_,i)=>{
@@ -99,7 +122,9 @@ if(a.action==="recipe"){
  if(Object.values(recipes).some(x=>x.id!==id&&recipeKey(x.name)===recipeKey(name)))
   return reply(409,{error:"Der findes allerede en ret med det navn"});
  item.name=name.trim();item.rev++;
- msg.recipe=item;msg.payload=encode(item);flow.set("recipePending",msg._msgid);
+ msg.recipe=item;msg.payload=appendLog("recipe",encode(item));
+ rememberNames(item,recipes[id]);
+ flow.set("recipePending",msg._msgid);
  return [null,null,msg]
 }
 if(flow.get("pending"))return reply(503,{error:"Vent et øjeblik, og prøv igen"});
@@ -141,13 +166,22 @@ if(a.action==="vote"){
   if(a.action||!valid(a))return reply(400,{error:"Tjek dato og felter"});
   value.cook=a.cook;value.home=a.home;value.menu=a.menu.trim();
   if(day.menu!==value.menu){delete value.recipeId;delete value.leftover}
+  if(value.menu&&(!value.recipeId||a.selectedRecipe)){
+   const selected=a.selectedRecipe;
+   if(selected&&!recipes)return unavailable();
+   const recipe=selected&&Number.isSafeInteger(selected)?recipes[selected]:linkedRecipe(value);
+   if(selected&&(!recipe||recipe.id!==selected||recipeKey(recipe.name)!==recipeKey(value.menu)))
+    return reply(400,{error:"Opskriften er ændret. Vælg den igen."});
+   if(recipe)value.recipeId=recipe.id
+  }
   if(value.menu||value.cook==="takeaway"||value.cook==="ude")delete value.poll;
  }
 }
+clearAwayCook(value);
 if(value.menu||value.poll||value.cook==="takeaway"||value.cook==="ude"||value.home==="2222")delete value.proposal;
 if(!value.proposal)delete value.locked;
 if(!value.proposal&&!value.recipeId)delete value.leftover;
 flow.set("pending",msg._msgid);
 msg.entry=value;
-msg.payload=encode(value);
+msg.payload=appendLog("meal",encode(value));
 return [null,msg];

@@ -62,7 +62,7 @@ function replyToday(i,answer){
   saving=false;
   if(status===200&&r.day&&r.day.date===day.date){
    if(day.date===iso(today))data[day.date]=r.day;
-   toast(chefs[people[i]]+' · '+states[+value]);
+   toast(chefs[people[i]]+' · '+states[+value]+(day.cook===people[i]&&!r.day.cook?' · Vælg ny kok':''));
   }else{
    connect(false);
    toast(status===409?'Planen er ændret. Tjek den og svar igen.':r.error||'Svar ikke bekræftet. Tjek forbindelsen.')
@@ -73,7 +73,7 @@ function replyToday(i,answer){
 function renderSupper(a,who){
  renderMembers(a);
  const title=!ready?'Henter plan…':!a.cook?(a.home==='2222'?'Ingen spiser hjemme':'Hvem laver mad?'):who>=0?chefs[a.cook]+' laver mad':chefs[a.cook];
- const menu=a.menu?'<small class="cut dish">'+esc(a.menu)+'</small>':'';
+ const menu=a.menu||a.proposalLabel?'<small class="cut dish">'+esc(a.menu||a.proposalLabel)+'</small>':'';
  const summary=!online?'Afventer forbindelse':diners(a).replace('Ubesvaret','4 mangler svar').replace(' ?',' mangler svar');
  by('meal').innerHTML=(who>=0?avatar(who,'mid'):food)+'<span class="grow"><span class="label">Aftensmad i dag</span><strong class="cut">'+title+'</strong>'+menu+'<small class="cut">'+summary+'</small></span>'+arrow;
  by('todayWheel').hidden=!needsCook(a);
@@ -82,7 +82,7 @@ function renderSupper(a,who){
  const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online;
  t.disabled=!known;
  t.classList.toggle('missing',needsCook(next));
- t.textContent='I morgen · '+(!known?'Afventer madplan':next.poll?'Afstemning i gang':!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:''))
+ t.textContent='I morgen · '+(!known?'Afventer madplan':next.poll?'Afstemning i gang':next.proposalLabel||(!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:'')))
 }
 function render(){
  const base=start();
@@ -111,7 +111,7 @@ function render(){
     const t=base+i*D,day=new Date(t),j=people.indexOf(a.cook),mine=person>=0&&j===person;
     const icon=needsCook(a)?missingCook:j>=0?avatar(j,'sm'):'';
     if(a.poll)a=Object.assign({},a,{menu:'Afstemning i gang'});
-    return '<button class="row '+((person>=0?mine:t===today)?'focus':'')+'" data-do="edit" data-val="'+i+'"><span class="when">'+short[i]+'<small>'+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'</small></span><span class="chef flex '+(!a.cook?'empty':'')+'">'+icon+(mine?'Din tur':chefs[a.cook])+'</span><span class="menu cut grow">'+esc(a.menu||'—')+'</span><span class="meta">'+(person>=0?states[+a.home[person]]:diners(a))+'</span>'+arrow+'</button>'
+    return '<button class="row '+((person>=0?mine:t===today)?'focus':'')+'" data-do="edit" data-val="'+i+'"><span class="when">'+short[i]+'<small>'+day.getUTCDate()+'/'+(day.getUTCMonth()+1)+'</small></span><span class="chef flex '+(!a.cook?'empty':'')+'">'+icon+(mine?'Din tur':chefs[a.cook])+'</span><span class="menu cut grow">'+esc(a.menu||a.proposalLabel||'—')+'</span><span class="meta">'+(person>=0?states[+a.home[person]]:diners(a))+'</span>'+arrow+'</button>'
    }).join('');
    if(person>=0&&regular[person])for(const entry of regular[person].items){
     const row=by('rows').children[entry.day],note=document.createElement('small');
@@ -148,9 +148,12 @@ function readPlan(){
   checkWheelRequest()
  },b)
 }
+by('menu').addEventListener('input',()=>{if(draft)delete draft.selectedRecipe});
 function drawOptions(){
+ const cook=people.indexOf(draft.cook);
+ if(cook>=0&&draft.home[cook]==='2'){draft.cook='';toast('Kokken er ude · Vælg en ny')}
  refreshCookHelp();
- const choose=(k,i)=>'<button data-do="cook" data-val="'+k+'" class="'+(i>=0?'pick':'opt')+(draft.cook===k?' active':'')+'" aria-pressed="'+(draft.cook===k)+'">'+(i>=0?avatar(i,'sm'):'')+chefs[k]+'</button>';
+ const choose=(k,i)=>'<button '+(draft.home[i]==='2'?'disabled ':'')+'data-do="cook" data-val="'+k+'" class="'+(i>=0?'pick':'opt')+(draft.cook===k?' active':'')+'" aria-pressed="'+(draft.cook===k)+'">'+(i>=0?avatar(i,'sm'):'')+chefs[k]+'</button>';
  by('picks').innerHTML=people.map(choose).join('');by('others').innerHTML=['','takeaway','ude'].map(k=>choose(k,-1)).join('');
  by('attendance').innerHTML=people.map((k,i)=>'<button class="answer a'+draft.home[i]+'" data-do="answer" data-val="'+i+'"><b>'+chefs[k]+'</b> <span>'+states[+draft.home[i]]+'</span></button>').join('');
 }
@@ -159,6 +162,7 @@ function edit(i){
  if(!ready||!online){toast('Venter på forbindelse til madplanen');readPlan();return}
  let t=start()+i*D;draft=Object.assign({},getDay(iso(t)));
  originalMeal={...draft};cookbook.begin();
+ by('menu').placeholder=draft.proposalLabel||'Skriv en ret';
  by('editorDay').textContent=desc(t);by('menu').value=draft.menu;by('error').textContent='';by('save').disabled=false;
  drawOptions();by('overlay').hidden=false;document.body.style.overflow='hidden';document.querySelector('.sheet').scrollTop=0;by('notice').hidden=true
 }
@@ -190,7 +194,7 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=controls33&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=meals35&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();

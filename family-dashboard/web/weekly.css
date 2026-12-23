@@ -21,6 +21,7 @@
 .replyGrid>strong,.weekDate{align-self:center}
 .replyHead,.weekDate{display:grid;gap:2px;min-width:0}
 .weekDate span,#weekly small{font-size:13px;font-weight:400;color:#3e6059}
+#overlay #weekly .replyCell.changedElsewhere{outline:3px dashed #c66217;outline-offset:-4px}
 #overlay #weekly .replyCell{background:#f8edcf;border-color:#eddbac;color:#604016;display:grid;align-content:center;gap:2px}
 #overlay #weekly [data-reply="1"]{background:#d6eddf;border-color:#a1cdb3;color:#144834}
 #overlay #weekly [data-reply="2"]{background:#e5e9ef;border-color:#cdd5df;color:#485365}
