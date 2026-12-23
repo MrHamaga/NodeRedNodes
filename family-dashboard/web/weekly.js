@@ -9,8 +9,8 @@ const weekPlanner=(()=>{
  const who=i=>esc(chefs[people[i]]);
  const label=a=>esc(a.name)+(a.start?' · '+a.start+(a.end?'–'+a.end:''):'');
  const missing=row=>people.map((k,i)=>row.home[i]==='0'?chefs[k]:'').filter(Boolean);
- let byStore=true,remainingOnly=false,marketBack='shop';
- let from,tab,week,answers,profile,editing=null,serialNo=0,dirty=false,confirmClose=false,loading=false;
+ let byStore=true,remainingOnly=false,marketBack='shop',shopBack='shop';
+ let from,tab,week,answers,profile,editing=null,serialNo=0,dirty=false,loading=false;
  function prompt(){
   const target=monday+7*D;
   const visible=online&&ready&&index(today)>=4&&nextAttendance&&nextAttendance.from===iso(target);
@@ -29,18 +29,29 @@ const weekPlanner=(()=>{
  function open(base,page){
   if(draft||saving||weekOpen())return;
   byStore=true;remainingOnly=false;
-  from=base;profile=person>=0?person:0;tab=page;week=null;editing=null;dirty=false;confirmClose=false;
+  from=base;profile=person>=0?person:0;tab=page;week=null;editing=null;dirty=false;
   by('overlay').hidden=false;by('mealEdit').hidden=true;panel.hidden=false;document.body.style.overflow='hidden';
   body.replaceChildren();actions.replaceChildren();sheet.scrollTop=0;refresh()
  }
- function close(){
+ function parentTab(){
+  if(tab==='staple'||tab==='line')return shopBack;
+  if(tab==='market')return marketBack;
+  if(tab==='budget'||tab==='pantry')return 'shop';
+  if(tab==='settings')return 'menus';
+  if(tab==='routine'&&editing!==null)return 'routine'
+ }
+ function cancelForm(){
+  confirmDiscard(dirty,()=>{
+   tab=parentTab()||tab;dirty=false;editing=null;sheet.scrollTop=0;draw()
+  })
+ }
+ function close(exit){
   if(saving)return;
-  if(dirty&&!confirmClose){
-   confirmClose=true;note('Ikke gemt. Luk igen for at kassere ændringerne.');
-   sheet.scrollTop=0;return
-  }
-  serialNo++;panel.hidden=true;by('mealEdit').hidden=false;by('overlay').hidden=true;
-  document.body.style.overflow='';clock();readPlan();autoHome()
+  if(!exit&&parentTab())return cancelForm();
+  confirmDiscard(dirty,()=>{
+   serialNo++;panel.hidden=true;by('mealEdit').hidden=false;by('overlay').hidden=true;
+   document.body.style.overflow='';clock();readPlan();autoHome()
+  })
  }
  function title(){
   by('editorDay').textContent=tab==='taste'?'Madpræferencer':tab==='settings'?'Planlægning':tab==='routine'?'Faste aftaler':'Uge '+weekNo(from)+' · '+compact(from)+' – '+compact(from+6*D);
@@ -74,22 +85,27 @@ const weekPlanner=(()=>{
    saving=false;
    if(status!==200){
     const text=res.error||'Kunne ikke gemme. Tjek forbindelsen.';
-    if(status===409){dirty=false;editing=null;if(returnTo)tab=returnTo;refresh(text)}
+    if(status===409){
+     note(text);
+     confirmDiscard(dirty,()=>{
+      dirty=false;editing=null;if(returnTo)tab=returnTo;refresh(text)
+     },'En anden enhed har ændret planen. Kassér dine ændringer og hent planen igen?')
+    }
     else note(text);
     sheet.scrollTop=0;return
    }
-   dirty=false;confirmClose=false;editing=null;
+   dirty=false;editing=null;
    if(returnTo){tab=returnTo;sheet.scrollTop=0}
    refresh(success);readPlan()
   })
  }
  function draw(){
-  title();actions.replaceChildren();note('');confirmClose=false;
+  title();actions.replaceChildren();note('');
   ({answers:attendance,menus:menus,shop:shop,pantry,staple:stapleForm,budget,market,line:editLine,routine:routines,taste:preferences,settings:settings})[tab]()
  }
  function attendance(){
   answers=week.rows.map(r=>r.home);
-  body.innerHTML='<p class="weekLead">Svar senest søndag kl. 12. Tryk på et felt for at skifte svar. <b>Resten hjemme</b> springer faste aftaler over. Svar særskilt for de dage.</p>'+
+  body.innerHTML='<p class="weekLead">Svar senest søndag kl. 12. Tryk for at skifte svar. Afslut med Gem svar. <b>Resten hjemme</b> springer faste aftaler over. Svar særskilt for de dage.</p>'+
    '<div class="replyGrid"><strong id="replyTotal"></strong>'+
    people.map((k,i)=>'<div class="replyHead"><b class="cut">'+who(i)+'</b>'+btn('fill','Resten hjemme',i)+'</div>').join('')+
    week.rows.map((r,d)=>'<div class="weekDate"><b>'+short[d]+'</b><span>'+compact(r.date)+'</span></div>'+
@@ -112,7 +128,7 @@ const weekPlanner=(()=>{
    if(!away){total++;if(v!=='0')count++}
   }
   by('replyTotal').textContent=count+' / '+total;
-  dirty=answers.some((s,i)=>s!==week.rows[i].home);confirmClose=false;
+  dirty=answers.some((s,i)=>s!==week.rows[i].home);
   actions.firstElementChild.disabled=!dirty;
   for(const b of body.querySelectorAll('[data-week=fill]'))b.disabled=!answers.some((s,i)=>fillable(i,+b.dataset.n))
  }
@@ -122,7 +138,8 @@ const weekPlanner=(()=>{
    if(week.rows[d].cook==='ude'||(fill?!fillable(d,i):4*d+i!==n))return s;
    return s.slice(0,i)+(fill?'1':String((Number(s[i])+1)%3))+s.slice(i+1)
   });
-  updateAnswers();note(dirty?'Tryk Gem svar, når du er klar.':'')
+  updateAnswers();
+  if(by('weekAlert').textContent)note(dirty?'Afslut med Gem svar.':'Ingen ændringer.')
  }
  function saveAnswers(){
   const edits=[];
@@ -312,7 +329,7 @@ const weekPlanner=(()=>{
  }
  function shopForm(html,save,remove=false){
   body.innerHTML='<div id="planForm">'+html+'</div>';
-  by('planForm').oninput=()=>{dirty=true;confirmClose=false};
+  by('planForm').oninput=()=>{dirty=true};
   actions.innerHTML=(remove?btn('deleteStaple','Fjern'):'')+btn('shopCancel','Annuller')+btn(save,'Gem','','weekPrimary')
  }
  function budget(){
@@ -385,9 +402,10 @@ const weekPlanner=(()=>{
    if(!trip.value||!trip.checkValidity())return note('Vælg en dag i ugen eller ugen før.');
    write('market',{rev:s.rev,trip:trip.value,stores:by('tripStores').value.split(','),deals:by('tripDeals').value==='yes'},'Indkøbsdag og tilbud gemt',marketBack)
   }
+  if(['addStaple','editStaple','editLine'].includes(act))shopBack=tab;
   if(act==='addStaple'||act==='editStaple')openForm('staple',act==='addStaple'?-1:n);
   if(act==='editLine')openForm('line',n);
-  if(act==='shopCancel'){dirty=false;openForm(tab==='market'?marketBack:tab==='staple'?'pantry':'shop',null)}
+  if(act==='shopCancel')cancelForm()
   if(act==='need')write('need',{id:s.staples[n].id,pantryRev:s.pantryRev},'Vare tilføjet');
   if(act==='deleteStaple'){b.dataset.week='removeStaple';b.textContent='Fjern fra alle uger?'}
   if(act==='removeStaple')write('deleteStaple',{id:s.staples[editing].id,rev:s.pantryRev},'Basisvare fjernet','pantry');
@@ -437,7 +455,7 @@ const weekPlanner=(()=>{
   }
  }
  function watchForm(){
-  by('planForm').oninput=()=>{dirty=true;confirmClose=false};
+  by('planForm').oninput=()=>{dirty=true};
   actions.innerHTML=btn('discard','Annuller')+btn(tab==='taste'?'saveTaste':'saveSettings','Gem','','weekPrimary')
  }
  function preferences(){
@@ -482,7 +500,7 @@ const weekPlanner=(()=>{
   by('activityDay').value=entry.day;by('activityName').value=entry.name;
   by('activityStart').value=entry.start;by('activityEnd').value=entry.end;
   by('activitySkip').value=entry.skip?'yes':'no';
-  by('routineForm').oninput=()=>{dirty=true;confirmClose=false};
+  by('routineForm').oninput=()=>{dirty=true};
   actions.innerHTML=(entries[editing]?btn('remove','Fjern'):'')+btn('cancelEdit','Annuller')+btn('saveRoutine','Gem aftale','','weekPrimary')
  }
  function saveRoutine(remove){
@@ -515,7 +533,7 @@ const weekPlanner=(()=>{
   }
   if(act==='answer'||act==='fill')answer(n,act==='fill');
   if(act==='saveAnswers')saveAnswers();
-  if(act==='discard'){dirty=false;if(tab==='settings')tab='menus';draw()}
+  if(act==='discard')cancelForm()
   if(act==='saveTaste')write('taste',{person:profile,rev:week.preferences[profile].rev,likes:by('likes').value.trim(),
    focus:by('tasteFocus').value,wheat:by('tasteWheat').value==='less',
    dislikes:by('dislikes').value.trim(),avoid:by('avoid').value.trim()},'Madpræferencer gemt');
@@ -531,7 +549,7 @@ const weekPlanner=(()=>{
   if(act==='check'){const item=week.items[n];write('check',{id:item.id,done:!item.done},'')}
   if(act==='copy')copyList();
   if(act==='edit'||act==='add'){editing=act==='add'?week.routines[profile].items.length:n;draw()}
-  if(act==='cancelEdit'){editing=null;dirty=false;draw()}
+  if(act==='cancelEdit')cancelForm()
   if(act==='saveRoutine')saveRoutine(false);
   if(act==='remove'){b.textContent='Bekræft fjernelse';b.dataset.week='confirmRemove'}
   if(act==='confirmRemove')saveRoutine(true)

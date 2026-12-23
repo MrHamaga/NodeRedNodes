@@ -552,7 +552,7 @@ if(process.argv.includes('--ui'))(async()=>{
  const browser=await require('playwright').chromium.launch();
  const errors=[];
  try{
- const page=await browser.newPage({viewport:{width:1024,height:600},timezoneId:'Europe/Copenhagen'});
+ const page=await browser.newPage({hasTouch:true,viewport:{width:1024,height:600},timezoneId:'Europe/Copenhagen'});
  page.setDefaultTimeout(5000);
  page.on('pageerror',err=>errors.push(String(err)));
  await page.clock.setFixedTime(new Date(now));
@@ -574,6 +574,7 @@ if(process.argv.includes('--ui'))(async()=>{
   assert(await page.evaluate(()=>{const s=document.querySelector('#overlay .sheet');return s.scrollWidth<=s.clientWidth+1}));
   if(process.env.PREVIEW)await page.screenshot({path:'dist/week-'+label+'.png'})
  };
+ await require('./controls.cjs')(page);
  await page.goto('http://127.0.0.1/familie');
  await page.waitForSelector('#weeklyPrompt');
  await snap('home');

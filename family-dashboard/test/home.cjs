@@ -105,13 +105,13 @@ const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TIT
   const metrics=await page.evaluate(()=>{
    const box=s=>document.querySelector(s).getBoundingClientRect();
    const overlap=(a,b)=>box(a).bottom>box(b).top+1;
-   return {photo:box('.hero').height,overflow:document.documentElement.scrollWidth>innerWidth,overlap:overlap('#nextEvent','.people')||overlap('.people','.week')||overlap('#tomorrow','.week'),height:document.documentElement.scrollHeight,
+   return {photo:box('.hero').height,overflow:document.documentElement.scrollWidth>innerWidth,overlap:(innerWidth>740?overlap('#nextEvent','.people'):overlap('#tomorrow','.people')||overlap('.week','#nextEvent')||box('.member:last-child .replies').bottom>innerHeight+1)||overlap('.people','.week')||overlap('#tomorrow','.week'),height:document.documentElement.scrollHeight,
    clipped:[...document.querySelectorAll('.replies button,.member .who,#meal small,#tomorrow')].filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)}
   });
   console.log(width,JSON.stringify(metrics));
-  // Grå sizes the mobile harbour by width, with a 210px minimum.
+  // Keep attendance above the fold on phones; preserve the landscape frame.
   if(width>=741) assert(metrics.photo>height*.48);
-  else assert(Math.abs(metrics.photo-Math.max(210,Math.min(width*.63,340)))<1);
+  else assert(metrics.photo>=132&&metrics.photo<=200);
   if(process.env.PREVIEW&&[1024,390,800].includes(width))await page.screenshot({path:'dist/home-'+width+'.png',fullPage:true});
   if(metrics.overflow||metrics.overlap||metrics.clipped.length||width>=741&&metrics.height>height+1)errors.push('layout '+width)
  }

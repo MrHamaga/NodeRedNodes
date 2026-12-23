@@ -154,32 +154,43 @@ function drawOptions(){
  by('picks').innerHTML=people.map(choose).join('');by('others').innerHTML=['','takeaway','ude'].map(k=>choose(k,-1)).join('');
  by('attendance').innerHTML=people.map((k,i)=>'<button class="answer a'+draft.home[i]+'" data-do="answer" data-val="'+i+'"><b>'+chefs[k]+'</b> <span>'+states[+draft.home[i]]+'</span></button>').join('');
 }
+let originalMeal;
 function edit(i){
  if(!ready||!online){toast('Venter på forbindelse til madplanen');readPlan();return}
  let t=start()+i*D;draft=Object.assign({},getDay(iso(t)));
- cookbook.begin();
+ originalMeal={...draft};cookbook.begin();
  by('editorDay').textContent=desc(t);by('menu').value=draft.menu;by('error').textContent='';by('save').disabled=false;
  drawOptions();by('overlay').hidden=false;document.body.style.overflow='hidden';document.querySelector('.sheet').scrollTop=0;by('notice').hidden=true
 }
-function closeSheet(){
- if(weekOpen()){weekPlanner.close();return}
- if(!by('book').hidden){cookbook.back();return}
- if(!by('wheel').hidden){leaveWheel();return}
+function finishMeal(){
  by('overlay').hidden=true;document.body.style.overflow='';draft=null;clock();readPlan()
+}
+function closeSheet(exit=false){
+ if(saving||discardOpen())return;
+ if(weekOpen()){weekPlanner.close(exit);return}
+ if(!draft)return;
+ if(!exit&&!by('book').hidden){cookbook.back();return}
+ if(!exit&&!by('wheel').hidden){leaveWheel();return}
+ const changed=draft.cook!==originalMeal.cook||draft.home!==originalMeal.home||by('menu').value.trim()!==originalMeal.menu;
+ confirmDiscard(changed||cookbook.dirty(),()=>{
+  if(!by('book').hidden)cookbook.leave();
+  if(!by('wheel').hidden)leaveWheel();
+  finishMeal()
+ })
 }
 function save(){
  if(!draft||saving||by('save').disabled)return;
  draft.menu=by('menu').value.trim();saving=true;serial++;by('save').disabled=true;by('save').textContent='Gemmer…';
  request(draft,(status,r)=>{
    saving=false;by('save').disabled=false;by('save').textContent='Gem';
-   if(status===200&&r.day){data[r.day.date]=r.day;render();closeSheet();toast('Madplan gemt');return}
+   if(status===200&&r.day){data[r.day.date]=r.day;render();finishMeal();toast('Madplan gemt');return}
    if(status===409){by('save').disabled=true;readPlan()}
    by('error').textContent=r.error||'Kunne ikke bekræfte ændringen. Tjek forbindelsen.';if(!status)connect(false);
  })
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=nutrition32&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=controls33&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();
@@ -201,7 +212,7 @@ document.addEventListener('click',e=>{
  if(a==='next'||a==='prev'||a==='reset')show('plan',person,a==='reset'?0:Math.min(260,Math.max(-260,offset+(a==='next'?1:-1))));
  if(a==='edit'||a==='today')edit(a==='today'?0:+v);
  if((a==='today'||a==='tomorrow')&&draft&&draft.poll)cookbook.open('poll');
- if(a==='cancel')closeSheet();
+ if(a==='cancel')closeSheet(true);
  if(a==='cook'){draft.cook=v;drawOptions()}
  if(a==='answer'){const j=+v;draft.home=draft.home.slice(0,j)+((+draft.home[j]+1)%3)+draft.home.slice(j+1);drawOptions()}
  if(a==='save')save();

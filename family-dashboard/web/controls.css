@@ -1,0 +1,60 @@
+/* Keep the actions and the selected field visible together. */
+#overlay .sheet,#sound {scroll-padding-block:12px 78px}
+#overlay .sheet:has(#weekAlert:not(:empty)) {scroll-padding-top:62px}
+#weekly:has(.replyGrid) #weekAlert:not(:empty) {position:static}
+#overlay .nutritionBox summary {min-height:44px;padding-block:9px;line-height:1.35}
+#overlay .nutritionBox {scroll-margin-block:12px}
+#overlay .recipeRow {min-height:48px}
+#sound .sTop button,#sound .sLevel button {min-height:44px}
+[data-layout=gray] .nav #radioOpen.paused:after {right:0}
+#discardDialog {width:min(390px,92vw);border:0;border-radius:20px;padding:24px;color:#143f36;background:#faf9f2;box-shadow:0 12px 48px #132f3744}
+#discardDialog::backdrop {background:#0b252ebb}
+#discardDialog h2 {margin:0;font-size:23px}
+#discardDialog p {margin:12px 0 22px;line-height:1.4;font-size:17px}
+#discardDialog button {border-radius:12px;min-height:48px;padding:8px 18px;font-size:17px;font-weight:600}
+#keepDraft {background:#154f4a;color:white}
+#dropDraft {margin-left:10px;background:#f4dfd9;color:#85251d}
+body.tvForm #tv-cursor {visibility:hidden!important}
+body.tvForm .tvSelected,body.tvForm .tvSelected:focus {
+ outline:4px solid #ffdc65!important;outline-offset:-3px;
+ box-shadow:0 0 0 2px #142733,inset 0 0 0 5px #142733!important;
+}
+body.tvForm #overlay .sheet:has(#weekly:not([hidden])) {scroll-padding-bottom:72px}
+body.tvForm #planForm label {margin:7px 0}
+body.tvForm #planForm {padding:4px 0}
+body.tvForm #planForm p {margin:6px 0}
+@media(min-width:900px){
+ body.tvForm #planForm:has(#tasteFocus) {
+  display:grid;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px
+ }
+ body.tvForm #planForm:has(#tasteFocus) :is(h2,p,label:has(#avoid)) {grid-column:1/-1}
+}
+#home .dinnerLinks #tomorrow {
+ white-space:normal;overflow-wrap:anywhere;line-height:1.16;display:-webkit-box;
+ -webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:44px;
+}
+@media(max-width:740px){
+ /* Keep attendance directly below dinner, ahead of the agenda. */
+ html[data-theme] body #home {
+  --photo-height:clamp(132px,21svh,200px);
+  grid-template-areas:"photo" "dinner" "people" "week" "agenda";
+  grid-template-rows:var(--photo-height) auto auto 84px 1fr
+ }
+ html body #home:has(.hero.hasPlayer) {--photo-height:clamp(212px,27svh,245px)}
+ html body #home:has(#weeklyPrompt:not([hidden])) {--photo-height:190px}
+ html body #home:has(.hero.hasPlayer #weeklyPrompt:not([hidden])) {--photo-height:250px}
+ html[data-layout=gray] body #home {grid-template-rows:var(--photo-height) auto auto 61px 1fr}
+ html[data-theme=winamp] body #home {grid-template-rows:auto auto auto 62px auto}
+ html[data-theme=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) {height:calc(202px + var(--player))}
+ html[data-theme=winamp] #home .hero.hasPlayer #weeklyPrompt {bottom:calc(var(--player) + 6px)}
+ html[data-theme=blue] body #home {
+  grid-template-areas:"photo photo" "dinner dinner" "first second" "third fourth" "week week" "agenda agenda";
+  grid-template-rows:var(--photo-height) auto repeat(2,155px) 60px auto
+ }
+ @media(max-height:760px){
+  html[data-layout=gray] #home #meal {min-height:90px}
+  html[data-layout=gray] #people .member {padding-block:3px 4px}
+ }
+ #home .replies button {min-height:44px}
+ #home .dinnerLinks #tomorrow {font-size:14px}
+}

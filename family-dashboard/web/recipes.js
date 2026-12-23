@@ -10,6 +10,9 @@ const cookbook=(()=>{
  const photo=r=>r.photo?'<img class="dishPhoto" alt="" src="data:image/jpeg;base64,'+r.photo+'">':'';
  let preferences=[],filter='',uploading=false,optionCount=0;
  let base,mode,list,selected,voter,round,query,editing,detail,origin,loading=0;
+ let changed=false;
+ const dirty=()=>!panel.hidden&&changed;
+ body.addEventListener('input',()=>{if(mode==='form'||mode==='import')changed=true});
  function begin(){
   base={...draft};selected=[];voter=-1;round=0;query='';filter='';list=[];mode='';
   by('ideas').textContent=draft.poll?'Stem nu':'Madforslag'
@@ -27,10 +30,11 @@ const cookbook=(()=>{
   if(!panel.hidden&&mode==='poll')show('poll')
  }
  function leave(){
-  loading++;panel.hidden=true;by('mealEdit').hidden=false;by('editorDay').textContent=title();
+  changed=false;loading++;panel.hidden=true;by('mealEdit').hidden=false;by('editorDay').textContent=title();
   body.replaceChildren();resetScroll()
  }
- function back(){
+ function back(){if(!saving)confirmDiscard(dirty(),goBack)}
+ function goBack(){
   if(saving)return;
   if(mode==='import'){show('list');return}
   if(mode==='form'){show(editing.id?'detail':'list');return}
@@ -67,7 +71,7 @@ const cookbook=(()=>{
  }
  function show(target){
   if(saving)return;
-  mode=target;note('');actions.replaceChildren();body.replaceChildren();
+  changed=false;mode=target;note('');actions.replaceChildren();body.replaceChildren();
   by('bookTabs').hidden=mode==='detail'||mode==='form';
   by('backBook').textContent=by('bookTabs').hidden?'Tilbage':'Tilbage til dagen';
   ['ideas','list','poll'].forEach((name,i)=>by('bookTabs').children[i].setAttribute('aria-pressed',String(mode===name)));
@@ -111,7 +115,7 @@ const cookbook=(()=>{
     row.innerHTML='<b>'+esc(name)+'</b><button type="button">Nulstil</button>'+
      ['Gram i alt','Kcal / 100 g','Protein g / 100 g'].map((label,i)=>'<label>'+label+
       '<input inputmode="decimal" placeholder="?" value="'+(data[keys[i]]==null?'':decimal(data[keys[i]]))+'"></label>').join('');
-    row.querySelector('button').onclick=()=>{edits.delete(name);drawNumbers()};
+    row.querySelector('button').onclick=()=>{changed=true;edits.delete(name);drawNumbers()};
     row.oninput=()=>{
      const updated={name};
      row.querySelectorAll('input').forEach((input,i)=>{
@@ -182,7 +186,7 @@ const cookbook=(()=>{
      filter==='Proteinfokus'&&r.protein||filter==='Lettere ret'&&r.light||
      filter==='Gode til rester'&&r.batch||filter==='Kan fryses'&&r.freeze||filter==='Kan forberedes'&&r.prep||filter==='Billig'&&r.price===filter)
     .sort((a,b)=>Number(b.favorite)-Number(a.favorite)||a.name.localeCompare(b.name,'da'));
-  by('recipeRows').innerHTML=found.map(r=>button('detail',photo(r)+'<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+esc(summary(r))+'<br>'+nutritionText(dayFood(r).serving)+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
+  by('recipeRows').innerHTML=found.map(r=>button('detail',photo(r)+'<strong>'+(r.favorite?'♥ ':'')+esc(r.name)+'</strong><span>'+esc(summary(r))+'</span>',r.id,'recipeRow')).join('')||'<p>Ingen opskrifter fundet.</p>'
  }
  function recipe(){
   const r=detail;
@@ -335,7 +339,7 @@ const cookbook=(()=>{
   const day={date:draft.date,rev:base.rev};
   if(act==='import')importLink();
   if(act==='fetch')fetchLink();
-  if(act==='clearPhoto'){editing.photo='';by('dishphoto').value='';by('dishPreview').replaceChildren()}
+  if(act==='clearPhoto'){changed=true;editing.photo='';by('dishphoto').value='';by('dishPreview').replaceChildren()}
   if(act==='choose')choose(list.find(r=>r.id===n).name);
   if(act==='more'){round=(round+3)%optionCount;show('ideas')}
   if(act==='poll')show('poll');
@@ -367,5 +371,5 @@ const cookbook=(()=>{
  by('tabIdeas').onclick=()=>show('ideas');
  by('tabList').onclick=()=>show('list');
  by('tabPoll').onclick=()=>show('poll');
- return {begin,open,back,sync}
+ return {begin,open,back,sync,dirty,leave}
 })();

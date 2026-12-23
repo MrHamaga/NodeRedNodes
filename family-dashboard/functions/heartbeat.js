@@ -8,7 +8,7 @@ if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && h["x-familie-bu
  msg.payload="queued";
  return msg;
 }
-const version="nutrition32";
+const version="controls33";
 if(q.tv==="1" && q.v===version && ip!=="__DISPLAY__"){
  msg.headers={"Cache-Control":"no-store"};
  if(flow.get("wheelUntil")>Date.now()){

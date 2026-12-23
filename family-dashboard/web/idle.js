@@ -38,6 +38,7 @@ function enablePhotoFrame(remote) {
     stamp='';
   }
   if(remote){
+    remote=window.familieTv=dialogNavigation(remote);
     // Android calls key() directly, bypassing DOM keydown events.
     const key=remote.key;
     remote.key=action=>{

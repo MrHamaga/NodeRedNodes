@@ -93,7 +93,7 @@ module.exports = async function checkThemes(page) {
     for (const [width,height] of [[1024,600],[1280,800],[800,480],[1000,480],[741,480],[740,480],[390,844],[375,812],[360,800],[320,640]]) {
       await page.setViewportSize({width,height});
       if (theme==='family') assert(await page.locator('.hero').evaluate(el=>
-        el.clientHeight>innerHeight*(innerWidth>=741?.48:.35)));
+        innerWidth>=741?el.clientHeight>innerHeight*.48:el.clientHeight>=192&&el.clientHeight<=245));
       await preview('home-'+width);
       if (theme==='jul' && [1024,390,320,800].includes(width)) {
         await page.evaluate(()=>updateImages({b1234567891:{v:1}}));
@@ -133,7 +133,7 @@ module.exports = async function checkThemes(page) {
         if(box('#digits').right>box('#weatherBox').left) errors.push('clock');
         return errors;
       });
-      assert.deepEqual(issues,[],width+'px: '+issues);
+      assert.deepEqual(issues,[],theme+' '+width+'px: '+issues);
       if (![1024,390,320].includes(width)) continue;
       for (const [button,box,close] of [
         ['photosBtn','pictureBox','closePictures'],['weather','detailBox','wxClose'],
