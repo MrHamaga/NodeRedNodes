@@ -1,0 +1,24 @@
+/* The live room uses Blå's selected surface, above the white room-card rule. */
+[data-theme=blue] #sound #sGrid .sCard.live { background:var(--mint) }
+
+/* Sund shares Grå's mixer layout. Use the same selection colors for the
+   room controls, playlists, vacation switch and the schedule underneath. */
+[data-theme=sund] #sound :is(.sLevel,.sPeople) button[aria-pressed=true] {
+  background:var(--card-action);
+  color:var(--card-on-action);
+}
+[data-theme=sund] #radioSheet #radioPause[aria-checked=true] small { color:inherit }
+[data-theme=sund] #radioPause[aria-checked=true] i { background:var(--charcoal) }
+[data-theme=sund] #radioSheet :is(#radioGrid .chosen,#radioStations label.chosen) {
+  background:var(--tile);
+  box-shadow:inset 3px 0 var(--card-action);
+}
+[data-night] #sound :is(input[type=text],input[type=date],select,textarea),
+[data-night] #radioSheet :is(#moreStation,#radioGrid .entry input) {
+  background:var(--charcoal);
+  color:var(--ink);
+  border-color:var(--rule);
+}
+[data-night] :is(#sound,#radioSheet) input { accent-color:var(--mark) }
+[data-night] #sound .sEntry input::placeholder { color:var(--dim) }
+[data-night] #sound #sFormError, [data-night] #radioError { color:var(--danger) }

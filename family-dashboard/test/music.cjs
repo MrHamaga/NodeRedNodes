@@ -1,6 +1,7 @@
 const assert=require("node:assert/strict");
 const pw=require(process.env.PW_MODULE||"playwright");
 const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
+const {rooms}=require('../site.example.json');
 (async()=>{
  const browser=await pw.chromium.launch();
  try{
@@ -10,7 +11,8 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
   page.setDefaultTimeout(4500);
   const errors=[],commands=[];
   page.on("pageerror",e=>errors.push(e.message));
-  const cfg={mode:"pause",rev:"a",station:"p6",plan:{},zones:[],extra:{back:"",enabled:true,skip:"",artists:[],favs:["s45455"],lists:[[["Demo","a".repeat(22)],...selected],[],[],[]]}};
+  const plan=Object.fromEntries(rooms.map(room=>[room,{start:"07:00",stop:"08:00",volume:8}]));
+  const cfg={mode:"pause",rev:"a",station:"p6",plan,zones:rooms.slice(0,2),extra:{back:"",enabled:true,skip:"",artists:[],favs:["s45455"],lists:[[["Demo","a".repeat(22)],...selected],[],[],[]]}};
   const sonos={today:"2026-12-20",tomorrow:"2026-12-21",missing:[],groups:["A","B"].map(key=>({key,state:"stopped",rooms:[{name:key,volume:8,mute:false}]}))};
   sonos.groups[0].state="playing";sonos.groups[0].title="Other music";
   const pair={key:"pair",state:"playing",title:"Weekend",artist:"Demo",pause:true,next:true,position:3,
@@ -48,6 +50,24 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
    return route.fulfill({status:503,body:""});
   });
   const click=s=>page.locator(s).click();
+  const night=theme==="sund"&&width!==800;
+  if(theme==="sund")await page.clock.setFixedTime(new Date(night?"2026-12-20T22:00Z":"2026-12-20T11:00Z"));
+  const background=s=>page.locator(s).first().evaluate(el=>getComputedStyle(el).backgroundColor);
+  async function checkNight(selector,token){
+    if(!night)return;
+    const errors=await page.evaluate(([selector,token])=>{
+      const probe=document.createElement("span");
+      document.body.append(probe);
+      probe.style.color="var(--"+token+")";
+      const expected=getComputedStyle(probe).color;
+      probe.remove();
+      return selector.split(",").filter(s=>{
+        const elements=document.querySelectorAll(s);
+        return !elements.length||[...elements].some(el=>getComputedStyle(el).backgroundColor!==expected);
+      });
+    },[selector,token]);
+    assert.deepEqual(errors,[],selector+" should use --"+token);
+  }
   async function checkLayout(){
     assert(await page.locator('#sound').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   }
@@ -102,7 +122,13 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
   if(width===1024)assert(await page.isVisible(['winamp','modern'].includes(theme)?'#spectrum':'#playingInfo svg'));
   pair.cover=null;
   pair.title="Weekend";
-  await click("#playingInfo");await click("#sMusic");await checkLayout();
+  await click("#playingInfo");await page.waitForSelector("#sGrid .live");
+  if(theme==="blue")assert.notEqual(await background(".sCard.live"),await background(".sCard:not(.live)"));
+  await checkNight("#sound","paper");
+  await checkNight("#sHome","card-action");
+  await click("#sMusic");await checkLayout();
+  await checkNight("#sTarget","charcoal");
+  await checkNight("#sPeople button[aria-pressed=true]","card-action");
   assert.equal(await page.inputValue("#sTarget"),"pair");
   assert.equal(await page.innerText("#sPlaying"),"Spiller nu · Demo · Weekend");
   assert.equal(await page.locator("#sLists button").count(),6);
@@ -112,6 +138,7 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
   assert(await page.isHidden("#sPlaying"));
   if(process.env.PREVIEW)await page.screenshot({path:"dist/"+theme+"-music-"+width+".png"});
   await click("#sLists button:last-child");
+  await checkNight("#sConfirm","white");
   assert.match(await page.innerText("#sQuestion"),/Erstat køen i B .*Weekend/);
   await click("#sNo");assert.equal(commands.length,0);
   await click("#sLists button:nth-child(4)");await click("#sYes");
@@ -126,6 +153,7 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
    await row.locator("input").last().fill("spotify:playlist:"+selected[0][1]);
   }
   await click("#sSave");assert.match(await page.innerText("#sFormError"),/allerede/);
+  await checkNight("#sBack,#sArtists,.sEntry input","charcoal");
   await page.locator("#sLinks .sEntry:visible input").last().fill("https://open.spotify.com/playlist/"+selected[1][1]+"?si=abc");
   await click("#sEditPeople button:first-child");
   if(process.env.PREVIEW)await page.screenshot({path:"dist/"+theme+"-edit-"+width+".png"});
@@ -136,7 +164,15 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
   await click("#sManage");await page.locator("#sLinks .sEntry:visible button").first().click();await click("#sSave");
   await page.waitForSelector("#sRooms:visible");
   assert.equal(cfg.extra.lists[1].length,1);assert.deepEqual(cfg.extra.lists[0].slice(1),selected);
-  await click("#sClose");pair.rooms.reverse();
+  await click("#sRadio");await page.waitForSelector("#radioSave:enabled");
+  await checkNight("#radioSheet","paper");
+  await checkNight("#radioPause","card-action");
+  await checkNight("#radioGrid .chosen,#radioStations .chosen","tile");
+  await checkNight("#moreStation,#radioGrid .entry input","charcoal");
+  const paused=await background("#radioPause");
+  await click("#radioPause");
+  assert.notEqual(await background("#radioPause"),paused);
+  await click("#radioClose");pair.rooms.reverse();
   await click("#radioOpen");await click("#sMusic");
   assert.equal(await page.inputValue("#sTarget"),"pair");
   assert.equal(await page.locator("#sTarget option:checked").innerText(),"Rum 2 + Rum 1");
