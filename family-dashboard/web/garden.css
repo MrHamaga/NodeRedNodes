@@ -1,0 +1,102 @@
+#houseCards.withGarden .houseCard{grid-column:span 2}
+@media(min-width:741px){#houseCards.withGarden .houseCard:first-child:nth-last-child(2),
+ #houseCards.withGarden .houseCard:nth-child(2):last-child{grid-column:span 3}}
+@media(max-width:740px){#houseCards.withGarden .houseCard{grid-column:span 1}}
+@media(max-width:380px){#houseCards.withGarden :is(.bird,.garden) .houseLabel svg{display:none}}
+#gardenOpen{
+ background:radial-gradient(circle at 85% 50%,#f6df9f 0 7%,transparent 7.5%),
+ linear-gradient(155deg,transparent 58%,#204c43 58.5%),linear-gradient(20deg,#16383a 38%,transparent 38.5%),linear-gradient(#142939,#497777);
+ color:#fff;border:0
+}
+#gardenOpen small,#gardenOpen svg{color:#fff}
+#gardenPanel[open]{
+ position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;
+ height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#040c10;color:#f6faf8;
+ font:500 clamp(16px,2.1vw,38px)/1.3 system-ui;overflow:hidden
+}
+#gardenPanel::backdrop{background:#040c10}
+#gardenPanel video{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#gardenPanel .gardenTop{display:flex;align-items:center;gap:1em;padding:3vh 3vw 7vh;position:relative;
+ background:linear-gradient(#040c10cf,transparent);transition:opacity .25s}
+#gardenPanel.clear .gardenTop{opacity:0;pointer-events:none}
+#gardenPanel .gardenTop span{display:none;font-size:.66em;color:#a7eabc;letter-spacing:.1em;
+ background:#102f28;border-radius:.5em;padding:.35em .7em}
+#gardenPanel.running .gardenTop span{display:block}
+#gardenPanel .gardenNote:not([hidden]){position:absolute;inset:18vh 0;display:grid;place-content:center;
+ justify-items:center;gap:1em;text-align:center;padding:5vw}
+#gardenPanel button{background:#203c42;color:white;font:inherit;border:0;
+ border-radius:2em;padding:.35em .95em;height:auto;min-width:0}
+#gardenPanel .gardenTop button{margin-left:auto;background:#10292dcc;font-size:1.3em;padding:0;width:max(44px,1.6em);height:max(44px,1.6em)}
+#gardenPanel .gardenNote button{box-shadow:0 0 0 4px #ffdc65}
+#gardenPanel.tracking video{transition:transform .32s ease-out}
+@media(prefers-reduced-motion:reduce){#gardenPanel.tracking video{transition:none}}
+#gardenPanel:not(.running) #gardenDock{display:none}
+#gardenDock{
+ --edge:clamp(10px,2.2vw,34px);position:absolute;inset:0;pointer-events:none;
+ font:600 clamp(14px,1.4vw,23px)/1.2 system-ui
+}
+#gardenDock>:not(#gardenFeedback){transition:opacity .25s}
+#gardenPanel.clear #gardenDock>:not(#gardenFeedback){opacity:0}
+#gardenPanel:not(.clear) :is(#gardenPad,#gardenActions,#gardenSheet){pointer-events:auto}
+#gardenPanel #gardenDock button{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:max(44px,2.5em);
+ padding:.45em .85em;border:1px solid #ffffff38;background:#163137f2;white-space:nowrap
+}
+#gardenPanel #gardenDock button[aria-pressed=true]{background:#a9edcc;color:#102b27}
+#gardenPanel #gardenDock button[aria-disabled=true]{color:#a7baba}
+#gardenPanel #gardenDock button:active,#gardenPanel #gardenDock button:hover{border-color:#a9edcc}
+#gardenPanel #gardenDock.tv button:focus,#gardenPanel button:focus-visible{outline:3px solid #ffdc65!important;outline-offset:1px}
+#gardenPad,#gardenActions,#gardenFeedback,#gardenHint,#gardenSheet{
+ position:absolute;border-radius:32px;background:#08191ce6;border:1px solid #ffffff30;padding:8px
+}
+#gardenPad,#gardenActions,#gardenHint{bottom:var(--edge)}
+#gardenPad{left:var(--edge);display:grid;grid-template-columns:repeat(3,44px);gap:3px;border-radius:50%}
+#gardenPad [data-dir=Up]{grid-area:1/2}
+#gardenPad [data-dir=Left]{grid-area:2/1}
+#gardenPad [data-dir=Right]{grid-area:2/3}
+#gardenPad [data-dir=Down]{grid-area:3/2}
+#gardenActions,#gardenScale{display:flex;align-items:center;justify-content:center;gap:7px}
+#gardenActions{right:var(--edge)}
+#gardenPanel #gardenDock :is(#gardenPad,#gardenScale) button{width:44px;height:44px;min-height:44px;padding:0;font:500 25px/1 system-ui}
+#gardenPanel #gardenDock #gardenScale button:nth-child(2){width:60px;font:650 clamp(16px,1.35vw,22px)/1 system-ui}
+#gardenSound svg{width:22px;height:22px}
+#gardenSound[aria-pressed=true] .off,#gardenSound[aria-pressed=false] .on{display:none}
+#gardenDock.tv #gardenPad,#gardenDock.tv:not(.tools) #gardenActions,#gardenDock:not(.tv) #gardenHint,
+#gardenDock.tools #gardenHint,#gardenDock.choosing :is(#gardenActions,#gardenHint,#gardenPad){display:none}
+#gardenDock.tv #gardenActions,#gardenHint,#gardenFeedback{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:96%}
+#gardenHint,#gardenFeedback{text-align:center;padding:11px 20px}
+#gardenFeedback{top:calc(3vh + max(44px,3vw) + 10px);color:#ffdc65}
+#gardenSheet{
+ top:50%;right:var(--edge);transform:translateY(-50%);display:grid;gap:9px;padding:18px;border-radius:24px;
+ width:min(21em,100% - 2 * var(--edge));max-height:calc(100% - 2 * var(--edge));overflow:auto;
+ background:#0b1c21fa;scroll-padding:14px;overscroll-behavior:contain
+}
+#gardenSheet h2{margin:0;font-size:1.35em}
+#gardenSheet p{color:#c1d5d5;font-weight:450;margin-bottom:4px}
+#gardenPanel #gardenSheet button{border-radius:14px}
+#gardenPanel #gardenSheet button:last-child{background:#0b1c21}
+@media(max-width:850px){
+ #gardenDock:not(.tv) #gardenActions{display:grid;grid-template-columns:1fr 1fr;border-radius:23px}
+ #gardenDock:not(.tv) #gardenScale{grid-column:span 2}
+ #gardenPanel #gardenDock:not(.tv) #gardenActions button{padding:0 6px}
+}
+@media(max-width:440px){
+ #gardenDock{--edge:6px;font-size:13px}
+ #gardenActions,#gardenScale,#gardenPad{gap:3px}
+ #gardenActions,#gardenPad{padding:4px}
+ #gardenDock:not(.tv) #gardenActions{grid-template-columns:1fr 44px}
+ #gardenSound span{display:none}
+ #gardenDock #gardenSound{grid-area:2/2}
+ #gardenPanel #gardenDock #gardenSave{grid-column:span 2}
+ #gardenDock #gardenViews{grid-column:span 2}
+}
+@media(max-width:360px){
+ #gardenDock{--edge:3px}
+ #gardenPad{gap:0;padding:1px}
+ #gardenPanel #gardenDock #gardenScale button:nth-child(2){width:46px;font-size:14px}
+}
+@media(max-height:430px){
+ #gardenDock{--edge:6px}
+ #gardenFeedback{top:4px;max-width:42%;font-size:13px}
+ #gardenSheet{padding:12px;gap:6px}
+}

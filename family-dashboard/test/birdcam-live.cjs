@@ -67,7 +67,7 @@ function stream(file){
    return r.fulfill({json:{days:{},events:[],items:[],groups:[]}})
   });
   await page.goto(origin+'/familie');
-  if(deployed)assert(await page.evaluate(()=>ping.toString().includes('puls?v=dividers62')));
+  if(deployed)assert(await page.evaluate(()=>ping.toString().includes('puls?v=garden77')));
   await page.evaluate(()=>document.querySelector('#birdOpen').click());
   await page.locator('#birdPanel b').waitFor({timeout:35000});
   console.log('Live resolution',await page.locator('#birdPanel video').evaluate(v=>[v.videoWidth,v.videoHeight]));

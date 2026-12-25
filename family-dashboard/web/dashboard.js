@@ -194,7 +194,7 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=dividers62&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=garden77&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();
@@ -202,6 +202,7 @@ function ping(tap){
      wheelDeadline=0;
      if(!by('wakeHub').hidden)by('wakeHub').click();
      const bird=by('birdPanel');
+     if(by('gardenPanel')?.open)by('gardenPanel').close();
      if(bird&&!bird.open)by('birdOpen').click()
    }
    if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()

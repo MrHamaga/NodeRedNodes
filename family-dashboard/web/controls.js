@@ -114,6 +114,8 @@ function dialogNavigation(app){
   if(winner)select(winner)
  }
  function key(k){
+  const garden=by('gardenPanel');
+  if(garden?.open)return garden.gardenKey(k);
   const bird=by('birdPanel');
   if(bird?.open)return bird.birdKey(k);
   sync();

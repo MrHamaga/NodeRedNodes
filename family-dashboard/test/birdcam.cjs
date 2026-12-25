@@ -47,7 +47,7 @@ assert.equal(detectCages(detail).length,4);
 const {html,nodes}=require('../build.cjs').build();
 const policy=nodes.find(n=>n.headers?.['Content-Security-Policy']).headers['Content-Security-Policy'];
 assert(policy.includes('media-src blob: https://127.0.0.1:8444/familie/birdcam/;'));
-assert(policy.includes('worker-src https://127.0.0.1:8444/familie/birdcam/detector/worker.js;'));
+assert(policy.includes('worker-src https://127.0.0.1:8444/familie/birdcam/detector/worker.js https://127.0.0.1:8444/familie/birdcam/garden/detector77/worker.js;'));
 const {birdcamHttpsPort,...legacySite}=require('../site.example.json');
 const cameraPolicy=site=>require('../build.cjs').build(site).nodes.find(n=>n.headers?.['Content-Security-Policy']).headers['Content-Security-Policy'];
 assert.equal(cameraPolicy(legacySite),policy);

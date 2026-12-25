@@ -85,7 +85,7 @@ function enablePhotoFrame(remote) {
   function tick(){
     if(document.hidden || !+delay.value || view!=='home' || draft || saving || busy ||
        viewer || photo.hidden || !hero.classList.contains('photo') ||
-       document.querySelector('.overlay:not([hidden])')){
+       document.querySelector('.overlay:not([hidden]),#gardenPanel[open]')){
       leave();
       return
     }

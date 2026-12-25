@@ -4,6 +4,24 @@ The optional **Familie** app loads the existing dashboard on Android TV or Googl
 
 The app works on its own. An optional Node.js controller pairs with a TV and a Matter switch or bridge. A single press can wake the TV from network standby and open the app. It can interrupt playback. This does not require an open Cast session, debugging after installation, or changes to the Nest Hub flow.
 
+## Havekamera
+
+Open **Hjem → Havekamera** next to **Fuglekamera** on any home-network device using the HTTPS dashboard. HTTP displays show a locked card. Tap the video or move the pointer to reveal the controls. On TV press OK for the toolbar, then use Left, Right and OK. Back closes a menu first, then returns to Hjem. The Birdcam shortcut and profiles stay unchanged.
+
+Use the arrows to pan digitally and the minus and plus buttons for 1× to 4× zoom. A first pan at 1× zooms in. On a keyboard use the arrow keys, +, − and 0. **Gem position** saves the current framing to one of four slots on this browser or TV. **Positioner** recalls it. Manual positioning stops automatic following. **Følg rotter** resumes from the wide view. The camera itself stays fixed.
+
+The picture opens muted. **Lyd** toggles the live AAC track on this display. Anyone permitted to watch the stream can hear it by unmuting. Hiding or closing the page stops the player and its analysis worker. Playback starts muted again when the page returns.
+
+The garden camera opens only on request. The Pi forwards H.264 and optional AAC without re-encoding. Its five-segment live playlist uses a private temporary directory in RAM. The relay closes after 18 seconds without requests. There is no clip archive, background analysis or scheduled recorder.
+
+Automatic following starts on live playback. A browser worker tests moving regions of the full image with MobileCLIP-S0. Two nearby matches against rat descriptions are required. **Mulig rotte** is an estimate. Small, stationary or briefly visible animals may be missed, and similar animals may be mistaken for rats. The first model load transfers roughly 57 MB from the Pi. Browser support and processing speed vary. A failed detector leaves the live controls available.
+
+To rebuild the detector, run `python /path/to/havekamera/build_detector.py` from an empty private build directory with NumPy, ONNX Runtime and tokenizers 0.22.2 installed. The script verifies the [MobileCLIP model](https://huggingface.co/Xenova/mobileclip_s0/tree/757d59c9c6870a76a4b0306f05f5061bca15c39f) and [ONNX Runtime Web](https://github.com/microsoft/onnxruntime/tree/v1.22.0/js/web) downloads. Copy the dashboard’s `dist/detector77` directory, including licenses, alongside the garden proxy. Model and runtime files use a versioned cache. The worker script always loads fresh.
+
+Install `havekamera/camera.py`, `havekamera/proxy.js` and an ARM FFmpeg with RTSP, concat and HLS support in a private directory on the Pi. Keep `live/camera.json` (IP, MAC, rtspPort, rtspPath) and `live/.config/familie-birdcam/account.json` (Username, Password) there with owner-only permissions. Reserve the camera address. Register the handler returned by `require('./proxy.js')(directory,hostWithPort,network)` for `/familie/birdcam/garden/` before the broader Birdcam route. Use the same anchored local network regular expression, HTTPS host and TLS flag as Birdcam.
+
+Run `node tv/test/garden.cjs` from the dashboard directory to test remote navigation with a simulated player. On the Pi run `node check.cjs` from the private camera directory to verify a live segment over loopback. Neither test stores video.
+
 ## TV clock
 
 Version 1.8.2 moves the clock closer to the edges. The previous smallest setting becomes **Ekstra lille** (12 dp). Select **Lille** to return to 14 dp.

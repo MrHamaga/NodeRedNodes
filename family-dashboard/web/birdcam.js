@@ -28,6 +28,7 @@
   });
   return script
  }
+ open.loadPlayer=loadPlayer;
  function stop(){
   if(target===video)controls.reset();
   ++attempt;
