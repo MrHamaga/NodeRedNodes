@@ -71,7 +71,7 @@ try {
   run('javac', '--release', '11', '-encoding', 'UTF-8', '-cp', android,
       '-d', 'classes', join(app,'Dashboard.java'), join(app,'MicrophoneTest.java'),
       join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'), join(app,'WeeklyRound.java'),
-      join(app,'DinnerActivity.java'));
+      join(app,'DinnerActivity.java'), join(app,'TvClock.java'));
   run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
   run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',
       '--min-api', '28', '--lib', android, '--output', 'dex', 'classes.jar');

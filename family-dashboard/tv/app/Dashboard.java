@@ -72,6 +72,7 @@ public final class Dashboard extends Activity {
                     if(failed || !"true".equals(result)){unavailable();return;}
                     loading=false;
                     w.removeCallbacks(timeout);
+                    layoutClock();
                     w.requestFocus();
                 });
             }
@@ -129,6 +130,8 @@ public final class Dashboard extends Activity {
             web.evaluateJavascript("familieTv.key('"+action+"')", result -> {
                 if("\"dinner\"".equals(result) && hasWindowFocus()){
                     startActivity(new Intent(this, DinnerActivity.class).putExtra("page", dashboard.toString()));
+                }else if("\"clock\"".equals(result) && hasWindowFocus()){
+                    TvClock.settings(this, this::layoutClock);
                 }else if("\"dictation\"".equals(result) && hasWindowFocus()){
                     startActivity(new Intent(this, DictationTest.class));
                 }else if("\"microphone\"".equals(result) && hasWindowFocus()){
@@ -142,6 +145,9 @@ public final class Dashboard extends Activity {
         return true;
     }
     @Override protected void onPause(){web.onPause();super.onPause();}
-    @Override protected void onResume(){super.onResume();web.onResume();}
+    private void layoutClock() {
+        if (!loading && !failed && !isDestroyed()) web.evaluateJavascript(TvClock.layout(this), null);
+    }
+    @Override protected void onResume(){super.onResume();web.onResume();TvClock.sync(this);layoutClock();}
     @Override protected void onDestroy(){web.removeCallbacks(timeout);web.destroy();super.onDestroy();}
 }

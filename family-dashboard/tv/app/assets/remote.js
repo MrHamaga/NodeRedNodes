@@ -43,7 +43,10 @@
   const dictation = microphone.cloneNode(false);
   dictation.id='tvDictation';
   dictation.textContent='Diktering · Ja / Nej';
-  if(by('themePicker'))by('themePicker').before(dictation, microphone);
+  const tvClock = microphone.cloneNode(false);
+  tvClock.id='tvClock';
+  tvClock.textContent='Skærmur · Vis over andre apps';
+  if(by('themePicker'))by('themePicker').before(tvClock, dictation, microphone);
   const ring = document.createElement('div');
   ring.id='tv-cursor'; ring.setAttribute('aria-hidden','true');
   document.body.append(ring);
@@ -145,6 +148,7 @@
     }else if(!current)return false;
     else if(k==='OK'){
       if(current===dinner)return 'dinner';
+      if(current===tvClock)return 'clock';
       if(current===dictation)return 'dictation';
       if(current===microphone)return 'microphone';
       if(current.matches('select,input:not([type=checkbox]):not([type=radio]):not([type=range])')){
@@ -154,6 +158,17 @@
     }else move(k,list);
     sync();schedule();return true;
   }
+  function clockSpace(corner,size) {
+    const week=by('week'), wake=by('wakeHub');
+    if(!week)return;
+    const space=(26+3*size)+'px';
+    week.style.paddingRight=corner===0?space:'';
+    week.style.paddingLeft=corner===1?space:'';
+    if(wake)wake.style.paddingBottom=corner===0||corner===1?(24+1.4*size)+'px':'';
+    schedule();
+  }
+  // The photo frame wraps familieTv with its own remote navigation object.
+  window.familieClockSpace=clockSpace;
   window.familieTv={key,get selected(){return current}};
   addEventListener('resize',schedule);
   addEventListener('scroll',schedule,true);

@@ -4,6 +4,14 @@ The optional **Familie** app loads the existing dashboard on Android TV or Googl
 
 The app works on its own. An optional Node.js controller pairs with a TV and a Matter switch or bridge. A single press can wake the TV from network standby and open the app. It can interrupt playback. This does not require an open Cast session, debugging after installation, or changes to the Nest Hub flow.
 
+## TV clock
+
+Version 1.8.2 moves the clock closer to the edges. The previous smallest setting becomes **Ekstra lille** (12 dp). Select **Lille** to return to 14 dp.
+
+In **Tema → Skærmur · Vis over andre apps**, grant permission to display over other apps. Use Up and Down to select a row and OK to cycle the setting. Back closes the dialog. The default is a medium 24-hour Copenhagen clock in the bottom right at 80% opacity. The settings are local to the TV.
+
+The optional clock runs as a foreground service while enabled and allowed. It starts when the dashboard resumes, after an update and at boot. It passes remote input through and does not keep the display awake. Apps and TV inputs can suppress overlays. Select **Fra** to stop the service and disable automatic startup.
+
 ## Application
 
 Run the following from `family-dashboard/tv`. Use Node.js 20+, a JDK with Java 11 support and Android SDK Platform 34 with Build Tools 34.0.0. Put `java`, `javac` and `jar` on PATH. Set `ANDROID_HOME` to the SDK root. Set `ANDROID_BUILD_TOOLS` only if the build tools are outside the standard SDK location.
