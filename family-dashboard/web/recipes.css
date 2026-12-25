@@ -1,38 +1,36 @@
 .menuHead,#bookTabs,#bookFoot,#bookActions,.bookSearch,.dishTop,#overlay .recipeRow,#voters button,#ballot>div,#ballot [data-book=vote]{display:flex;align-items:center;gap:8px}
 .menuHead{margin:8px 0 4px;flex-wrap:wrap}
 #overlay .menuHead label{margin:0 auto 0 0}
-#overlay .menuHead button,#overlay #book button{border:1px solid #c5d2c9;background:#f4f6ed;color:#18433b;border-radius:12px;padding:8px 13px;font-size:16px;line-height:1.22;font-weight:600;min-width:0;overflow-wrap:anywhere}
-#overlay #book button[aria-pressed=true],#overlay #book .bookPrimary,#overlay #ideas{background:#154f4a;color:white;border-color:#154f4a}
+#overlay .menuHead button,#overlay #book button{border:1px solid var(--rule);background:var(--card-button);color:var(--card-button-ink);border-radius:var(--card-radius);padding:8px 13px;font-size:16px;line-height:1.22;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#overlay #book button[aria-pressed=true],#overlay #book .bookPrimary,#overlay #ideas{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
 #overlay .sheet:has(#book:not([hidden])){width:min(980px,100%);padding:14px 24px 0}
-#book{--paper:#fbfaf4;--ink:#163c39;margin:4px -24px 0;padding:14px 24px 0;background:var(--paper);color:var(--ink);font-size:16px}
+#book{margin:4px -24px 0;padding:14px 24px 0;background:var(--paper);color:var(--ink);font-size:16px}
 #bookTabs button{flex:1}
-#bookMessage:not(:empty){padding:10px 0;font-weight:600;color:#8b451c}
+#bookMessage:not(:empty){padding:10px 0;font-weight:600;color:var(--card-action)}
 .bookIntro{padding:14px 0;line-height:1.4}
-#bookFoot{position:sticky;bottom:0;background:var(--paper);padding:12px 0;justify-content:space-between;border-top:1px solid #d5dad1;margin-top:12px;z-index:1}
+#bookFoot{position:sticky;bottom:0;background:var(--paper);padding:12px 0;justify-content:space-between;border-top:1px solid var(--rule);margin-top:12px;z-index:1}
 #bookActions{justify-content:flex-end}
 .dishes,#pollChoices,#voters,.bookForm,.recipePage>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.dishes article{padding:16px;border-radius:18px;background:#dceee4;display:flex;flex-direction:column;gap:6px;min-width:0}
-.dishes article:nth-child(2){background:#fce8c4}
-.dishes article:nth-child(3){background:#e5e9f8}
+.dishes article{padding:16px;border-radius:var(--card-radius);background:var(--card-surface);box-shadow:inset 0 3px var(--card-action);display:flex;flex-direction:column;gap:6px;min-width:0}
 .dishTop{justify-content:space-between}
 .dishTop b{font-size:26px;opacity:.65;font-weight:450}
-.dishTop strong{background:#ffffffa8;padding:5px 10px;border-radius:16px;font-size:14px}
-#overlay .dishes h2,#overlay .recipePage h2{color:#163c39;font-weight:700;font-size:clamp(20px,2.1vw,28px);line-height:1.15;overflow-wrap:anywhere;margin:6px 0}
+.dishTop strong{background:var(--paper);padding:5px 10px;border-radius:var(--card-radius);font-size:14px}
+#overlay .dishes h2,#overlay .recipePage h2{color:var(--ink);font-weight:700;font-size:clamp(20px,2.1vw,28px);line-height:1.15;overflow-wrap:anywhere;margin:6px 0}
 .dishes article>div:last-child{margin-top:auto;display:flex;gap:6px;padding-top:10px}
 .dishes article>div:last-child button{flex:auto}
 .bookSearch{margin:12px 0}
 .bookSearch input{flex:1}
-#overlay #book .recipeRow{border:0;border-bottom:1px solid #d6ddd4;width:100%;border-radius:0;background:transparent;justify-content:space-between;text-align:left;padding:14px 4px}
-.recipeRow span{font-size:14px;color:#425962;font-weight:400;text-align:right}
+#overlay #book .recipeRow{border:0;border-bottom:1px solid var(--rule);width:100%;border-radius:0;background:transparent;color:var(--ink);box-shadow:none;text-shadow:none;justify-content:space-between;text-align:left;padding:14px 4px}
+.recipeRow span{font-size:14px;color:var(--dim);font-weight:400;text-align:right}
 #book .recipePage>div{grid-template-columns:2fr 3fr;gap:20px}
 .recipePage p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
-.recipePage section{background:#edf1e9;padding:16px;border-radius:14px;margin-top:12px}
+.recipePage section{background:var(--card-surface);padding:16px;border-radius:var(--card-radius);margin-top:12px}
 .recipePage h3{margin:0 0 8px}
 .bookForm{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 #overlay #book .bookForm label{grid-column:span 2;color:var(--ink);margin:0;font-size:15px}
 #overlay #book .bookForm label:first-child{grid-column:1/-1}
 #overlay #book .bookForm label:has(textarea){grid-column:span 3}
-#overlay #book :is(input,textarea,select){display:block;font:inherit;width:100%;min-height:44px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:8px;margin-top:5px;resize:vertical}
+#overlay #book :is(input,textarea,select){display:block;font:inherit;width:100%;min-height:44px;background:var(--card-surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--card-radius);padding:8px;margin-top:5px;resize:vertical}
 #voters{grid-template-columns:repeat(4,minmax(0,1fr))}
 #voters button{justify-content:center}
 #overlay #voters .avatar{display:flex;width:30px;border-radius:50%}
@@ -78,22 +76,22 @@
 #book .bookSearch button{flex-shrink:0}
 #book .bookForm #dishPreview{grid-column:span 2}
 #book .bookForm [data-book=clearPhoto]{grid-column:span 4}
-#book .dishPhoto{width:100%;height:100px;border-radius:12px;object-fit:cover}
+#book .dishPhoto{width:100%;height:100px;border-radius:var(--card-radius);object-fit:cover}
 #book .recipeRow .dishPhoto{width:64px;height:52px}
 #book .recipePage .dishPhoto{height:auto;max-height:270px;object-fit:contain}
 .recipeSource{overflow-wrap:anywhere}
-#overlay #bookMessage:not(:empty){position:sticky;top:0;background:#fbfaf4;z-index:2}
+#overlay #bookMessage:not(:empty){position:sticky;top:0;background:var(--paper);z-index:2}
 @media(max-width:680px){
  #book .bookForm #dishPreview,#book .bookForm [data-book=clearPhoto]{grid-column:1/-1}
  #book .recipeRow .dishPhoto{width:44px;height:44px}
 }
-.nutritionBox{grid-column:1/-1;background:#edf5ee;border:1px solid #c0d8ce;border-radius:12px;padding:12px;color:#163c39;margin:10px 0;overflow-wrap:anywhere}
+.nutritionBox{grid-column:1/-1;background:var(--card-surface);border:1px solid var(--rule);border-radius:var(--card-radius);padding:12px;color:var(--ink);margin:10px 0;overflow-wrap:anywhere}
 .nutritionBox summary{cursor:pointer;font-size:16px;font-weight:650;min-height:28px;line-height:1.55}
 .nutritionBox[open] summary{margin-bottom:10px}
-.nutrientRow,.nutrientEdit{display:grid;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #c0d8ce;font-size:14px}
+.nutrientRow,.nutrientEdit{display:grid;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--rule);font-size:14px}
 .nutrientRow{grid-template-columns:1fr 1fr}
 .nutrientRow b{text-align:right}
-.nutrientRow small,.nutritionSource{display:block;color:#365950;font-size:13px}
+.nutrientRow small,.nutritionSource{display:block;color:var(--dim);font-size:13px}
 .nutritionSource a{color:inherit;text-decoration:underline}
 .nutrientEdit{grid-template-columns:repeat(3,minmax(0,1fr))}
 .nutrientEdit b{grid-column:span 2}

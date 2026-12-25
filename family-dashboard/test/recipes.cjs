@@ -128,6 +128,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  const line=phone.locator('.nutrientEdit').filter({hasText:'mel'});
  for(const [i,x] of ['100','340','11,5'].entries())await line.locator('input').nth(i).fill(x);
  assert.match(await phone.innerText('#nutritionPreview'),/291 kcal · 16,5 g protein/);
+ await require('./card-themes.cjs')(phone,{'.nutritionBox':'card-surface'});
  await preview(phone,'nutrition-phone');
  await phone.fill('#dishsteps','<b>Vend</b> på panden');
  await phone.selectOption('#dishfavorite','1');
@@ -150,6 +151,7 @@ console.log('PASS saved recipes, invalid requests, write failures, ballot identi
  assert.equal(await phone.inputValue('#menu'),'Kladde');
  await phone.fill('#menu','');await phone.click('#ideas');
  await phone.waitForSelector('.dishes');
+ await require('./card-themes.cjs')(phone,{'#book':'paper','.dishes article':'card-surface','#bookTabs [aria-pressed=true]':'card-action'});
  assert.match(await phone.innerText('.dishes'),/Pandekager/);
  await preview(phone,'recipe-phone');
  const before=await phone.innerText('.dishes');await click(phone,'more');

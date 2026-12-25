@@ -1,18 +1,17 @@
-#home #weeklyPrompt{position:absolute;z-index:3;left:4%;bottom:calc(var(--strip,0px) + 10px);max-width:92%;display:grid;text-align:left;background:#fff2ce;color:#223f38;border-radius:13px;border:1px solid #efcc7f;padding:7px 14px;font-size:clamp(14px,1.55vw,19px);box-shadow:0 3px 14px #18352730}
+#home #weeklyPrompt{position:absolute;z-index:3;left:4%;bottom:calc(var(--strip,0px) + 10px);max-width:92%;display:grid;text-align:left;background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-radius:var(--card-radius);border:1px solid var(--rule);padding:7px 14px;font-size:clamp(14px,1.55vw,19px);box-shadow:0 3px 14px #18352730}
 #weeklyPrompt span{font-size:.87em}
 .hero.hasPlayer{--strip:65px}
 #home .framing #weeklyPrompt{display:none!important}
 .weekTools,#weekFooter,#weekActions,#weekPager,#weekNav,.shopHead,.routineRow,.routineNames{display:flex;align-items:center;gap:7px}
-#plan .weekTools button,#overlay #weekly button{min-width:0;min-height:44px;background:#edf3ec;color:#143f36;border:1px solid #c9d8cd;border-radius:12px;padding:7px 12px;font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
-#plan #weeklyOpen,#overlay #weekly .weekPrimary,#overlay #weekNav [aria-pressed=true]{background:#154f4a;color:white;border-color:#154f4a}
+#plan .weekTools button,#overlay #weekly button{min-width:0;min-height:44px;background:var(--card-button);color:var(--card-button-ink);border:1px solid var(--rule);border-radius:var(--card-radius);padding:7px 12px;font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+#plan #weeklyOpen,#overlay #weekly .weekPrimary,#overlay #weekNav [aria-pressed=true]{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
 #plan .routineNote{display:block;color:inherit;font-size:14px}
-#overlay .sheet:has(#weekly:not([hidden])){width:min(980px,100%);background:#faf9f2;color:#123e38;padding:10px 20px 0}
-#overlay .sheet:has(#weekly:not([hidden])) h1{color:#123e38}
+#overlay .sheet:has(#weekly:not([hidden])){width:min(980px,100%);padding:10px 20px 0}
 #weekly{font-size:16px;line-height:1.32}
 #weekNav,.routineNames{margin:8px 0}
 #weekNav button,.routineNames button{flex:1}
 #weekFooter,.shopHead,.routineRow{justify-content:space-between}
-#weekFooter{position:sticky;bottom:0;padding:10px 0;background:#faf9f2;z-index:3;border-top:1px solid #cdd9cc;margin-top:8px}
+#weekFooter{position:sticky;bottom:0;padding:10px 0;background:var(--paper);z-index:3;border-top:1px solid var(--rule);margin-top:8px}
 #weekActions{margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
 #weekAlert:not(:empty),.weekWarning{background:#ffebbe;color:#634019;font-size:14px;padding:7px 10px;margin:6px 0;border-radius:8px}
 #weekAlert:not(:empty){position:sticky;top:0;z-index:2}
@@ -20,30 +19,30 @@
 .replyGrid{display:grid;grid-template-columns:64px repeat(4,minmax(0,1fr));align-items:stretch;gap:5px;text-align:center}
 .replyGrid>strong,.weekDate{align-self:center}
 .replyHead,.weekDate{display:grid;gap:2px;min-width:0}
-.weekDate span,#weekly small{font-size:13px;font-weight:400;color:#3e6059}
+.weekDate span,#weekly small{font-size:13px;font-weight:400;color:var(--dim)}
 #overlay #weekly .replyCell.changedElsewhere{outline:3px dashed #c66217;outline-offset:-4px}
-#overlay #weekly .replyCell{background:#f8edcf;border-color:#eddbac;color:#604016;display:grid;align-content:center;gap:2px}
-#overlay #weekly [data-reply="1"]{background:#d6eddf;border-color:#a1cdb3;color:#144834}
-#overlay #weekly [data-reply="2"]{background:#e5e9ef;border-color:#cdd5df;color:#485365}
+#overlay #weekly .replyCell{background:var(--card-surface);border-color:var(--rule);color:var(--ink);text-shadow:none;box-shadow:none;display:grid;align-content:center;gap:2px}
+#overlay #weekly [data-reply="1"]{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
+#overlay #weekly [data-reply="2"]{background:var(--paper);border-color:var(--dim);color:var(--dim)}
 #overlay #weekly .replyHead button{padding:4px;min-height:38px;font-size:13px}
 #overlay #weekPager button{min-width:40px}
 #weekly .replyCell small{color:inherit;line-height:1.1}
-.weekDish{display:grid;grid-template-columns:54px minmax(0,1fr) 100px;align-items:center;gap:10px;border-top:1px solid #cbd9ce;padding:8px 12px}
-.weekDish.suggested{background:#e6f1e9}
+.weekDish{display:grid;grid-template-columns:54px minmax(0,1fr) 100px;align-items:center;gap:10px;border-top:1px solid var(--rule);padding:8px 12px}
+.weekDish.suggested{background:var(--card-surface);box-shadow:inset 3px 0 var(--card-action)}
 .weekDish strong,.routineRow b{overflow-wrap:anywhere}
 .weekDish span,.weekDish small,.routineRow small,#groceries small{display:block;font-size:14px}
-#weekly .weekDish small{color:#81511b}
+#weekly .weekDish small{color:var(--card-action)}
 .shopHead,.routineRow{padding:12px 0}
-.routineRow{border-bottom:1px solid #cdd9cc}
+.routineRow{border-bottom:1px solid var(--rule)}
 #groceries,#routineForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-#weekly #weekCopy{width:100%;height:130px;padding:10px;font:inherit}
-#overlay #groceries button[data-week=check],#overlay #groceries button[aria-pressed]{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:white;min-height:55px}
-#groceries button[aria-pressed] b{display:grid;place-items:center;width:24px;height:24px;border:2px solid #709387;border-radius:7px}
-#overlay #groceries button[aria-pressed=true]{background:#e2eee2;color:#47675d}
-#groceries [aria-pressed=true] b{background:#155748;color:white}
+#weekly #weekCopy{background:var(--card-surface);color:var(--ink);border:1px solid var(--rule);width:100%;height:130px;padding:10px;font:inherit}
+#overlay #groceries button[data-week=check],#overlay #groceries button[aria-pressed]{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:var(--card-surface);color:var(--ink);text-shadow:none;box-shadow:none;min-height:55px}
+#groceries button[aria-pressed] b{display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--dim);border-radius:7px}
+#overlay #groceries button[aria-pressed=true]{background:var(--paper);color:var(--dim)}
+#groceries [aria-pressed=true] b{background:var(--card-action);color:var(--card-on-action);text-shadow:none}
 #groceries [aria-pressed=true] span{text-decoration:line-through}
 #overlay #routineForm label{color:inherit;min-width:0;margin:6px 0}
-#overlay #routineForm :is(input,select){display:block;font:inherit;width:100%;height:44px;margin-top:6px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:6px}
+#overlay #routineForm :is(input,select){display:block;font:inherit;width:100%;height:44px;margin-top:6px;background:var(--card-surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--card-radius);padding:6px}
 @media(min-width:741px) and (max-width:960px){#plan .bar{gap:6px}#plan .weekTools button,#plan #profileCal{padding:6px;font-size:13px}#plan #person{gap:5px;flex-wrap:wrap}}
 @media(max-height:650px){
  #overlay .sheet:has(#weekly:not([hidden])){padding-top:2px}
@@ -75,12 +74,12 @@
 .strategyBar,.dishActions{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .strategyBar{margin:12px 0}
 .strategyBar small{display:block}
-#weekly .reasons{font-size:14px;color:#186552;font-weight:600}
+#weekly .reasons{font-size:14px;color:var(--card-action);font-weight:600}
 .weekDish{grid-template-columns:48px minmax(0,1fr) 165px}
 #planForm{max-width:640px;margin:auto;padding:14px 0}
-#overlay #planForm label{display:block;margin:12px 0;color:#163c39}
-#overlay #planForm :is(input,select){display:block;font:inherit;width:100%;margin-top:5px;background:white;color:#163c39;border:1px solid #98aca5;border-radius:10px;padding:10px;min-height:44px}
-#planForm p{font-size:15px;color:#365950;margin:8px 0}
+#overlay #planForm label{display:block;margin:12px 0;color:var(--ink)}
+#overlay #planForm :is(input,select){display:block;font:inherit;width:100%;margin-top:5px;background:var(--card-surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--card-radius);padding:10px;min-height:44px}
+#planForm p{font-size:15px;color:var(--dim);margin:8px 0}
 @media(max-width:740px){
  #weekNav [data-week=taste]{grid-column:1/-1}
  .weekDish{grid-template-columns:34px minmax(0,1fr) 68px}
@@ -90,24 +89,25 @@
  #weekPager [data-week=later]:after{content:"›";font-size:16px}
  #weekActions{flex-wrap:wrap}
 }
-.budgetBox{background:#e2eee8;border:1px solid #c1d9cd;border-radius:16px;padding:13px 16px}
+.budgetBox{background:var(--card-surface);border:1px solid var(--rule);border-radius:var(--card-radius);padding:13px 16px}
 .budgetStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .budgetStats strong{display:block;font-size:21px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tripSummary,.budgetNote,.shopTools,.pantryRow,#groceries h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tripSummary{position:sticky;top:0;background:#154f4a;color:white;z-index:1;padding:9px 12px;border-radius:10px;font-size:14px}
+.tripSummary{position:sticky;top:0;background:var(--card-action);color:var(--card-on-action);text-shadow:none;z-index:1;padding:9px 12px;border-radius:var(--card-radius);font-size:14px}
 .budgetNote{font-size:14px;margin-top:8px;flex-wrap:wrap}
+#weekly .budgetBox.over small{color:inherit}
 .budgetBox.over{background:#ffe5d4;border-color:#deb18e;color:#803509}
-.budgetTrack{height:7px;background:#fff9;border-radius:6px;overflow:hidden;margin-top:9px}
-.budgetTrack i{display:block;height:100%;background:#16715b}
+.budgetTrack{height:7px;background:var(--rule);border-radius:6px;overflow:hidden;margin-top:9px}
+.budgetTrack i{display:block;height:100%;background:var(--card-action)}
 .over .budgetTrack i{background:#b54215}
 .shopTools{margin:10px 0}
 .shopTools button{flex:1}
-#groceries h3{grid-column:1/-1;font-size:17px;margin:12px 0 2px;padding:0 2px 6px;border-bottom:1px solid #c9d8cd}
+#groceries h3{grid-column:1/-1;font-size:17px;margin:12px 0 2px;padding:0 2px 6px;border-bottom:1px solid var(--rule)}
 .grocery{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:3px}
-#overlay #groceries .linePrice{padding:5px;font-size:14px;background:#f2efe4;border-color:#dfd9c5}
+#overlay #groceries .linePrice{padding:5px;font-size:14px;background:var(--paper);color:var(--ink);border-color:var(--rule)}
 #overlay #groceries button[aria-pressed]{min-width:0;padding:7px;gap:6px}
 #groceries button[aria-pressed] strong{font-size:14px}
-.pantryRow{border-bottom:1px solid #c9d8cd;padding:10px 0}
+.pantryRow{border-bottom:1px solid var(--rule);padding:10px 0}
 .pantryRow div{flex:1;min-width:0;overflow-wrap:anywhere}
 .pantryRow small{display:block}
 .stapleQty{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -124,26 +124,26 @@
  .shopHead span{text-align:right}
  #groceries button[aria-pressed] strong{font-size:13px}
 }
-.marketBar{background:#e8f3eb;padding:10px 12px;border-radius:12px;color:#154f4a}
+.marketBar{background:var(--card-surface);padding:10px 12px;border-radius:var(--card-radius);color:var(--card-action)}
 .marketBar button{flex-shrink:0}
-.marketRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #c9d8cd}
+.marketRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--rule)}
 .marketRow div{min-width:0;overflow-wrap:anywhere}
-.marketRow small{display:block;color:#365950}
-.marketRow strong{font-size:15px;text-align:right;color:#12654d}
+.marketRow small{display:block;color:var(--dim)}
+.marketRow strong{font-size:15px;text-align:right;color:var(--card-action)}
 @media(max-width:480px){
  .marketBar,.marketRow{font-size:14px}
  .marketBar{padding:9px}
  .marketRow strong{min-width:92px}
  #planForm input[type=date]{min-width:0}
 }
-.storeCompare{margin:10px 0;padding:10px 12px;border:1px solid #b5d7ca;border-radius:14px;background:#f4faf6;color:#16483a}
+.storeCompare{margin:10px 0;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--card-radius);background:var(--card-surface);color:var(--ink)}
 .storeCompare>div:first-child,#groceries .storeTitle{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .storeCompare button{flex-shrink:0}
 .storeCosts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;font-size:14px}
-.storeCosts>div{border-left:2px solid #c0d8ce;padding-left:8px;overflow-wrap:anywhere}
-.storeCosts>div:first-child{border-color:#16715b}
+.storeCosts>div{border-left:2px solid var(--rule);padding-left:8px;overflow-wrap:anywhere}
+.storeCosts>div:first-child{border-color:var(--card-action)}
 .storeCosts strong{display:block;font-variant-numeric:tabular-nums;font-size:17px}
-#groceries .storeTitle{grid-column:1/-1;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#154f4a;color:white;font-size:19px}
+#groceries .storeTitle{grid-column:1/-1;margin:10px 0 0;padding:10px 12px;border-radius:var(--card-radius);background:var(--card-action);color:var(--card-on-action);text-shadow:none;font-size:19px}
 #groceries .storeTitle span{font-size:15px;text-align:right}
 @media(max-width:480px){
  .storeCompare{padding:9px}
@@ -151,8 +151,8 @@
  .storeCosts strong{font-size:15px}
  .storeCosts>div{padding-left:5px}
 }
-.offerIdea{padding:12px 14px;margin:10px 0;border-radius:12px;background:#edf5ee;border:1px solid #c0d8ce;color:#163c39;overflow-wrap:anywhere}
+.offerIdea{padding:12px 14px;margin:10px 0;border-radius:var(--card-radius);background:var(--card-surface);border:1px solid var(--rule);color:var(--ink);overflow-wrap:anywhere}
 .ideaMeal{display:grid;grid-template-columns:42px minmax(0,1fr);margin:10px 0}
-.offerIdea small{display:block;color:#365950}
-#planForm .offerIdea p{border-top:1px solid #c0d8ce;padding-top:8px;font-size:14px}
+.offerIdea small{display:block;color:var(--dim)}
+#planForm .offerIdea p{border-top:1px solid var(--rule);padding-top:8px;font-size:14px}
 .offerIdea button{margin-top:5px;width:100%}

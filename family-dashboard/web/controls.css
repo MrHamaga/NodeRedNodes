@@ -7,12 +7,12 @@
 #overlay .recipeRow {min-height:48px}
 #sound .sTop button,#sound .sLevel button {min-height:44px}
 [data-layout=gray] .nav #radioOpen.paused:after {right:0}
-#discardDialog {width:min(390px,92vw);border:0;border-radius:20px;padding:24px;color:#143f36;background:#faf9f2;box-shadow:0 12px 48px #132f3744}
-#discardDialog::backdrop {background:#0b252ebb}
+#discardDialog {width:min(390px,92vw);border:1px solid var(--rule);border-radius:calc(var(--card-radius) + 6px);padding:24px;color:var(--ink);background:var(--paper);box-shadow:0 12px 48px #132f3744}
+#discardDialog::backdrop {background:#0009}
 #discardDialog h2 {margin:0;font-size:23px}
 #discardDialog p {margin:12px 0 22px;line-height:1.4;font-size:17px}
-#discardDialog button {border-radius:12px;min-height:48px;padding:8px 18px;font-size:17px;font-weight:600}
-#keepDraft {background:#154f4a;color:white}
+#discardDialog button {border-radius:var(--card-radius);min-height:48px;padding:8px 18px;font-size:17px;font-weight:600}
+#keepDraft {background:var(--card-action);color:var(--card-on-action);text-shadow:none}
 #dropDraft {margin-left:10px;background:#f4dfd9;color:#85251d}
 body.tvForm #tv-cursor {visibility:hidden!important}
 body.tvForm .tvSelected,body.tvForm .tvSelected:focus {

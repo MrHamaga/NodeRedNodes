@@ -51,6 +51,7 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
  await page.evaluate(()=>{cal.at='2026-09-08T10:00:00Z';refreshCookHelp()});
  assert(await page.isHidden('#suggestCook'));assert(await page.isVisible('#cookCalendar'));
  await page.click('#openWheel');
+ await require('./card-themes.cjs')(page,{'#todayWheel':'card-action','#spin':'card-action','#wheelPeople button[aria-pressed=true]':'card-action'});
  assert.match(await text('wheelHint'),/Tjek kalenderen/);
  assert.equal(await page.locator('#wheelPeople [aria-pressed=true]').count(),2);
  await page.click('#backToDay');

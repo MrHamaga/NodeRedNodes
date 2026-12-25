@@ -652,6 +652,7 @@ if(process.argv.includes('--ui'))(async()=>{
  // Two devices change the same cell. The six remaining edits must survive.
  await page.goto('http://127.0.0.1/familie');
  await page.tap('#weeklyPrompt');await page.waitForSelector('.replyCell');
+ await require('./card-themes.cjs')(page,{'#weeklyOpen':'card-action','#weekFooter':'paper','#weekNav [aria-pressed=true]':'card-action'});
  await page.tap('[data-week=later]');await page.waitForSelector('#replyTotal:text("0 / 28")');
  await page.tap('[data-week=fill][data-n="1"]');
  const later='2027-01-04';
@@ -675,7 +676,9 @@ if(process.argv.includes('--ui'))(async()=>{
  await page.tap('#picks button[data-val=sam]');await page.tap('[data-do=answer][data-val="1"]');
  assert(await page.isDisabled('#picks button[data-val=sam]'));
  assert.equal(await page.locator('#picks .active').count(),0);
- await page.tap('#overlay .close');await page.tap('#dropDraft');
+ await page.tap('#overlay .close');
+ await require('./card-themes.cjs')(page,{'#discardDialog':'paper','#keepDraft':'card-action'});
+ await page.tap('#dropDraft');
  await page.tap('#weeklyPrompt');await page.waitForSelector('.weekDish.suggested');
  assert.match(await page.innerText('#editorDay'),/Uge 53/);
  console.log('PASS touch and remote conflict recovery, Monday shortcut and away cook controls');
@@ -709,6 +712,7 @@ if(process.argv.includes('--ui'))(async()=>{
  await action('swap');await saved('Retten er skiftet');
  await action('approve');await saved('Ugeplan gemt');
  await action('shop');await page.waitForSelector('#groceries button');
+ await require('./card-themes.cjs')(page,{'.budgetBox':'card-surface','#groceries [aria-pressed=false]':'card-surface'});
  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.listCopy=text}}})});
  await action('copy');assert.match(await page.evaluate(()=>window.listCopy),/Indkøb · Uge 53[\s\S]*penne/);
  await snap('shop');await action('check');

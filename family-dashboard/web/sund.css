@@ -28,7 +28,8 @@
   --low:#c5cfdf;
 }
 /* Scope the night palette to views whose controls also support dark surfaces. */
-[data-theme=sund][data-night] :is(#home,#plan,#houseSheet,#lightBox) {
+[data-theme=sund][data-night] :is(#home,#plan,#houseSheet,#lightBox,#discardDialog,
+  #overlay .sheet:has(:is(#weekly,#book,#wheel):not([hidden]))) {
   --card-surface:#303d52;
   --card-action:var(--mark);
   --card-on-action:var(--charcoal);
@@ -97,3 +98,7 @@
 [data-night] #brickWindows path { fill:#283249 }
 [data-night] .reflections+path { opacity:.25 }
 [data-night] .julOnly.sundNight { opacity:.63 }
+[data-night] #overlay .sheet:has(:is(#weekly,#book,#wheel):not([hidden])) .close {
+  background:var(--card-button);
+  color:var(--ink);
+}
