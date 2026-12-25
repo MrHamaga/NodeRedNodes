@@ -133,7 +133,10 @@ public final class Dashboard extends Activity {
     }
     private void footballAction(String result) {
         if (isDestroyed() || !dashboard.toString().equals(web.getUrl())) return;
-        web.evaluateJavascript("!!document.querySelector('#tvFootball[open]')", value -> {
+        String check="!!document.querySelector('#seTv[open]')";
+        if(!"\"lineups\"".equals(result))
+            check+=" && (window.familieTv.footballProfile ?? !!document.querySelector('#tvFootball[open]'))";
+        web.evaluateJavascript(check, value -> {
             if (isDestroyed() || !"true".equals(value) || !dashboard.toString().equals(web.getUrl())) return;
             if("\"lineups\"".equals(result)){
                 if(hasWindowFocus()&&!isFinishing()&&(lineups==null||!lineups.isShowing())){

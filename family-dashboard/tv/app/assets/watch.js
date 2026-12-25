@@ -4,7 +4,7 @@
   if (!tv || !ball || !picker || !tab || document.getElementById('seTv')) return false;
   const catalog=window.tvCatalog;
   if(!catalog)return false;
-  const footballProfile=()=>ball.open;
+  const footballProfile=()=>tv.footballProfile??(ball.open&&fromFootball);
   const menu = document.createElement('dialog');
   menu.id = 'seTv';
   menu.setAttribute('aria-label','Se TV');
@@ -72,7 +72,13 @@
     #matchGuide .empty{grid-row:1/7;display:grid;align-content:center;justify-items:center;gap:2vh}
     #matchGuide .empty strong{font-size:2.1vw}
     #matchGuide .empty span{color:#c8dbdd}
-    #tvFootball .watchHint{color:#ffdc65;font-weight:700}
+    #tvFootball .watchHint,#tvProfiles p::after{color:#ffdc65;font-weight:700}
+    #tvProfiles p::after{content:"　 ·　 ↓ Se TV"}
+    #watchOpen{white-space:nowrap}
+    @media(max-width:1100px){
+      header:has(#watchOpen) .nav{gap:1vw}
+      header:has(#watchOpen) .nav button{padding-inline:.6vw}
+    }
   `;
   document.head.append(style);
   const stations=['TV2 SportX','TV3 Sport','TV 2 Sport','See','TV3+','DR1','TV 2 (Kosmopol)','DR2','DR Ramasjang','TV 2 Fri','TV3 MAX'];
@@ -83,7 +89,7 @@
   const available=id=>id.startsWith('ch')?catalog.channels.includes(id):id!=='ps5'||catalog.ps5;
   const tile=(id,title,badge='')=>`<button data-watch="${id}" aria-disabled="${!available(id)}">${badge}${title}</button>`;
   menu.innerHTML=`
-    <header><strong>Se TV</strong><div class="footballTools"><button id="matchOpen"><b>⚽</b>Fodbold i TV</button><button id="lineupsOpen"><b>XI</b>Startopstillinger</button></div><span>Fodbold</span></header>
+    <header><strong>Se TV</strong><div class="footballTools"><button id="matchOpen"><b>⚽</b>Fodbold i TV</button><button id="lineupsOpen"><b>XI</b>Startopstillinger</button><button id="footballOpen">Fodbold</button></div><span>TV</span></header>
     <div><h3>TV-kanaler</h3><div class="choices">
       ${stations.map((s,i)=>tile('ch'+(i+1),s,'<b>'+(i+1)+'</b>')).join('')}
       ${tile('guide','TV-guide','<b>☷</b>')}
@@ -211,7 +217,7 @@
     if(picking){drawTeams();return}
     list.classList.remove('teams');
     text(keysHelp,'← →　Filter　　 ↑ ↓　Kamp');text(backHelp,'Tilbage　Se TV');
-    const mine=filter===3;
+    const mine=filter===3&&footballProfile();
     const now=Date.now(),today=dayFmt.format(now);
     const matches=visibleGames(now);
     cursor=Math.max(mine?-2:0,Math.min(cursor,matches.length-1));
@@ -305,14 +311,14 @@
   function guideKey(k){
     if(picking)return teamKey(k);
     if(k==='Back')showGuide(false);
-    else if(k==='Right'||k==='Left'){filter=(filter+(k==='Right'?1:3))%4;cursor=filter===3?-1:0;render()}
+    else if(k==='Right'||k==='Left'){filter=(filter+(k==='Right'?1:3))%4;cursor=filter===3&&footballProfile()?-1:0;render()}
     else if(k==='Up'||k==='Down'){cursor+=k==='Down'?1:-1;render()}
     else if(k==='OK'){
-      if(filter===3&&cursor===-2){
+      if(filter===3&&footballProfile()&&cursor===-2){
         reminders=!reminders;render();
         return reminders?'alerts:on':'alerts:off';
       }
-      if(filter===3&&cursor===-1)chooseTeams();
+      if(filter===3&&footballProfile()&&cursor===-1)chooseTeams();
       else if(!activeGame)refreshGuide();
       else{
         const action=activeGame.channels.get(filter===1?'Disney+':activeGame.names[0]);
@@ -330,45 +336,83 @@
     index=next;
     current().classList.add('chosen');
     current().focus({preventScroll:true});
-    menu.querySelector('#watchHelp').textContent=index===-2?'Bekræftede hold på banen':index===-1?'Kampstart, TV og Disney+':!available(current().dataset.watch)?'Ingen genvej på TV’et':current().dataset.watch==='ps5'?'Skift til PlayStation 5':'';
+    menu.querySelector('#watchHelp').textContent=index===-3?'Påsætninger, resultater og stilling':index===-2?'Bekræftede hold på banen':index===-1?'Kampstart, TV og Disney+':!available(current().dataset.watch)?'Ingen genvej på TV’et':current().dataset.watch==='ps5'?'Skift til PlayStation 5':'';
   }
+  const shortcut=document.createElement('button');
+  shortcut.id='watchOpen';shortcut.textContent='Se TV';
+  shortcut.setAttribute('aria-haspopup','dialog');
+  tab.before(shortcut);
+  let fromFootball=false;
+  function openMenu(){
+    fromFootball=ball.open;
+    const back=fromFootball?'Fodbold':document.getElementById('home').hidden?'Madplan':'I dag';
+    menu.querySelector(':scope > footer span:last-child').textContent='Tilbage　'+back;
+    menu.classList.add('overlay');menu.showModal();highlight(-1);
+    return true
+  }
+  shortcut.onclick=openMenu;
   function close(){if(!panel.hidden)showGuide(false);menu.close();menu.classList.remove('overlay')}
   menu.oncancel=e=>{e.preventDefault();close()};
   function update(){
-    if(!footballProfile()){if(menu.open)close();return}
-    const help=ball.querySelector('p');
-    if(help&&!help.querySelector('.watchHint')){
+    if(!ball.open)return;
+    const help=ball.querySelector(':scope > p,.tvScore > p');
+    if(help){
+      const label=menu.open&&!fromFootball?'Se TV':'I dag';
+      const original=help.dataset.original||help.textContent;
+      help.dataset.original=original;
       const hint=document.createElement('span');
       hint.className='watchHint';hint.textContent='OK Se TV';
-      const [before,after]=help.textContent.split('OK Skift profil');
+      const [before,after]=original.replace('Tilbage I dag','Tilbage '+label).split('OK Skift profil');
       help.replaceChildren(after===undefined?'':before,hint,after===undefined?'　 ·　 '+before:after);
     }
   }
   const changes = new MutationObserver(update);
   changes.observe(ball,{attributes:true,attributeFilter:['open'],childList:true});
-  changes.observe(tab,{attributes:true,attributeFilter:['aria-label']});
   update();
   tv.key=k=>{
-    if(!footballProfile()||picker.open||document.querySelector('dialog[open]:not(#tvFootball):not(#seTv)'))return previous(k);
+    if(document.querySelector('dialog[open]:not(#tvFootball):not(#seTv):not(#tvProfiles)'))return previous(k);
+    if(picker.open){
+      if(k!=='Down')return previous(k);
+      previous('Back');return openMenu()
+    }
     if(!menu.open){
-      if(k!=='OK')return previous(k);
-      menu.classList.add('overlay');menu.showModal();highlight(index);return true;
+      if(k==='OK'&&ball.open)return openMenu();
+      return previous(k);
+    }
+    // The dashboard owns the football dialog and its league/fixture navigation.
+    if(ball.open&&!fromFootball){
+      return previous(k==='OK'?'Back':k);
     }
     if(!panel.hidden)return guideKey(k);
     if(k==='Back')close();
     else if(k==='OK'){
+      if(index===-3){
+        if(fromFootball){close();return true}
+        if(tv.openFootball){tv.openFootball();return true}
+        ball.classList.add('overlay');ball.showModal();
+        // On the installed dashboard Up loads the feed when no data exists.
+        // Reopening retains the selected league and assignment.
+        if(!ball.querySelector('.tvScore'))previous('Up');
+        return true
+      }
       if(index===-2)return 'lineups';
       if(index===-1){showGuide(true);return true}
       const id=current().dataset.watch;
       if(!available(id))return true;
-      if(id==='profiles'){close();return previous('OK')}
+      if(id==='profiles'){
+        close();
+        if(tv.chooseProfile){tv.chooseProfile();return true}
+        if(tv.selected===shortcut)previous(document.getElementById('home').hidden?'Back':'Right');
+        return previous('OK')
+      }
       return 'watch:'+id;
     }else if(k==='Left'||k==='Right'){
-      if(index<0)highlight(index===-1?-2:-1);
+      if(index<0)highlight(-1-((-index-1+(k==='Left'?2:1))%3));
       else highlight(index-index%4+(index%4+(k==='Left'?3:1))%4);
     }else if(k==='Up'||k==='Down'){
       const next=index+(k==='Up'?-4:4);
-      highlight(index<0?(k==='Up'?20:0)+(index===-2?2:0):(next<0||next>=buttons.length?(index%4===2?-2:-1):next));
+      const columns=[0,2,3];
+      highlight(index<0?(k==='Up'?20:0)+columns[-index-1]:(next<0||next>=buttons.length?[-1,-1,-2,-3][index%4]:next));
     }
     return true;
   };

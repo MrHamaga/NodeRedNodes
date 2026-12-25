@@ -24,7 +24,7 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    const page=await browser.newPage({viewport:{width,height:width*9/16}});
    const errors=[];
    const live=process.env.TV_FEED_TEST==='1';
-   let offline=false,partial=false;
+   let offline=false,partial=false,footballCalls=0;
    const now=Date.now();
    const sample=site=>live?fs.readFileSync('out/'+site+'.tsv','utf8').trim().split(/\r?\n/).map(x=>x.split('\t')):
      site==='campo'?[[now+600000,'A','B','','Viaplay','TV3+'],[now+660000,'C','D','','Disney+'],
@@ -42,7 +42,12 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
     if(p==='/familie')return r.fulfill({contentType:'text/html',body:html});
     if(p.endsWith('player.js'))return r.fulfill({contentType:'application/javascript',body:'window.Hls=class{static isSupported(){return false}}'});
     if(p.endsWith('puls'))return r.fulfill({body:'ok'});
-    if(p.endsWith('fodbold'))return r.fulfill({status:503,body:''});
+    if(p.endsWith('fodbold')){
+     if(++footballCalls>1)return r.fulfill({status:503,body:''});
+     return r.fulfill({json:{day:'2026-12-01',next:[],results:[],leagues:[
+      {name:'Liga A',teams:[]},{name:'Liga B',teams:[]}
+     ]}})
+    }
     if(p.endsWith('vejr'))return r.fulfill({status:404,body:''});
     return r.fulfill({json:{days:{},events:[],items:[],groups:[]}})
    });
@@ -52,6 +57,29 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    };
    const key=async(...keys)=>{let response;for(const k of keys)response=await page.evaluate(k=>familieTv.key(k),k);return response};
    const visible=s=>page.locator(s).isVisible();
+   const profile=()=>page.evaluate(()=>localStorage.getItem('familie.tvProfile'));
+   await start();
+   await key('Left');
+   assert.equal(await page.evaluate(()=>familieTv.selected.id),'watchOpen');
+   await key('OK');assert(await visible('#seTv'));assert(!await visible('#tvProfiles'));
+   assert.equal(footballCalls,0);assert.equal(await profile(),null);
+   assert.equal(await key('Down','OK'),'watch:ch1');
+   assert.equal(await key('Up','Right','OK'),'lineups');
+   await key('Right','OK');
+   await page.waitForSelector('.tvStandings',{timeout:3500});
+   assert((await page.locator('#tvFootball').innerText()).includes('Tilbage Se TV'));
+   await key('Right');assert((await page.locator('.tvStandings').innerText()).includes('Liga B'));
+   await key('Back');assert(await visible('#footballOpen.chosen'));assert(!await visible('#tvFootball'));
+   await key('OK','OK');assert(!await visible('#tvFootball'));
+   await key('Right','OK');await page.waitForSelector('.fixture.active',{timeout:3500});
+   await key('Left','Up');assert.equal(await page.locator('.manage').count(),0);
+   await key('Right','Back','Up','Left','OK');
+   assert(await visible('#tvProfiles'));assert(!await visible('#seTv'));
+   await key('Down');assert(await visible('#seTv'));assert(!await visible('#tvProfiles'));
+   await key('Back');assert.equal(await profile(),null);
+   await key('Right','Right','OK','Left','Left','OK');
+   assert(await visible('#seTv'));assert((await page.locator('#seTv > footer').innerText()).includes('Madplan'));
+   await key('Back');assert(await visible('#plan'));
    await start();
    await key('OK');assert(await visible('#tvProfiles'));assert(!await visible('#seTv'));
    await key('Right','OK');
@@ -125,7 +153,11 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    await start();await key('OK','Up');assert.equal(await key('OK'),'watch:ps5');
    await key('Back','Back','OK','Right','OK');
    assert(!await visible('#seTv'));assert(await visible('#birdPanel'));
-   await key('Back','OK','Right','OK');
+   await key('Back','Left','OK');assert(await visible('#seTv'));
+   assert.equal(await key('Right','OK'),'lineups');
+   await key('Right','OK');await page.getByText(/Prøv igen/).filter({visible:true}).first().waitFor({timeout:3500});
+   await key('Back','Back');assert.equal(await profile(),'birds');
+   await key('Right','OK','Right','OK');
    assert(!await visible('#tvFootball'));assert(!await visible('#seTv'));
    await page.evaluate(()=>localStorage.setItem('familie.tvProfile','football'));
    await start();
@@ -150,7 +182,7 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    assert.equal(await page.locator('#seTv button.chosen').getAttribute('aria-disabled'),'true');
    await key('Up','Up');assert.equal(await key('OK'),true);
    assert.deepEqual(errors,[]);
-   console.log('PASS favourites, dimming, Fodbold i TV, filters, source conflicts, offline, Se TV, 23 destinations, Back, profile change, unavailable football and isolation at',width);
+   console.log('PASS direct Se TV, Fodbold and Back, unchanged profiles, restricted settings, favourites, guide, lineups, offline and 23 destinations at',width);
    await page.close()
   }
  }finally{await browser.close()}

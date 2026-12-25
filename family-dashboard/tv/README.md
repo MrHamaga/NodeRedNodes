@@ -14,7 +14,7 @@ For football, register `football-route.cjs` for exactly `/familie/fodbold` in th
 
 ## Se TV and football
 
-In the Android app, select the profile name on the home screen and choose the first configured person. In Fodbold, OK opens **Se TV**. The football profile, guide and lineup screen work even when the optional personal assignment feed is unavailable. Use **Skift profil** to return to the profile picker.
+From the highlighted profile name, press **Left → OK** for **Se TV**, or press **Down** in the profile picker. This leaves the saved profile unchanged. From the first button in Se TV, press **Left → OK** for **Fodbold** (assignments, results and standings). Back or OK returns to Se TV. The original shortcut from the first person's football page still works. **Skift profil** opens the picker. Only the football profile can edit favourites and reminder settings.
 
 - **Fodbold i TV** combines Campo and TVbolden listings in Danish time. Left and Right cycle between your channels, Disney+, all games and **Mine hold**. Unavailable shortcuts are dimmed. OK opens the listed channel or app. Pick the stream inside Disney+.
 - **Mine hold** stores favourites on this TV. From **Vælg hold**, press Up then OK to switch **Påmindelser** off or on without clearing the list. With at least one favourite and overlay permission, reminders appear across profiles on an awake TV from 15 minutes before kickoff. They close after 75 seconds. The default action dismisses the reminder.

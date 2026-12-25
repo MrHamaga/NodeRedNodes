@@ -81,8 +81,11 @@ function tvProfiles(remote){
   }catch{failed=true}
   finally{clearTimeout(timer);request=null;draw()}
  }
+ function openFootball(){
+  fixture=league=tablePage=0;open(ball);draw();refresh()
+ }
  function launch(){
-  if(active===1){fixture=league=tablePage=0;open(ball);draw();refresh()}
+  if(active===1)openFootball();
   if(active===2){
    if(!bird)return toast('Birdcam kræver sikker forbindelse');
    by('birdOpen').click()
@@ -124,5 +127,6 @@ function tvProfiles(remote){
  setInterval(refresh,15*60000);
  label();
  if(atHome())launch();
- return {key,get selected(){return picker.open?picker.querySelector('.tvChoice'):ball.open?ball:remote.selected}}
+ return {key,openFootball,chooseProfile:choose,get footballProfile(){return active===1},
+  get selected(){return picker.open?picker.querySelector('.tvChoice'):ball.open?ball:remote.selected}}
 }

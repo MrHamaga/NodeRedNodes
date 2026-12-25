@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.atomic.*;
 import org.json.*;
 
 public final class LineupTest extends Instrumentation {
@@ -70,20 +69,19 @@ public final class LineupTest extends Instrumentation {
             out.putString("saved","PASS confirmed sides, missing listing, changed kickoff, expiry");
             for(int i=0;i<35&&!"true".equals(js(d,"!!document.getElementById('lineupsOpen')"));i++)Thread.sleep(350);
             require("true".equals(js(d,"!!document.getElementById('lineupsOpen')")),"installed button");
-            boolean football="true".equals(js(d,"document.getElementById('tvFootball')?.open"));
-            if(football){
-                require("true".equals(js(d,"familieTv.key('OK');familieTv.key('Right');!!document.querySelector('#seTv[open] #lineupsOpen.chosen')")),"menu focus");
-                runOnMainSync(()->d.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_CENTER)));
-                Thread.sleep(1100);
-                out.putString("entry","PASS installed Se TV to native dialog");
-            }
-            AtomicReference<LineupDialog> dialog=new AtomicReference<>((LineupDialog)field(d,"lineups"));
-            if(!football){
-                runOnMainSync(()->{dialog.set(new LineupDialog(d));dialog.get().show();});
-                out.putString("entry","Installed button and native dialog separately (preserved non-football profile)");
-            }
-            LineupDialog dlg=dialog.get();
+            String profile=js(d,"localStorage.getItem('familie.tvProfile')");
+            require("true".equals(js(d,"(() => {"+
+                "for(let n=0;n<3 && document.querySelector('#birdPanel[open],#tvFootball[open]');n++)familieTv.key('Back');"+
+                "if(familieTv.selected.id==='daytab')familieTv.key('Left');"+
+                "if(familieTv.selected.id!=='watchOpen')return false;"+
+                "familieTv.key('OK');familieTv.key('Right');"+
+                "return !!document.querySelector('#seTv[open] #lineupsOpen.chosen')})()")),"direct TV menu focus");
+            runOnMainSync(()->d.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_DPAD_CENTER)));
+            Thread.sleep(1100);
+            LineupDialog dlg=(LineupDialog)field(d,"lineups");
             require(dlg!=null&&dlg.isShowing(),"dialog visible");
+            require(Objects.equals(profile,js(d,"localStorage.getItem('familie.tvProfile')")),"profile unchanged");
+            out.putString("entry","PASS direct Se TV to native dialog without switching profile");
             for(int i=0;i<65&&(Boolean)field(dlg,"loading");i++)Thread.sleep(400);
             require(!(Boolean)field(dlg,"loading"),"guide loaded");
             out.putInt("fixtures",((List<?>)field(dlg,"matches")).size());
@@ -142,7 +140,7 @@ public final class LineupTest extends Instrumentation {
             });
             Thread.sleep(250);
             require(!dlg.isShowing(),"back");
-            if(football)require("true".equals(js(d,"!!document.querySelector('#seTv[open] #lineupsOpen.chosen')")),"return to Se TV");
+            require("true".equals(js(d,"!!document.querySelector('#seTv[open] #lineupsOpen.chosen')")),"return to Se TV");
             out.putString("pitch","PASS Liverpool, Tottenham, no stale pitch, reopen, Back");
             c.deleteSharedPreferences(temp);
             finish(0,out);
