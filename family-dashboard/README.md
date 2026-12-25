@@ -163,6 +163,16 @@ node test/import.cjs
 }
 ```
 
+## tado° heating
+
+Open the weather tile to see **Indeklima**. Each radiator has its own row. The highlighted Aqara row sits directly below the matching radiator when they share a room. The HomeKit reader shows each radiator’s measured temperature, target, humidity and heating state. **Hviler** means no current call for heat. **Slukket** means off mode. Match the last four serial digits to **Rooms & Devices** in the tado° app. Set optional `tadoRooms` in the private build configuration to an ordered array of pairs such as `[["0123","Stue"]]`. Unknown thermostats still appear by suffix. The panel has no heating controls.
+
+The Pi runs `familie-tado.service` separately from the dashboard. The reader discovers the paired bridge by its HomeKit ID, reads every 30 seconds and refreshes the thermostat list every five minutes. It posts only selected fields to the existing loopback-only `/familie/aqara` input with `source: "tado"`. The weather detail response includes the latest readings. They expire after 90 seconds. No tado° account login or cloud API is involved.
+
+The deployed reader lives in `~/.local/share/familie-tado` and uses the existing `familie-stue/node-private` runtime. Keep that directory private (0700), especially `pairing.local.json` (0600). HomeKit pairing keys can authorize control even though this reader only requests data. Preserve them on updates and never put them in the dashboard, Git or logs. For a fresh, unpaired bridge only, `pair.cjs <bridge IPv4>` reads eight digits from standard input. Run it with the Pi's private runtime and a protected input source. Do not pair again for updates.
+
+Run `npm ci --ignore-scripts --omit=optional` in `tado` and `node test.cjs` to check the reader separately. The main dashboard tests use synthetic data. Check `systemctl is-active familie-tado nodered` and confirm that the timestamp advances in the weather details. To pause readings without changing the heating system or removing the pairing, stop `familie-tado.service`.
+
 ## Hjem
 
 Open **Hjem** in the top navigation. **Indeklima** shows the Aqara reading and the number of radiators heating. Tap for the room table, graphs and ranges. The weather tile still opens the combined forecast and climate view. **Lys** shows how many lamps are on in each room and opens the existing Hue controls. **Bevægelse** shows the motion sensor's current state and battery. **Enheder** groups the devices used by the dashboard under Hubs, Kameraer, Sensorer, Varme, Lys, Kontakter, Sonos and Skærme. **Alle** counts listed entries, including offline devices. A dot on **Hjem** flags Aqara connection, battery and climate warnings. The smoke detector reports connectivity and battery only.
