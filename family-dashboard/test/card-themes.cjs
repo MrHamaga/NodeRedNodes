@@ -21,14 +21,15 @@ module.exports=async function checkCardThemes(page,selectors){
      if(!elements.length)failures.push('Missing '+selector);
      for(const el of elements){
       const style=getComputedStyle(el);
-      const color=token=>{
-       probe.style.color=style.getPropertyValue('--'+token);
-       if(!probe.style.color)throw Error('Missing color '+token);
-       return getComputedStyle(probe).color;
-      };
-      const bg=color(role),fg=color(role==='card-action'?'card-on-action':'ink');
-      if(style.backgroundColor!==bg||style.backgroundImage!=='none'||style.color!==fg)
-       failures.push([name,selector,style.backgroundColor,style.color,bg,fg]);
+      const ink=role==='card-action'?'card-on-action':role==='card-button'?'card-button-ink':'ink';
+      probe.style.cssText='';
+      probe.style.background=style.getPropertyValue('--'+role);
+      probe.style.color=style.getPropertyValue('--'+ink);
+      if(!probe.style.background||!probe.style.color)throw Error('Missing palette for '+role);
+      const expected=getComputedStyle(probe);
+      for(const key of ['backgroundColor','backgroundImage','color']){
+       if(style[key]!==expected[key])failures.push([name,selector,key,style[key],expected[key]]);
+      }
      }
     }
    }

@@ -1,5 +1,6 @@
-#tado{margin-top:7px;border:1px solid var(--rule);border-radius:14px;color:var(--ink);background:var(--paper)}
-#heatToggle{display:flex;align-items:center;width:100%;padding:5px 16px;gap:12px;border-radius:14px;text-align:left}
+#tado{margin-top:7px;border:1px solid var(--rule);border-radius:var(--card-radius);color:var(--ink);background:var(--paper)}
+#heatToggle{display:flex;align-items:center;width:100%;padding:5px 16px;gap:12px;text-align:left}
+#detailBox :is(#heatToggle,#moveSensor,#cancelRoom,#climateSpan){background:var(--card-button);color:var(--card-button-ink);border-radius:var(--card-radius)}
 #heatToggle span{margin-left:auto;font-size:.9em;text-align:right}
 #heatToggle i{width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
 #heatToggle[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
@@ -11,29 +12,29 @@
 #heatDetails small{display:block;font-size:13px;margin-top:5px}
 #heatDetails th small{display:inline;margin-left:6px;font-weight:400}
 #heatDetails tbody th{max-width:180px;white-space:normal;overflow-wrap:anywhere}
-#heatDetails tr.sensorReading{background:var(--mint)}
+#heatDetails tr.sensorReading{background:var(--card-surface)}
 #heatDetails .sensorReading th{box-shadow:inset 3px 0 var(--dim);padding-left:9px}
 .sensorBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
 #heatDetails .sensorBar small{margin:0}
-#heatDetails button{padding:7px 12px;border:1px solid var(--rule);border-radius:12px;font-size:14px;font-weight:600;background:var(--mint);color:var(--ink)}
-#sensorEditor{padding:10px;background:var(--mint);border-radius:12px;margin:6px 0}
+#heatDetails button{padding:7px 12px;border:1px solid var(--rule);font-size:14px;font-weight:600}
+#sensorEditor{padding:10px;background:var(--card-surface);border-radius:var(--card-radius);margin:6px 0}
 #sensorEditor label{display:block;font-weight:600;font-size:15px}
-#sensorEditor select{width:100%;margin-top:8px;min-height:44px;background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--dim);border-radius:10px;padding:5px 10px}
+#sensorEditor :is(select,input){width:100%;min-height:44px;background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--dim);border-radius:var(--card-radius)}
+#sensorEditor select{margin:4px 0 8px;padding:5px 10px}
 #sensorEditor>div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
 #sensorEditor fieldset{margin:10px 0 0;padding:6px 0;border:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
 #sensorEditor legend{font-weight:650;margin-bottom:3px}
-#sensorEditor input{width:100%;min-width:0;padding:6px 8px;min-height:44px;background:var(--paper);color:var(--ink);border:1px solid var(--dim);border-radius:8px;font:inherit;box-sizing:border-box}
-#sensorEditor select{margin:4px 0 8px}
+#sensorEditor input{min-width:0;padding:6px 8px;box-sizing:border-box}
+#sensorEditor input::placeholder{color:var(--dim);opacity:1}
 #sensorEditor [hidden]{display:none}
 #sensorWarnings{white-space:pre-line;background:#ffedc7;color:#652b08;border-radius:8px;padding:8px;font-weight:600}
 #climateOpen.outside small{background:#ffedc7;color:#652b08;border-radius:6px;padding:3px}
+:is([data-night],[data-layout=winamp]) :is(#sensorWarnings,#climateOpen.outside small){background:var(--card-action);color:var(--card-on-action)}
 #birdClimate{display:inline-block;margin-left:12px;padding:5px 10px;border-radius:12px;font:600 clamp(14px,1.5vw,22px) system-ui;color:#fff;background:#08191cd9;vertical-align:middle;white-space:nowrap}
 #birdClimate.outside{color:#281500;background:#ffdc65}
 @media(max-width:520px){#birdClimate{margin-left:6px;padding:4px 6px;font-size:13px}#birdPanel .birdBar:has(#birdClimate)>span{font-size:14px}}
-.trace5{--trace:#007872}
-[data-layout=winamp] .trace5{--trace:#78ffdd}
 #climateChart .climateSeries path.trace5{stroke-width:3;stroke-dasharray:6 3}
-#sensorEditor #saveRoom{background:var(--ink);color:var(--paper)}
+#sensorEditor #saveRoom{background:var(--card-action);color:var(--card-on-action);border-radius:var(--card-radius);text-shadow:none}
 #roomFeedback:not(:empty){font-size:14px;margin:5px 0}
 @media(max-width:560px){
  #heatDetails th small{display:block;margin:0;font-size:10px}
@@ -58,7 +59,7 @@
 }
 #indoor>span{display:inline-block;max-width:13ch;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 #indoor{display:block;font-size:clamp(14px,1.6vw,19px);font-weight:650;white-space:nowrap;line-height:1.2}
-#aqara{margin:8px 0 2px;padding:12px 16px;border:1px solid var(--rule);border-radius:16px;background:var(--mint);color:var(--ink)}
+#aqara{margin:8px 0 2px;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--card-radius);background:var(--card-surface);color:var(--ink)}
 #aqara>strong{font-size:14px}
 .aqDevices{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;font-size:14px;border-top:1px solid var(--rule);margin-top:8px;padding-top:8px}
 .aqDevices small{display:block;font-size:13px;margin-top:2px}
@@ -74,28 +75,29 @@
  #aqara:not([hidden])~#wxHours{max-height:clamp(105px,calc(100vh - 410px),46vh)}
 }
 #climateChart{--axis:110px;--heat:#ab461f;--water:#076995;margin:10px 0 4px;padding-right:6px;user-select:none}
-[data-layout=winamp] #climateChart{--heat:#ffae72;--water:#78daff}
+:is([data-layout=winamp],[data-night]) #climateChart{--heat:#ffae72;--water:#78daff}
 .climateHead{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:16px;margin-bottom:9px}
 #climateReadout{color:var(--dim);font-size:14px;margin-left:auto}
 #climateChart .climateHead{justify-content:flex-start;align-items:center;gap:8px;margin-bottom:5px}
-#climateChart #climateSpan{font-size:14px;font-weight:650;background:var(--mint);padding:4px 10px;min-height:36px;border:1px solid var(--rule);border-radius:8px}
+#climateChart #climateSpan{font-size:14px;font-weight:650;padding:4px 10px;min-height:36px;border:1px solid var(--rule)}
 #climateSpan:after{content:" ⇄"}
 #climateLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(111px,1fr));gap:5px;margin-bottom:10px}
-#climateLegend button{min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:9px;padding:5px 3px;color:var(--ink);font-size:14px}
-#climateLegend button[aria-pressed=true]{border-color:var(--trace);box-shadow:inset 0 -3px var(--trace)}
+#climateChart #climateLegend button{min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:var(--card-radius);padding:5px 3px;color:var(--ink);font-size:14px;text-shadow:none;box-shadow:none}
+#climateChart #climateLegend button[aria-pressed=true]{background:var(--card-surface);border-color:var(--trace);box-shadow:inset 0 -3px var(--trace)}
 #climateLegend button[aria-pressed=true] span{font-weight:700}
 #climateLegend span:before{content:"";display:inline-block;width:8px;height:8px;vertical-align:1px;margin-right:5px;border:2px solid currentColor;border-radius:50%}
 #climateLegend button[aria-pressed=true] span:before{background:var(--trace);border-color:var(--trace)}
 #climateLegend small{display:block;color:var(--dim);font-size:12px;margin:2px 0}
-#climateChart{--aq:#126997;--ch1:#93519d;--ch2:#24804b;--ch3:#b23359;--ch4:#ae500f}
-[data-layout=winamp] #climateChart{--aq:#77d9ff;--ch1:#dba3ff;--ch2:#8ce884;--ch3:#ff83ac;--ch4:#ffbc71}
+#climateChart{--aq:#126997;--aq2:#007872;--ch1:#93519d;--ch2:#24804b;--ch3:#b23359;--ch4:#ae500f}
+:is([data-layout=winamp],[data-night]) #climateChart{--aq:#77d9ff;--aq2:#78ffdd;--ch1:#dba3ff;--ch2:#8ce884;--ch3:#ff83ac;--ch4:#ffbc71}
 .trace0{--trace:var(--aq)}.trace1{--trace:var(--ch1)}.trace2{--trace:var(--ch2)}.trace3{--trace:var(--ch3)}.trace4{--trace:var(--ch4)}
+.trace5{--trace:var(--aq2)}
 #climateChart .climateSeries :is(path,i){color:var(--trace)}
 #climateChart .climateSeries path.trace0{stroke-width:3}
 #climateChart .climateScale b{color:var(--ink)}
 @media(max-width:740px){
  #climateLegend{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:4px}
- #climateLegend button{font-size:12px}
+ #climateChart #climateLegend button{font-size:12px}
  #climateLegend small{font-size:11px}
  #climateChart .climateHead{gap:4px}
  #climateChart #climateSpan{padding:3px 6px;font-size:12px}
@@ -104,7 +106,7 @@
 .climatePlot{margin-left:var(--axis);position:relative}
 #climateRange{width:100%;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;table-layout:fixed;align-self:start}
 #climateRange :is(th,td){padding:3px 2px;text-align:center;line-height:1.2}
-#climateRange thead{background:var(--mint)}
+#climateRange thead{background:var(--card-surface)}
 #climateRange thead tr:first-child th:first-child{width:34%;text-align:left;padding-left:6px;border-radius:8px 0 0 0}
 #climateRange thead tr:first-child th:last-child{border-radius:0 8px 0 0}
 #climateRange thead tr+tr{font-size:12px;color:var(--dim)}
