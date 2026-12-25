@@ -4,6 +4,14 @@ The optional **Familie** app loads the existing dashboard on Android TV or Googl
 
 The app works on its own. An optional Node.js controller pairs with a TV and a Matter switch or bridge. A single press can wake the TV from network standby and open the app. It can interrupt playback. This does not require an open Cast session, debugging after installation, or changes to the Nest Hub flow.
 
+## TV profiles
+
+The Android app starts with **Familie**. Press OK on the highlighted profile name, choose with Left or Right and confirm with OK. Back cancels. The selection is saved as `familie.tvProfile` on this display. It affects the start screen only. It does not sign anyone in or change the dinner planner.
+
+The first configured person gets football. Left and Right change the league, Down advances through the table and Up cycles assignments or refreshes a single assignment. OK opens Se TV. Choose Skift profil to change profiles. The second person opens Birdcam directly. Every Birdcam entry starts wide and muted. The likely singer's cage number appears with the estimate. After 640 ms of consistent identification, the view follows the bird digitally. Pauses and ambiguous sounds leave the current bird in view. If prompted, press OK to activate analysis while staying muted. Back from following returns to the overview. Back from the overview closes Birdcam. Manual navigation takes over until Birdcam is reopened. The Aqara shortcuts leave the saved profile alone.
+
+For football, register `football-route.cjs` for exactly `/familie/fodbold` in the HTTPS listener with the host, TV address and a private snapshot path. Export a DBU dashboard JSON using `football.cjs` and atomically replace the snapshot after successful validation. Only displayed fields are included. The page refreshes the snapshot every 15 minutes while open and shows the DBU generation date. The TV needs a stable address. Run `node tv/test/profiles.cjs` from the dashboard directory with Playwright installed.
+
 ## Se TV and football
 
 In the Android app, select the profile name on the home screen and choose the first configured person. In Fodbold, OK opens **Se TV**. The football profile, guide and lineup screen work even when the optional personal assignment feed is unavailable. Use **Skift profil** to return to the profile picker.
