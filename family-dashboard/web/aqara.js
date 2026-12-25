@@ -10,7 +10,7 @@
  const chart=document.createElement('section');
  chart.id='climateChart';
  chart.hidden=true;
- chart.innerHTML='<div class="climateHead"><strong>Indeklima</strong><button type="button" id="climateSpan" aria-label="Vis den seneste time">24 t</button><output id="climateReadout"></output></div>'+
+ chart.innerHTML='<div class="climateHead"><strong>Periode</strong><button type="button" id="climateSpan" aria-label="Vis den seneste time">24 t</button><output id="climateReadout"></output></div>'+
   '<div id="climateLegend" role="group" aria-label="Vælg målinger til sammenligning"></div>'+
   '<div class="climateBody"><div class="climatePlot"><div class="climateSeries"></div><div class="climateSeries"></div>'+
   '<div class="climateAxis"></div><i hidden></i>'+
@@ -19,7 +19,8 @@
   '<thead><tr><th rowspan="2" scope="col">Sidste 24 t</th><th colspan="2" scope="colgroup">Temp. °C</th><th colspan="2" scope="colgroup">Fugt %</th></tr>'+
   '<tr><th scope="col">Min.</th><th scope="col">Maks.</th><th scope="col">Min.</th><th scope="col">Maks.</th></tr></thead>'+
   '<tbody></tbody></table></div>';
- by('nowWx').before(chart,panel);
+ // Weather opens on the forecast. Hjem hides it and starts at the same sensor summary.
+ by('detailBox').append(chart,panel);
  const roomNames=new Map(__TADOROOMS__);
  const motionRoom=__MOTIONROOM__;
  const order=[...roomNames.keys()];
@@ -27,11 +28,7 @@
  const heat=document.createElement('section');
  heat.id='tado';
  heat.hidden=true;
- heat.innerHTML='<button id="heatToggle" type="button" aria-expanded="true" aria-controls="heatDetails">'+
-  '<strong>Indeklima</strong><span></span><i aria-hidden="true"></i></button>'+
-  '<div id="heatDetails"><table aria-label="Temperatur og luftfugtighed pr. rum"><thead><tr>'+
-  '<th>Rum</th><th>Nu</th><th>Fugt</th><th>Mål</th><th>Status</th>'+
-  '</tr></thead><tbody></tbody></table>'+
+ heat.innerHTML='<div id="climateSummary" role="group" aria-label="Indeklima nu"></div>'+
   '<div id="sensorWarnings" role="status" hidden></div><div class="sensorBar"><small id="climateTimes"></small>'+
   '<button type="button" id="moveSensor" aria-expanded="false" aria-controls="sensorEditor">Rum og advarsler</button></div>'+
   '<div id="sensorEditor" hidden><label id="sensorChoice" hidden>Sensor<select id="sensorPick"></select></label>'+
@@ -43,9 +40,17 @@
   '</fieldset><small>Lad feltet stå tomt for at slå grænsen fra.</small>'+
   '<div><button type="button" id="cancelRoom">Annuller</button><button type="button" id="saveRoom">Gem</button></div>'+
   '<small>Gælder på alle skærme. Grafen følger sensoren.</small></div>'+
-  '<div id="roomFeedback" role="status"></div></div>';
+  '<div id="roomFeedback" role="status"></div>'+
+  '<button id="heatToggle" type="button" aria-expanded="false" aria-controls="heatDetails">'+
+  '<strong>Målinger pr. rum</strong><span></span><i aria-hidden="true"></i></button>'+
+  '<div id="heatDetails" hidden><table aria-label="Temperatur og luftfugtighed pr. rum"><thead><tr>'+
+  '<th>Rum</th><th>Nu</th><th>Fugt</th><th>Mål</th><th>Status</th>'+
+  '</tr></thead><tbody></tbody></table></div>';
  chart.before(heat);
+ chart.insertAdjacentHTML('beforebegin','<button id="chartToggle" type="button" aria-expanded="false" aria-controls="climateChart" hidden>'+
+  '<strong>Grafer og døgnoversigt</strong><i aria-hidden="true"></i></button>');
  const toggle=by('heatToggle'),details=by('heatDetails');
+ const chartToggle=by('chartToggle');
  const editor=by('sensorEditor'),select=by('sensorRoom'),move=by('moveSensor'),save=by('saveRoom');
  let room='Spisestue',room2='',originalRoom,originalLimits,aq=null,tado=null,heatExpiry,seenTado=false;
  const pick=by('sensorPick'),fields=[...editor.querySelectorAll('input')];
@@ -59,10 +64,15 @@
   by('roomFeedback').textContent='';
  }
  pick.onchange=loadSensor;
- toggle.onclick=()=>{
-  details.hidden=!details.hidden;
-  toggle.setAttribute('aria-expanded',String(!details.hidden));
- };
+ function expand(button,open){
+  const section=by(button.getAttribute('aria-controls'));
+  section.hidden=!open;
+  button.setAttribute('aria-expanded',String(open));
+  if(open&&section.getBoundingClientRect().bottom>by('detailBox').getBoundingClientRect().bottom)
+   button.scrollIntoView({block:'start'});
+ }
+ for(const button of [toggle,chartToggle])
+  button.onclick=()=>expand(button,button.getAttribute('aria-expanded')!=='true');
  function edit(open){
   editor.hidden=!open;
   move.setAttribute('aria-expanded',String(open));
@@ -80,7 +90,7 @@
   editor.scrollIntoView({block:'nearest'});
  }
  move.onclick=()=>edit(editor.hidden);
- by('cancelRoom').onclick=()=>edit(false);
+ by('cancelRoom').onclick=()=>{edit(false);move.focus()};
  save.onclick=async()=>{
   const next=select.value,feedback=by('roomFeedback');
   if(!next){feedback.textContent='Vælg et rum';return}
@@ -108,6 +118,7 @@
   finally{
    clearTimeout(timeout);
    controls.forEach(c=>c.disabled=false);
+   if(editor.hidden&&!by('wxView').hidden)move.focus();
   }
  };
  function showHeat(data){
@@ -116,6 +127,23 @@
   tado=data;
   if(data?.radiators)heatExpiry=setTimeout(()=>showHeat(null),data.validFor);
   drawRooms();
+ }
+ function drawSummary(list){
+  const overview=by('climateSummary');
+  overview.replaceChildren();
+  for(const {name,reading} of list){
+   const card=document.createElement('div'),title=document.createElement('strong');
+   title.textContent=name;
+   card.append(title);
+   if(!reading)card.append('Ingen kontakt');
+   else for(const [label,n,unit] of [['Temperatur',reading.temperature,' °C'],['Luftfugtighed',reading.humidity,' %']]){
+    const metric=document.createElement('div'),caption=document.createElement('small');
+    caption.textContent=label;
+    metric.append(caption,value(n,unit));
+    card.append(metric);
+   }
+   overview.append(card);
+  }
  }
  function drawRooms(listOfSensors=sensors()){
   heat.hidden=!known&&!seenTado;
@@ -302,7 +330,11 @@
   inspect();
  }
  function drawHistory(data){
-  if(!Array.isArray(data?.history)||!Number.isFinite(data.now))return;
+  if(!Array.isArray(data?.history)||!Number.isFinite(data.now)){
+   chartToggle.hidden=true;
+   expand(chartToggle,false);
+   return;
+  }
   end=data.now;
   const recent=a=>a[0]>=end-day&&a[0]<=end;
   function sensorRows(history,c){
@@ -326,8 +358,8 @@
   if(known||rows.length)sources.push({id:'aqara',name:room2?'Aqara · '+room:'Aqara',rows,color:'trace0'});
   if(room2)sources.push({id:'aqara2',name:'Aqara · '+room2,rows:sensorRows(data.history2,data.climate2),color:'trace5'});
   for(const id of ids)sources.push({id,name:roomNames.get(id)||'…'+id,rows:samples.get(id),color:'trace'+(1+(order.includes(id)?order.indexOf(id):ids.indexOf(id))%4)});
-  chart.hidden=!sources.length;
-  if(chart.hidden)return;
+  chartToggle.hidden=!sources.length;
+  if(chartToggle.hidden){expand(chartToggle,false);return}
   // Keep the controls in place during polling so remote focus and choices survive.
   const selection=JSON.stringify([room,room2]);
   const sameRoom=chartRoom===selection;
@@ -367,6 +399,7 @@
   if(data?.room){limits=data.limits||empty;limits2=data.limits2||empty}
   aq=data;
   const list=sensors();
+  if(known)drawSummary(list);
   drawRooms(list);
   showWarnings(list);
   document.dispatchEvent(new CustomEvent('familySensors',{detail:{data,room,room2,motionRoom,sensors:list}}));
@@ -418,15 +451,19 @@
    clearTimeout(expiry);
    if(open)showHeat(data?.tado);
    render(data);
-   if(open){
-    if(data)drawHistory(data);
-    else chart.hidden=true
-   }
+   if(open)drawHistory(data);
    if(data?.connected)expiry=setTimeout(()=>render(null),35000-data.age)
-  }catch{if(id===request){render(null);showHeat(null)}}
+  }catch{if(id===request){render(null);showHeat(null);drawHistory(null)}}
   finally{clearTimeout(timeout)}
  }
- weather.addEventListener('click',()=>{selected=null;by('detailBox').scrollTop=0;refresh()});
+ weather.addEventListener('click',()=>{
+  selected=null;
+  expand(toggle,false);
+  expand(chartToggle,false);
+  chartToggle.hidden=true;
+  by('detailBox').scrollTop=0;
+  refresh();
+ });
  document.addEventListener('familyOverview',()=>{if(!by('smartHome').hidden)refresh()});
  document.addEventListener('visibilitychange',refresh);
  setInterval(refresh,10000);

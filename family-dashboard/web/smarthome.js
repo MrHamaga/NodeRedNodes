@@ -206,7 +206,6 @@
   view.classList.add('houseClimate');
   title.textContent='Temperatur og fugt';
   el('wxClose').setAttribute('aria-label',origin?'Tilbage til Enheder':'Tilbage til Hjem');
-  if(el('heatDetails').hidden)el('heatToggle').click();
   el('weather').click();
   el('wxClose').focus({preventScroll:true})
  };

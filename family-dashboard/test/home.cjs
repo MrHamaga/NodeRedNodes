@@ -185,6 +185,8 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
  await page.click('#nextEvent');await page.waitForSelector('#calFilters');
  await page.keyboard.press('Escape');
  await page.click('#weather');
+ await page.click('#heatToggle');
+ await page.click('#chartToggle');
  assert.equal(await txt('#indoor'),'Spisestue 21,3° · 48 %');
  assert.match(await page.getAttribute('#weather','aria-label'),/Luftfugtighed 48 %/);
  assert.match(await txt('.sensorReading'),/48,2 %/);
@@ -226,7 +228,9 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
  assert.equal(await page.locator('#climateChart input').getAttribute('max'),'1440');
  await page.click('#moveSensor');
  await page.selectOption('#sensorRoom','Bad (K)');
- await page.click('#cancelRoom');
+ await page.keyboard.press('Escape');
+ assert(await page.isVisible('#wxView'));
+ assert(await page.isHidden('#sensorEditor'));
  assert.equal(room,'Køkken');
  await page.click('#moveSensor');
  await page.selectOption('#sensorRoom','Loft');
@@ -252,6 +256,7 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
  await page.route('**/vejr?aqara=1*',r=>r.fulfill({json:{connected:true,at:Date.parse(time),now:Date.parse(time),
   history:[[Date.parse(time)-86400001,50,100]],age:0,climate:{online:true,temperature:21.34},motion:{online:true,occupied:true}}}));
  await page.click('#weather');
+ await page.click('#chartToggle');
  await page.waitForFunction(()=>document.querySelector('#indoor').textContent==='Loft 21,3°');
  assert.match(await txt('#climateReadout'),/Siden kl. 14:00/);
  assert.equal(await page.locator('.climateSeries i').count(),1);
@@ -260,6 +265,7 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
  await page.click('#wxClose');
  await page.route('**/vejr?aqara=1*',r=>r.fulfill({json:{connected:false,history,now:Date.parse(time)}}));
  await page.click('#weather');
+ await page.click('#chartToggle');
  await page.waitForSelector('#aqara:has-text("Ingen forbindelse")');
  assert.equal(await txt('#indoor'),'Loft –');
  assert.match(await txt('#heatToggle'),/Ingen forbindelse/);

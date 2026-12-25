@@ -1,33 +1,39 @@
-#tado{margin-top:7px;border:1px solid var(--rule);border-radius:var(--card-radius);color:var(--ink);background:var(--paper)}
-#heatToggle{display:flex;align-items:center;width:100%;padding:5px 16px;gap:12px;text-align:left}
-#detailBox :is(#heatToggle,#moveSensor,#cancelRoom,#climateSpan){background:var(--card-button);color:var(--card-button-ink);border-radius:var(--card-radius)}
+#tado{margin-top:7px;color:var(--ink);background:var(--paper)}
+#climateSummary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+#climateSummary>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:14px 16px;background:var(--card-surface);border:1px solid var(--rule);border-radius:var(--card-radius);overflow-wrap:anywhere}
+#climateSummary strong{grid-column:1/-1}
+#climateSummary>div>div{font-size:clamp(22px,3vw,32px);font-weight:600;line-height:1.2}
+#climateSummary small{display:block;font-size:14px;margin-bottom:3px}
+:is(#heatToggle,#chartToggle){display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:10px 16px;gap:12px;text-align:left;min-height:48px}
+#detailBox :is(#heatToggle,#chartToggle,#moveSensor,#cancelRoom,#climateSpan){background:var(--card-button);color:var(--card-button-ink);border-radius:var(--card-radius)}
 #heatToggle span{margin-left:auto;font-size:.9em;text-align:right}
-#heatToggle i{width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
-#heatToggle[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
+:is(#heatToggle,#chartToggle) i{width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+:is(#heatToggle,#chartToggle)[aria-expanded=true] i{transform:translateY(2px) rotate(225deg)}
 #heatDetails{padding:0 16px 10px}
 #heatDetails table{width:100%;border-collapse:collapse;font-size:16px;text-align:right}
 #heatDetails th:first-child{text-align:left}
 #heatDetails th,#heatDetails td{padding:6px 4px;border-top:1px solid var(--rule);white-space:nowrap}
 #heatDetails thead{font-size:.87em;color:var(--dim)}
-#heatDetails small{display:block;font-size:13px;margin-top:5px}
-#heatDetails th small{display:inline;margin-left:6px;font-weight:400}
+#sensorEditor small{display:block;font-size:13px;margin-top:5px}
+#heatDetails th small{margin-left:6px;font-size:13px;font-weight:400}
 #heatDetails tbody th{max-width:180px;white-space:normal;overflow-wrap:anywhere}
 #heatDetails tr.sensorReading{background:var(--card-surface)}
 #heatDetails .sensorReading th{box-shadow:inset 3px 0 var(--dim);padding-left:9px}
 .sensorBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:5px}
-#heatDetails .sensorBar small{margin:0}
-#heatDetails button{padding:7px 12px;border:1px solid var(--rule);font-size:14px;font-weight:600}
+#climateTimes{font-size:13px}
+#tado :is(.sensorBar,#sensorEditor) button{padding:7px 12px;border:1px solid var(--rule);font-size:14px;font-weight:600}
 #sensorEditor{padding:10px;background:var(--card-surface);border-radius:var(--card-radius);margin:6px 0}
 #sensorEditor label{display:block;font-weight:600;font-size:15px}
 #sensorEditor :is(select,input){width:100%;min-height:44px;background:var(--paper);color:var(--ink);font:inherit;border:1px solid var(--dim);border-radius:var(--card-radius)}
 #sensorEditor select{margin:4px 0 8px;padding:5px 10px}
 #sensorEditor>div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+#sensorEditor>div button{flex:1}
 #sensorEditor fieldset{margin:10px 0 0;padding:6px 0;border:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
 #sensorEditor legend{font-weight:650;margin-bottom:3px}
 #sensorEditor input{min-width:0;padding:6px 8px;box-sizing:border-box}
 #sensorEditor input::placeholder{color:var(--dim);opacity:1}
 #sensorEditor [hidden]{display:none}
-#sensorWarnings{white-space:pre-line;background:#ffedc7;color:#652b08;border-radius:8px;padding:8px;font-weight:600}
+#sensorWarnings{margin-top:8px;white-space:pre-line;background:#ffedc7;color:#652b08;border-radius:8px;padding:8px;font-weight:600}
 #climateOpen.outside small{background:#ffedc7;color:#652b08;border-radius:6px;padding:3px}
 :is([data-night],[data-layout=winamp]) :is(#sensorWarnings,#climateOpen.outside small){background:var(--card-action);color:var(--card-on-action)}
 #birdClimate{display:inline-block;margin-left:12px;padding:5px 10px;border-radius:12px;font:600 clamp(14px,1.5vw,22px) system-ui;color:#fff;background:#08191cd9;vertical-align:middle;white-space:nowrap}
@@ -41,16 +47,16 @@
  #heatDetails tbody th{max-width:26vw}
  #heatDetails th,#heatDetails td{padding:5px 2px}
  #heatDetails .sensorReading th{padding-left:5px}
- #heatDetails .sensorBar small{max-width:42%;font-size:11px}
- #heatDetails button{padding:5px 9px;font-size:13px}
+ #climateTimes{max-width:42%;font-size:12px}
+ #tado :is(.sensorBar,#sensorEditor) button{padding:5px 9px;font-size:13px}
 }
 #heatDetails .heating td:last-child{font-weight:bold}
 #heatDetails .heating td:last-child:before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#df722d;margin-right:5px}
 @media(max-width:740px){
- #heatToggle{font-size:15px;gap:7px;padding:5px 10px}
+ :is(#heatToggle,#chartToggle){font-size:15px;gap:7px;padding:5px 10px}
+ #climateSummary>div{padding:10px;gap:5px}
  #heatDetails{padding:0 9px 9px}
  #heatDetails table{font-size:clamp(12px,3.55vw,15px)}
- #heatDetails small{font-size:11px}
 }
 @media(max-height:650px) and (min-width:741px){
  #tado{margin-top:4px}
@@ -66,20 +72,18 @@
 .aqMotion span{display:block;font-size:13px;margin-top:2px}
 .aqMotion .detected{font-weight:700}
 .aqMotion .detected:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#df722d;margin-right:5px}
-#aqara:not([hidden])~#wxHours{max-height:clamp(110px,calc(100vh - 370px),51vh)}
 @media(max-width:740px){
  #indoor{font-size:13px}
  #indoor>span{max-width:13ch}
  #aqara{padding:10px;font-size:14px}
  .aqDevices{grid-template-columns:1fr 1fr;font-size:13px}
- #aqara:not([hidden])~#wxHours{max-height:clamp(105px,calc(100vh - 410px),46vh)}
 }
 #climateChart{--axis:110px;--heat:#ab461f;--water:#076995;margin:10px 0 4px;padding-right:6px;user-select:none}
 :is([data-layout=winamp],[data-night]) #climateChart{--heat:#ffae72;--water:#78daff}
-.climateHead{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:16px;margin-bottom:9px}
-#climateReadout{color:var(--dim);font-size:14px;margin-left:auto}
-#climateChart .climateHead{justify-content:flex-start;align-items:center;gap:8px;margin-bottom:5px}
-#climateChart #climateSpan{font-size:14px;font-weight:650;padding:4px 10px;min-height:36px;border:1px solid var(--rule)}
+#climateReadout{color:var(--dim);font-size:14px;text-align:right}
+/* Keep the period button in the TV remote's vertical path to the legend. */
+.climateHead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;font-size:16px;margin-bottom:5px}
+#climateChart #climateSpan{font-size:14px;font-weight:650;padding:4px 10px;min-height:44px;border:1px solid var(--rule)}
 #climateSpan:after{content:" ⇄"}
 #climateLegend{display:grid;grid-template-columns:repeat(auto-fit,minmax(111px,1fr));gap:5px;margin-bottom:10px}
 #climateChart #climateLegend button{min-width:0;background:var(--paper);border:1px solid var(--rule);border-radius:var(--card-radius);padding:5px 3px;color:var(--ink);font-size:14px;text-shadow:none;box-shadow:none}
@@ -139,7 +143,6 @@
 .climatePlot>i{position:absolute;top:0;bottom:20px;width:1px;background:var(--ink);pointer-events:none}
 #climateChart input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:crosshair;margin:0;padding:0;touch-action:pan-y}
 .climatePlot:focus-within{outline:2px solid var(--dim);outline-offset:3px}
-#climateChart:not([hidden])~#wxHours{max-height:clamp(90px,calc(100vh - 515px),45vh)}
 @media(max-width:740px){
  #climateChart{--axis:86px}
  .climateScale b{font-size:12px}
@@ -147,7 +150,6 @@
  .climateAxis{font-size:11px}
  .climateHead{font-size:14px}
  #climateReadout{font-size:12px}
- #climateChart:not([hidden])~#wxHours{max-height:clamp(100px,calc(100vh - 595px),42vh)}
 }
 @media(max-height:540px) and (min-width:741px){
  #detailBox{padding-top:6px;padding-bottom:6px}

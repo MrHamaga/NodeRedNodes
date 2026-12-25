@@ -419,7 +419,11 @@ function drawWx(){
  }).join('');by('wxHours').scrollTop=sc
 }
 async function refreshWx(){try{const r=await fetch('/familie/vejr',{headers:{'X-Familie':'1'},cache:'no-store'});if(r.ok)weatherData=await r.json()}catch(e){}drawWx();clearTimeout(wxTimer);wxTimer=setTimeout(refreshWx,weatherData?180000:15000)}
-function wxClose(){by('wxView').hidden=true}
+function wxClose(){
+ const editor=by('sensorEditor');
+ if(editor&&!editor.hidden){by('cancelRoom').click();return}
+ by('wxView').hidden=true
+}
 by('weather').onclick=()=>{by('wxView').hidden=false;by('wxHours').scrollTop=0;refreshWx()};
 by('wxClose').onclick=wxClose;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!by('wxView').hidden){e.preventDefault();wxClose()}});refreshWx();
 let cal={mode:'off'},calFilter=-1,lastCal='';
