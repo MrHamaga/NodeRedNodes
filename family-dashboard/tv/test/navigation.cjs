@@ -102,6 +102,7 @@ const {origin}=require('../app.example.json');
    assert.equal(await key('Down','OK'),'birdOpen');
    assert(await page.locator('#birdPanel').isVisible());
    assert.equal(await key('Back','Back','Right','OK'),'closePictures');
+   assert.equal(await key('Down'),'appearanceToggle');
    assert.equal(await key('Down'),'tvClock');
    assert.equal(await page.evaluate(()=>familieTv.key('OK')),'clock');
    assert.equal(await page.locator('#tvClock').count(),1);

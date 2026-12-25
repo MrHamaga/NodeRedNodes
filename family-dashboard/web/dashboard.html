@@ -138,6 +138,8 @@
 </div>
 </section></div><div id="notice" role="status" hidden></div><div id="pictures" class="overlay" hidden><section id="pictureBox" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pictureTitle">
 <div class="bar"><h1 id="pictureTitle">Tema og billeder</h1><button class="close" id="closePictures" aria-label="Luk billeder">✕</button></div>
+<button class="sectionToggle" id="appearanceToggle" aria-expanded="true" aria-controls="appearanceSettings">Tema og pynt</button>
+<div id="appearanceSettings">
 <fieldset id="themePicker" aria-describedby="themeHint"><legend>Tema på denne enhed</legend>
 <label><input type="radio" name="theme" value="auto">Auto</label>
 <label><input type="radio" name="theme" value="winamp">Winamp Classic</label>
@@ -159,11 +161,15 @@
     <option value="summer">Sommer</option>
   </select>
 </label>
-<fieldset id="dinnerTimes"><legend>Påmindelser om aftensmad på denne enhed</legend>
+</div>
+<button class="sectionToggle" id="reminderToggle" aria-expanded="false" aria-controls="dinnerTimes">Påmindelser om aftensmad</button>
+<fieldset id="dinnerTimes" hidden><legend>Tidspunkter på denne enhed</legend>
 <label>Svar om deltagelse <select id="attendanceHour"></select></label>
 <label>Madansvarlig <select id="cookHour"></select></label>
 <label>Menu <select id="menuHour"></select></label>
 </fieldset>
+<button class="sectionToggle" id="photoToggle" aria-expanded="false" aria-controls="photoSettings">Billeder og fotoramme</button>
+<div id="photoSettings" hidden>
 <label id="frameLabel" for="frameDelay" hidden>Fotoramme
   <select id="frameDelay">
     <option value="0">Fra</option>
@@ -173,7 +179,6 @@
     <option value="10">Efter 10 minutter</option>
   </select>
 </label>
-<p id="themeStatus" role="status" hidden></p>
 <p>Vælg på din telefon. Små kopier gemmes på din Pi og deles med alle på hjemmenetværket.</p>
 <h2>Baggrunde</h2><p>Vælg ét eller flere fotos fra Google Fotos i telefonens billedvælger. Baggrunden skifter hvert minut. Tryk på billedet for at se det i fuld størrelse.</p>
 <button id="addPictures" class="primary">+ Tilføj baggrunde</button>
@@ -181,6 +186,8 @@
 <div id="photosGrid"></div><div id="picPaging" hidden class="arrows" style="justify-content:center;gap:14px"><button id="prevSet" aria-label="Forrige billeder">‹</button><span id="picPage"></span><button id="nextSet" aria-label="Næste billeder">›</button></div>
 <h2>Profilbilleder</h2><p>Vælg et portræt til hver person. Billedet beskæres til en cirkel.</p>
 <div id="userPictures"></div>
+</div>
+<p id="themeStatus" role="status" hidden></p>
 <input hidden id="filePick" type="file" accept="image/*" multiple>
 </section></div>
 <div id="lightbox" class="overlay" hidden><img alt="Familiens billede" id="largePic"><button class="close" id="hidePic" aria-label="Luk stort billede">×</button><button style="left:12px" id="oldPic" aria-label="Forrige billede">‹</button><button style="right:12px" id="newPic" aria-label="Næste billede">›</button></div><div id="wxView" class="overlay" hidden><section class="sheet" id="detailBox" role="dialog" aria-modal="true" aria-labelledby="wxTitle">

@@ -200,6 +200,12 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
  assert.match(await txt('.member:first-child .upcoming'),/Morgenløb/);
  await page.click('.member:first-child .upcoming');
  assert.equal(await page.locator('#calFilters .chosen').innerText(),'Alex');
+ assert.equal(await txt('#calList .nextEvent strong'),'Morgenløb');
+ await page.click('#calFilters button:first-child');
+ assert.equal(await txt('#calList .nextEvent strong'),'Korprøve');
+ assert.equal(await txt('#calList h2[aria-current=date]'),'I dag');
+ assert.deepEqual(await page.locator('#calList h2').allTextContents(),['I gang','I dag','I morgen']);
+ await require('./card-themes.cjs')(page,{'#calList .nextBadge':'card-action','#calList .nextEvent':'card-surface'});
  await page.keyboard.press('Escape');
  assert.equal(await page.isVisible('#agenda'),false);
  cal.events=[];cal.at='2026-12-18T08:00:00Z';await page.evaluate(()=>pullCalendar());

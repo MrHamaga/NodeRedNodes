@@ -67,6 +67,14 @@ module.exports = async function checkThemes(page) {
   await page.click('#closeAgenda');
   await page.click('#daytab');
   await page.click('#photosBtn');
+  assert(await page.isHidden('#dinnerTimes')&&await page.isHidden('#photoSettings'));
+  await page.click('#appearanceToggle');
+  assert(await page.isHidden('#themePicker'));
+  await page.click('#appearanceToggle');
+  await page.click('#reminderToggle');
+  await page.click('#photoToggle');
+  assert(await page.isVisible('#cookHour')&&await page.isVisible('#addPictures'));
+  await require('./card-themes.cjs')(page,{'#pictureBox .sectionToggle':'card-button'});
   await surfaces({paper:['#pictureBox'],tile:['#themePicker label:not(:has(:checked))','#userPictures .who'],
     mark:['#themePicker label:has(:checked)','#addPictures'],'card-surface':['#seasonPicker','#cookHour']});
   await checkLight('2026-12-20T14:44Z',false);

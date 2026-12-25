@@ -3,8 +3,7 @@
 .hero.hasPlayer{--strip:65px}
 #home .framing #weeklyPrompt{display:none!important}
 .weekTools,#weekFooter,#weekActions,#weekPager,#weekNav,.shopHead,.routineRow,.routineNames{display:flex;align-items:center;gap:7px}
-#plan .weekTools button,#overlay #weekly button{min-width:0;min-height:44px;background:var(--card-button);color:var(--card-button-ink);border:1px solid var(--rule);border-radius:var(--card-radius);padding:7px 12px;font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
-#plan #weeklyOpen,#overlay #weekly .weekPrimary,#overlay #weekNav [aria-pressed=true]{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
+#plan .weekTools button,#overlay #weekly button{min-width:0;min-height:44px;padding:7px 12px;font-size:15px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
 #plan .routineNote{display:block;color:inherit;font-size:14px}
 #overlay .sheet:has(#weekly:not([hidden])){width:min(980px,100%);padding:10px 20px 0}
 #weekly{font-size:16px;line-height:1.32}
@@ -22,7 +21,6 @@
 .weekDate span,#weekly small{font-size:13px;font-weight:400;color:var(--dim)}
 #overlay #weekly .replyCell.changedElsewhere{outline:3px dashed #c66217;outline-offset:-4px}
 #overlay #weekly .replyCell{background:var(--card-surface);border-color:var(--rule);color:var(--ink);text-shadow:none;box-shadow:none;display:grid;align-content:center;gap:2px}
-#overlay #weekly [data-reply="1"]{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
 #overlay #weekly [data-reply="2"]{background:var(--paper);border-color:var(--dim);color:var(--dim)}
 #overlay #weekly .replyHead button{padding:4px;min-height:38px;font-size:13px}
 #overlay #weekPager button{min-width:40px}

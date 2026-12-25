@@ -373,6 +373,14 @@ async function uploadSelected(files,key){
  finally{busy=false;by('addPictures').disabled=false;by('filePick').value='';refreshImages()}
 }
 by('filePick').onchange=e=>uploadSelected(Array.from(e.target.files),chooseKey);
+for(const toggle of by('pictureBox').querySelectorAll('.sectionToggle')){
+ const group=by(toggle.getAttribute('aria-controls'));
+ toggle.onclick=()=>{
+  group.hidden=!group.hidden;
+  toggle.setAttribute('aria-expanded',String(!group.hidden));
+  if(!group.hidden)toggle.scrollIntoView({block:'start'})
+ }
+}
 by('photosBtn').onclick=()=>{
  if(draft)return;
  by('pictures').hidden=false;by('pictureBox').scrollTop=0;document.body.style.overflow='hidden';pMessage('');paintGallery();refreshImages()
@@ -527,14 +535,21 @@ function showCalendar(){
  if(!connected){by('calNote').textContent='Ingen kalenderdata på skærmen';by('calList').innerHTML='<p>Aftaler vises først, når der er valgt, hvad familien må se.</p>';return}
  const snapshot=new Date(cal.at);
  by('calNote').textContent='Hentet '+snapshot.toLocaleDateString('da-DK',{day:'numeric',month:'short',timeZone:zone})+' kl. '+localClock(snapshot.getTime())+' · Til og med '+new Date(Date.parse(cal.until)-D).toLocaleDateString('da-DK',{timeZone:'UTC'})+(calendarFailed||Date.now()-snapshot.getTime()>30*3600000?' · Tjek ændringer i Google Kalender':'');
- by('calFilters').innerHTML=calNames.map((x,i)=>'<button data-calf="'+(i-1)+'" class="'+(calFilter===i-1?'chosen':'')+'">'+x+'</button>').join('');
+ by('calFilters').innerHTML=calNames.map((x,i)=>'<button data-calf="'+(i-1)+'" aria-pressed="'+(calFilter===i-1)+'" class="'+(calFilter===i-1?'chosen':'')+'">'+x+'</button>').join('');
+ const events=getEvents(calFilter),now=Date.now();
+ const next=events.find(a=>a[1].length===10?Date.parse(a[1])>today:Date.parse(a[1])>now);
  let html='',heading='';
- for(const a of getEvents(calFilter)){
+ for(const a of events){
    const d=a[1].slice(0,10),ms=Date.parse(d);
-   if(d!==heading){heading=d;html+='<h2>'+(ms<today?'I gang':d===iso(today)?'I dag':ms===today+D?'I morgen':desc(ms))+'</h2>'}
+   const group=ms<today?'ongoing':d;
+   if(group!==heading){
+    heading=group;
+    html+=ms===today?'<h2 aria-current="date">I dag</h2>':'<h2>'+(ms<today?'I gang':ms===today+D?'I morgen':desc(ms))+'</h2>'
+   }
    let endExtra='',endDay=(a[2].length===10?iso(Date.parse(a[2])-D):a[2].slice(0,10));
    if(endDay>d)endExtra=' · til '+new Date(Date.parse(endDay)).toLocaleDateString('da-DK',{day:'numeric',month:'short',timeZone:'UTC'});
-   html+='<div class="event"><span>'+whenCal(a,false)+'</span><div><strong>'+esc(cal.mode==='titles'&&a[3]?a[3]:'Optaget')+'</strong><small>'+esc(nameFor(a[0])+endExtra)+'</small></div></div>';
+   const badge=a===next?'<span class="nextBadge">Næste</span>':'';
+   html+='<div class="event'+(badge?' nextEvent':'')+'"><span>'+whenCal(a,false)+'</span><div>'+badge+'<strong>'+esc(cal.mode==='titles'&&a[3]?a[3]:'Optaget')+'</strong><small>'+esc(nameFor(a[0])+endExtra)+'</small></div></div>';
  }
  by('calList').innerHTML=(calFilter===1?'<p>Kun fælleskalenderen er med for __NAME1__.</p>':'')+(html||'<p>Ingen kommende aftaler i det hentede tidsrum.</p>');
 }

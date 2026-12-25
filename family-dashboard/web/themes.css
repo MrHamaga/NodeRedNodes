@@ -662,3 +662,41 @@
   [data-layout=winamp] .nav #plantab { flex:1.5 }
   [data-layout=winamp] #home #wxAt { display:none }
 }
+
+/* Reusable disclosure controls for dashboard settings. */
+#pictures #pictureBox button.sectionToggle {
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ width:100%;min-height:46px;margin:10px 0;padding:10px 14px;
+ font-size:17px;font-weight:650;text-align:left;scroll-margin-top:64px;
+ border:1px solid var(--rule);border-radius:var(--card-radius);
+ background:var(--card-button);color:var(--card-button-ink);text-shadow:none
+}
+.sectionToggle::after {
+ content:"";width:8px;height:8px;flex:none;margin-right:4px;
+ border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)
+}
+.sectionToggle[aria-expanded=true]::after {transform:rotate(225deg)}
+#pictureBox #themeStatus {position:sticky;bottom:0;background:var(--paper);padding:8px}
+#calList h2[aria-current=date] {border-left:5px solid var(--card-action)}
+#calList .nextEvent {
+ background:var(--card-surface);color:var(--ink);border-radius:var(--card-radius);
+ box-shadow:inset 4px 0 var(--card-action);padding-left:12px
+}
+#calList .nextBadge {
+ display:inline-block;vertical-align:middle;margin:0 8px 2px 0;
+ background:var(--card-action);color:var(--card-on-action);text-shadow:none;
+ padding:3px 8px;border-radius:var(--card-radius);font-size:14px;font-weight:650
+}
+
+/* Shared meal controls. Keep the same palette in the planner, cookbook and wheel. */
+#overlay .menuHead button,#overlay #book button,
+#plan .weekTools button,#overlay #weekly button {
+ background:var(--card-button);color:var(--card-button-ink);
+ border:1px solid var(--rule);border-radius:var(--card-radius)
+}
+#overlay #book button[aria-pressed=true],#overlay #book .bookPrimary,#overlay #ideas,
+#plan #weeklyOpen,#overlay #weekly .weekPrimary,#overlay #weekNav [aria-pressed=true],
+#overlay #weekly [data-reply="1"],
+#overlay #wheelPeople button[aria-pressed=true] {
+ background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)
+}

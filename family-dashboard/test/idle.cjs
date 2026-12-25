@@ -56,6 +56,7 @@ module.exports=async function checkFrame(page,time){
   assert(await page.locator('#lightbox').isHidden());
   assert.equal(await page.locator('.member:first-child [aria-pressed=true]').count(),0);
   await page.click('#photosBtn');
+  if(await page.isHidden('#photoSettings'))await page.click('#photoToggle');
   await page.selectOption('#frameDelay','1');
   await page.click('#closePictures');
   await page.reload();
@@ -69,6 +70,7 @@ module.exports=async function checkFrame(page,time){
   await page.evaluate(()=>updateImages({}));
   await frame.waitFor({state:'hidden',timeout:2500});
   await page.click('#photosBtn');
+  if(await page.isHidden('#photoSettings'))await page.click('#photoToggle');
   await page.selectOption('#frameDelay','0');
   await page.click('#closePictures');
   await page.reload();await page.waitForSelector('.hero.photo');

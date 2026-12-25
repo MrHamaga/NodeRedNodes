@@ -1,8 +1,7 @@
 .menuHead,#bookTabs,#bookFoot,#bookActions,.bookSearch,.dishTop,#overlay .recipeRow,#voters button,#ballot>div,#ballot [data-book=vote]{display:flex;align-items:center;gap:8px}
 .menuHead{margin:8px 0 4px;flex-wrap:wrap}
 #overlay .menuHead label{margin:0 auto 0 0}
-#overlay .menuHead button,#overlay #book button{border:1px solid var(--rule);background:var(--card-button);color:var(--card-button-ink);border-radius:var(--card-radius);padding:8px 13px;font-size:16px;line-height:1.22;font-weight:600;min-width:0;overflow-wrap:anywhere}
-#overlay #book button[aria-pressed=true],#overlay #book .bookPrimary,#overlay #ideas{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
+#overlay .menuHead button,#overlay #book button{padding:8px 13px;font-size:16px;line-height:1.22;font-weight:600;min-width:0;overflow-wrap:anywhere}
 #overlay .sheet:has(#book:not([hidden])){width:min(980px,100%);padding:14px 24px 0}
 #book{margin:4px -24px 0;padding:14px 24px 0;background:var(--paper);color:var(--ink);font-size:16px}
 #bookTabs button{flex:1}

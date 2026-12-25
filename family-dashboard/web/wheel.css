@@ -24,7 +24,6 @@
 #wheelModes button,#winnerActions button{flex:1}
 #wheelPeople{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
 #overlay #wheelControls button{background:var(--card-button);color:var(--card-button-ink);border:2px solid transparent;min-width:0}
-#overlay #wheelPeople button[aria-pressed=true]{background:var(--card-action);color:var(--card-on-action);text-shadow:none;border-color:var(--card-action)}
 #wheelPeople button[aria-pressed=true] b:before{content:'✓ '}
 #wheelPeople b,#wheelPeople span{display:block}
 #wheelPeople span{font-size:13px;font-weight:400}
