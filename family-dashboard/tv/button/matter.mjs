@@ -7,7 +7,7 @@ import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
 import {controllerConfig, readCode} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
-import {queueWheel} from './wheel.mjs';
+import {queueButton} from './wheel.mjs';
 import {publishAqara} from './aqara.mjs';
 
 const action = process.argv[2];
@@ -27,7 +27,7 @@ async function pair() {
 }
 
 async function launch(count) {
-  if (count === 2) await queueWheel();
+  await queueButton(count);
   // A separate process bounds the lifetime of reconnects and TV sockets.
   const cli = fileURLToPath(new URL('remote.mjs', import.meta.url));
   const {stdout} = await promisify(execFile)(process.execPath, [cli,'show'], {timeout:25000});

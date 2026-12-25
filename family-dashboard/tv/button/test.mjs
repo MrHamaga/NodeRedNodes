@@ -6,8 +6,8 @@ import {RemoteKeyCode} from '@kud/androidtv-remote';
 import {dashboardUrl} from '../config.mjs';
 import {validate} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
+import {queueButton} from './wheel.mjs';
 import {snapshot} from './aqara.mjs';
-import {queueWheel} from './wheel.mjs';
 import {appId, link, networkWake, onConnected} from './wake.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -98,20 +98,38 @@ test('ignore stale, disconnected, unsupported, overlapping and repeated presses'
   assert.equal(calls, 2);
 });
 
-test('only a double press requests the wheel before launch', async () => {
+test('double press queues the wheel and a hold queues Birdcam before launch', async () => {
   let now=0;
   const actions=[];
   const trigger=createTrigger(async count=>{
-    if(count===2)await queueWheel(async (url,options)=>{
+    await queueButton(count,async (url,options)=>{
       assert.equal(url,'http://127.0.0.1:1880/familie/puls');
       actions.push(options.headers['X-Familie-Button']);
       return new Response('queued');
     });
     actions.push('show');
   },()=>now);
-  for(const count of [1,2,3]){now+=7000;await trigger.press(count)}
-  assert.deepEqual(actions,['show','wheel','show']);
-  await assert.rejects(queueWheel(()=>new Response('ok')));
+  for(const count of [1,2,3,'long']){now+=7000;await trigger.press(count)}
+  assert.deepEqual(actions,['show','wheel','show','birdcam','show']);
+  await assert.rejects(queueButton('long',()=>new Response('ok')));
+});
+
+test('a long press launches once even if the switch also reports a completed tap', async () => {
+  const callbacks={}, gestures=[];
+  const events=Object.fromEntries(['initialPress','multiPressComplete','longPress'].map(name=>
+    [name,{on:cb=>{callbacks[name]=cb}}]));
+  let now=0;
+  bindSwitch(events,'multiPressComplete',createTrigger(p=>gestures.push(p),()=>now),()=>true);
+  now+=4000;
+  callbacks.initialPress();
+  callbacks.longPress();
+  await Promise.resolve();
+  now+=9000;
+  callbacks.longPress();
+  callbacks.multiPressComplete({totalNumberOfPressesCounted:1});
+  callbacks.initialPress();
+  callbacks.multiPressComplete({totalNumberOfPressesCounted:2});
+  assert.deepEqual(gestures,['long',2]);
 });
 
 test('release busy state after a failed launch', async () => {
