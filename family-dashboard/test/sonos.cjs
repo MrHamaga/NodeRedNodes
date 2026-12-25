@@ -67,6 +67,47 @@ async function simulate(handlerSource,opts){
  return {code:reply.statusCode,track,mode,calls,note:reply.payload.note,error:reply.payload.error};
 }
 
+async function testLyricsTransport(lookup, response, sync) {
+ const {transport}=require('../sonos/lyrics-transport.cjs');
+ const [route,exec,finish]=transport('node','tab','art','validate');
+ const dispatch=new Function('msg',route.func),receive=new Function('msg',finish.func);
+ const art={url:'http://127.0.0.10:1400/getaa?demo'};
+ assert.deepStrictEqual(dispatch(art),[art,null]);
+ assert.deepStrictEqual(route.wires,[['art'],[exec.id]]);
+ assert.deepStrictEqual(exec.wires,[[finish.id],[],[]]);
+ assert.deepStrictEqual(finish.wires,[['validate']]);
+ const [local,msg]=dispatch({...lookup});
+ assert.equal(local,null);
+ assert.match(msg.payload,/^[A-Za-z0-9+/]+=*$/);
+ assert(!msg.url);
+ // Execute the actual inline program with an intercepted fetch.
+ const [,program]=exec.command.match(/^node -e '([^']+)'$/);
+ assert.strictEqual(exec.addpay,true);
+ assert.strictEqual(exec.append,'');
+ assert.strictEqual(exec.useSpawn,'false');
+ const run=async reply=>{
+   let payload='',code=0;
+   const proc={argv:['node',msg.payload],stdout:{write:b=>{payload=b.toString()}},set exitCode(v){code=v}};
+   await new Function('process','fetch','return '+program)(proc,async (url,options)=>{
+     assert.equal(url.href,lookup.url.replaceAll('%20','+'));
+     assert.equal(options.redirect,'error');
+     assert(options.signal);
+     return reply;
+   });
+   return response(receive({...msg,payload,rc:{code}}));
+ };
+ const json=body=>new Response(body,{headers:{'Content-Type':'application/json; charset=utf-8'}});
+ const ok=await run(json(JSON.stringify([sync])));
+ assert.equal(ok.statusCode,200);
+ assert.equal(ok.payload.synced,sync.syncedLyrics);
+ assert.deepStrictEqual((await run(json('[]'))).payload,{});
+ for(const bad of [new Response('[]'),new Response('[]',{status:503,headers:{'Content-Type':'application/json'}}),
+     json('invalid'),json('[]'+' '.repeat(2*1024*1024))]){
+   assert.equal((await run(bad)).statusCode,502);
+ }
+ assert.equal(response(receive({...msg,payload:'[]',rc:{code:1}})).statusCode,502);
+ console.log('PASS isolated lyrics HTTPS transport and unchanged artwork routing');
+}
 async function testArtwork(handler,cover){
  const context=new Map(),route=new Function('msg','node','global','context',handler);
  const response=new Function('msg',cover);
@@ -92,6 +133,7 @@ async function testArtwork(handler,cover){
     statusCode:200,payload:Buffer.from(JSON.stringify(rows))});
  const plain={artistName:"A & B",trackName:"sommer?",duration:201,plainLyrics:"Hello"};
  const sync={...plain,syncedLyrics:"[00:02.30] Hello",private:"unused"};
+ await testLyricsTransport(lookup,response,sync);
  const result=lyricReply([{...sync,artistName:"C"},{...sync,duration:222},plain,sync]);
  assert.deepStrictEqual(result.payload,{synced:sync.syncedLyrics,plain:"Hello",instrumental:false});
  assert(!result.url&&!result.lyricsSong&&!result.headers["set-cookie"]);
@@ -175,6 +217,17 @@ async function test(nodes,selected){
  req.query.v="recipes25";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="weekly26";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="taste31";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="colours36";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="palette40";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="humidity41";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="compare49";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="ranges50";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="sound51";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="sund52";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="hjem53";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="hold54";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="skins55";assert.equal(run(pulse,{req}).payload,"reload");
+ req.query.v="amp56";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="detail79";assert.equal(run(pulse,{req}).payload,"ok");
  assert.equal(run(pulse,{req}).headers,undefined);
  const hub={...req,socket:{remoteAddress:'::ffff:127.0.0.2'}};
