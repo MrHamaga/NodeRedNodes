@@ -2,18 +2,20 @@ const q=msg.req.query||{};
 const ip=String(msg.req.socket.remoteAddress||"").replace(/^::ffff:/,"");
 // Only the Pi's local controller can queue a TV action. No meal is changed.
 const h=msg.req.headers||{};
-if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && h["x-familie-button"]==="wheel"){
- flow.set("wheelUntil",Date.now()+30000);
+const button=h["x-familie-button"];
+if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && (button==="wheel"||button==="birdcam")){
+ flow.set("tvRequest",{action:button,until:Date.now()+30000});
  msg.headers={"Cache-Control":"no-store"};
  msg.payload="queued";
  return msg;
 }
-const version="meals35";
+const version="dividers62";
 if(q.tv==="1" && q.v===version && ip!=="__DISPLAY__"){
  msg.headers={"Cache-Control":"no-store"};
- if(flow.get("wheelUntil")>Date.now()){
-   flow.set("wheelUntil",0);
-   msg.payload="wheel";
+ const pending=flow.get("tvRequest");
+ if(pending&&pending.until>Date.now()){
+   flow.set("tvRequest",null);
+   msg.payload=pending.action;
    return msg;
  }
 }

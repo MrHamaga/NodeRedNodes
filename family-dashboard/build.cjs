@@ -20,6 +20,7 @@ function substitutions(site) {
   assert(Number.isFinite(weather.latitude) && Math.abs(weather.latitude) <= 90);
   assert(Number.isFinite(weather.longitude) && Math.abs(weather.longitude) <= 180);
   const values = {
+    BIRDURL: 'https://' + ip + ':8444/familie/birdcam/',
     HOST: server, DISPLAY: display, NETWORK: prefix.replaceAll('.', '\\.'), DATA: dataDir,
     BLUETITLE: label(site.blueTitle ?? 'Familie'),
     CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude
@@ -51,6 +52,9 @@ function build(site = JSON.parse(read('site.example.json'))) {
   const nodes = JSON.parse(read('flow.json'));
   for (const n of nodes) {
     if (n.type === 'template') n.template = html;
+    if (n.headers?.['Content-Security-Policy']) {
+      n.headers['Content-Security-Policy'] = render(n.headers['Content-Security-Policy']);
+    }
     if (n.type === 'function') {
       n.func = render(read('functions/' + n.source)
         .replace('// @journal', () => read('functions/journal.js'))

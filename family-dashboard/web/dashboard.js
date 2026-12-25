@@ -194,10 +194,16 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=meals35&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=dividers62&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();
+   if(tv&&x.responseText==='birdcam'&&!document.hidden){
+     wheelDeadline=0;
+     if(!by('wakeHub').hidden)by('wakeHub').click();
+     const bird=by('birdPanel');
+     if(bird&&!bird.open)by('birdOpen').click()
+   }
    if(x.getResponseHeader('X-Familie-Display')==='hub')enablePhotoFrame()
  };
  x.send()

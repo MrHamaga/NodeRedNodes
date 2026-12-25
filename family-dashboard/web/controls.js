@@ -27,6 +27,7 @@ function dialogNavigation(app){
  const target=e=>box(e).getBoundingClientRect();
  function scope(){
   if(discardOpen())return discardDialog;
+  if(shown(by('smartHome')))return by('smartHome');
   if(shown(by('weekly'))||shown(by('book')))return by('overlay');
   if(shown(by('sConfig'))&&!shown(by('sConfirm')))return by('sound');
   return null
@@ -62,7 +63,7 @@ function dialogNavigation(app){
   if(!next){if(current)select(null);root=screen=restore=null;return}
   if(next===discardDialog&&root!==next)restore=current;
   const controls=listOf(next);
-  const marker=next===discardDialog?next:next===by('sound')?by('sConfig'):
+  const marker=next===discardDialog||next===by('smartHome')?next:next===by('sound')?by('sConfig'):
    shown(by('weekly'))?by('weekBody').firstElementChild:by('bookContent').firstElementChild;
   const restored=root===discardDialog&&controls.includes(restore)?restore:null;
   if(next!==root||marker!==screen||!controls.includes(current)){
@@ -73,7 +74,8 @@ function dialogNavigation(app){
     '#activityName','#tripDate','#planMode','.recipePage summary','#sPrefs']);
    const previous=same&&old&&controls.find(e=>old.id?e.id===old.id:
     old.dataset.week&&e.dataset.week===old.dataset.week&&e.dataset.n===old.dataset.n);
-   select(restored||preferred||previous||first(['#weekNav [aria-pressed=true]','#bookTabs [aria-pressed=true]','button.close'])||controls[0])
+   const house=next===by('smartHome')&&(controls.find(e=>e===document.activeElement)||first(['#birdOpen']));
+   select(house||restored||preferred||previous||first(['#weekNav [aria-pressed=true]','#bookTabs [aria-pressed=true]','button.close'])||controls[0])
   }
  }
  // Keep vertical movement within each column. Enter sticky actions only
@@ -112,7 +114,10 @@ function dialogNavigation(app){
   if(winner)select(winner)
  }
  function key(k){
+  const bird=by('birdPanel');
+  if(bird?.open)return bird.birdKey(k);
   sync();
+  if(root===by('smartHome')&&k==='Back'){by(by('houseBack').hidden?'houseClose':'houseBack').click();sync();return true}
   if(discardOpen()&&k==='Back'){discardDialog.close();sync();return true}
   if(k==='Back'&&shown(by('overlay'))){closeSheet();sync();return true}
   if(!current||k==='Back'){
@@ -127,7 +132,7 @@ function dialogNavigation(app){
   sync();return true
  }
  const observer=new MutationObserver(sync);
- for(const id of ['overlay','sonosPanel','discardDialog']){
+ for(const id of ['overlay','sonosPanel','discardDialog','smartHome']){
   observer.observe(by(id),{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open','disabled']})
  }
  sync();

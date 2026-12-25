@@ -49,7 +49,7 @@ const prior=run('Tjek dag og version',{req:{...req,query:{from:'2026-02-03'}}})[
 assert.deepEqual(prior.previous,['','','','','','',meal.cook]);
 assert.deepEqual(prior.days,{});
 const pulse=(ip,headers={},tv='1')=>run('Tjek forbindelse',{req:{
-  query:{v:'meals35',tv},socket:{remoteAddress:ip},headers
+  query:{v:'dividers62',tv},socket:{remoteAddress:ip},headers
 }}).payload;
 const button={host:'127.0.0.1:1880','x-familie-button':'wheel'};
 assert.equal(pulse('192.0.2.1',button),'ok');
@@ -59,7 +59,19 @@ assert.equal(pulse(site.display),'ok');
 assert.equal(pulse('192.0.2.1',{},''),'ok');
 assert.equal(pulse('192.0.2.1'),'wheel');
 assert.equal(pulse('192.0.2.1'),'ok');
-flow.set('wheelUntil',Date.now()-1);
+const hold={...button,'x-familie-button':'birdcam'};
+assert.equal(pulse('192.0.2.1',hold),'ok');
+assert.equal(pulse('127.0.0.1',{...hold,host:'example.invalid'}),'ok');
+assert.equal(pulse('127.0.0.1',{...hold,origin:'https://example.invalid'}),'ok');
+assert.equal(pulse('127.0.0.1',{...hold,'x-familie-button':'other'}),'ok');
+assert.equal(pulse('192.0.2.1'),'ok');
+assert.equal(pulse('127.0.0.1',button),'queued');
+assert.equal(pulse('::ffff:127.0.0.1',hold),'queued');
+assert.equal(pulse(site.display),'ok');
+assert.equal(pulse('192.0.2.1',{},''),'ok');
+assert.equal(pulse('192.0.2.1'),'birdcam');
+assert.equal(pulse('192.0.2.1'),'ok');
+flow.set('tvRequest',{action:'birdcam',until:Date.now()-1});
 assert.equal(pulse('192.0.2.1'),'ok');
 run('Kontrollér aftaler',{payload:JSON.stringify({version:1,mode:'time',from:meal.date,
   until:'2026-02-09',at:'2026-02-02T00:00:00Z',events:[[0,meal.date,'2026-02-03','Example']]})});
