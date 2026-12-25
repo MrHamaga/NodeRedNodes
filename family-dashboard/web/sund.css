@@ -26,27 +26,31 @@
   --wine:#824736;
   --line:#394456;
   --low:#c5cfdf;
-}
-/* Scope the night palette to views whose controls also support dark surfaces. */
-[data-theme=sund][data-night] :is(#home,#plan,#houseSheet,#lightBox,#discardDialog,
-  #overlay .sheet:has(:is(#weekly,#book,#wheel):not([hidden]))) {
-  --card-surface:#303d52;
+  /* All views, including dialogs opened from another panel, share the same palette. */
+  color-scheme:dark;
+  --neutral:var(--tile);
+  --danger:#ffcab6;
+  --danger-bg:#53363a;
+  --white:#303d52;
+  --mint:var(--white);
   --card-action:var(--mark);
   --card-on-action:var(--charcoal);
   --card-button:var(--tile);
-  --card-button-ink:var(--ink);
   --ink:#f3f1e9;
   --dim:#c3cada;
   --paper:#222b3b;
   --silver:#2b3547;
   --rule:#455065;
-  --accent:#ffcb86;
-  color:var(--ink);
-  background:var(--paper);
+  --accent:var(--mark);
 }
-[data-night] body { background:#222b3b }
 [data-night] #plan .row:is(.focus,:hover) { background:var(--tab) }
-[data-night] #plan :is(.arrows,#person) button { background:var(--tile); color:var(--ink) }
+[data-night] #pictureBox #picReport { color:var(--dim) }
+[data-night] #pictureBox #picReport.bad, [data-night] .action #error { color:var(--danger) }
+[data-night] #themePicker input { accent-color:var(--charcoal) }
+[data-night] #lightbox .close { background:var(--neutral); color:var(--ink) }
+[data-night] #overlay :is(input,textarea)::placeholder { color:var(--dim); opacity:1 }
+[data-night] #dropDraft { background:var(--danger-bg); color:var(--danger) }
+[data-night] #calList h2 { background:var(--tab); color:var(--mark) }
 [data-night] #plan .chef .missingCook { color:var(--mark); --hat-ink:var(--charcoal) }
 [data-theme=sund] .nav button.on { box-shadow:inset 0 -3px var(--mark) }
 [data-theme=sund] #week .today { background:var(--tab); box-shadow:inset 0 3px var(--mark) }
@@ -98,7 +102,3 @@
 [data-night] #brickWindows path { fill:#283249 }
 [data-night] .reflections+path { opacity:.25 }
 [data-night] .julOnly.sundNight { opacity:.63 }
-[data-night] #overlay .sheet:has(:is(#weekly,#book,#wheel):not([hidden])) .close {
-  background:var(--card-button);
-  color:var(--ink);
-}

@@ -14,6 +14,7 @@
 .deviceConfirm strong{flex-basis:100%}
 .devicePanel label,.deviceEdit label{display:grid;gap:5px;font-weight:600;min-width:0}
 .devicePanel input,.deviceEdit input,.deviceEdit select{min-width:0;max-width:100%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:var(--house-edge);padding:6px;min-height:44px;font:inherit;font-weight:400}
+.devicePanel input::placeholder,.deviceEdit input::placeholder{color:var(--dim);opacity:1}
 .devicePanel input[type=range]{width:100%;accent-color:var(--ink);padding:0;margin:0}
 .devicePanel input[type=color]{width:100%;min-width:70px}
 .devicePanel input[type=time],.devicePanel input[type=number]{width:100%}

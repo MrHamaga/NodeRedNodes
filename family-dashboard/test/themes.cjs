@@ -39,6 +39,46 @@ module.exports = async function checkThemes(page) {
   await page.waitForSelector('#tomorrow.missing');
   assert(await page.isVisible('#harbour .sundNight'));
   await snapshot('sund-night');
+  // Compare dialogs with the home palette, not their own inherited values.
+  // An omitted night selector used to let a whole sheet keep its day colors.
+  const surfaces=async groups=>{
+    const mismatches=await page.evaluate(groups=>{
+      const probe=document.createElement('span');
+      document.body.append(probe);
+      const failures=[];
+      for(const [key,selectors] of Object.entries(groups)){
+        probe.style.background='var(--'+key+')';
+        const expected=getComputedStyle(probe).backgroundColor;
+        for(const selector of selectors){
+          const el=document.querySelector(selector);
+          if(!el||!el.getClientRects().length||getComputedStyle(el).backgroundColor!==expected)
+            failures.push([selector,key,el&&getComputedStyle(el).backgroundColor]);
+        }
+      }
+      probe.remove();
+      return failures;
+    },groups);
+    assert.deepEqual(mismatches,[]);
+  };
+  await page.click('#plantab');
+  await page.click('#openAgenda');
+  await page.waitForSelector('#calList h2');
+  await surfaces({paper:['#agendaBox'],tab:['#calList h2'],tile:['#closeAgenda','#calFilters button:not(.chosen)'],mark:['#calFilters .chosen']});
+  await page.click('#closeAgenda');
+  await page.click('#daytab');
+  await page.click('#photosBtn');
+  await surfaces({paper:['#pictureBox'],tile:['#themePicker label:not(:has(:checked))','#userPictures .who'],
+    mark:['#themePicker label:has(:checked)','#addPictures'],'card-surface':['#seasonPicker','#cookHour']});
+  await checkLight('2026-12-20T14:44Z',false);
+  await surfaces({paper:['#pictureBox'],neutral:['#closePictures']});
+  await checkLight('2026-12-20T14:45Z',true);
+  await surfaces({paper:['#pictureBox'],tile:['#closePictures']});
+  await page.click('#closePictures');
+  await page.click('#meal');
+  await surfaces({paper:['#overlay .sheet'],tile:['#overlay .close','.answer.a0'],'card-surface':['#menu'],
+    mark:['#save','.answer.a1'],'danger-bg':['.answer.a2']});
+  await page.click('#overlay .close');
+  console.log('PASS Sund night calendar, theme picker, sunset in an open dialog and meal editor');
   for (const [width,height] of [[320,640],[390,844],[800,480],[1024,600]]) {
     await page.setViewportSize({width,height});
     const moon = await page.locator('.sundMoon').boundingBox();

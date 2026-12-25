@@ -11,6 +11,9 @@
   --charcoal:#2b2c2d;
   --accent:#88412f;
   --white:#fafaf9;
+  --neutral:#ddd;
+  --danger:var(--accent);
+  --danger-bg:#e9dfdb;
   --gutter:clamp(16px,2.4vw,36px);
 }
 [data-layout=gray] body { font-family:Arial,Helvetica,sans-serif; line-height:1.22 }
@@ -145,21 +148,24 @@
 [data-layout=gray] .sheet { border-radius:3px; box-shadow:0 6px 26px #0002 }
 [data-layout=gray] :is(#plan,.sheet) h1 { font-weight:500; letter-spacing:-.03em }
 [data-layout=gray] :is(#plan .row,.sheet .bar) { border-color:var(--rule) }
-[data-layout=gray] #plan .row:is(.focus,:hover), [data-layout=gray] #calList h2 { background:#ddd; border-radius:0 }
+[data-layout=gray] #plan .row:is(.focus,:hover), [data-layout=gray] #calList h2 { background:var(--neutral); border-radius:0 }
 [data-layout=gray] .avatar { border-radius:3px }
 [data-layout=gray] .avatar[aria-hidden] { display:none }
 [data-layout=gray] #overlay .pick { min-height:46px; font-size:clamp(13px,3.8vw,16px) }
-[data-layout=gray] #userPictures .who small { color:#555 }
+[data-layout=gray] #userPictures .who small { color:var(--dim) }
 [data-layout=gray] :is(#overlay,#plan .arrows,#person,#pictures,#calFilters,#radioSheet,#sound,#agendaBox,#detailBox) button,
 [data-layout=gray] #themePicker label {
-  background:#ddd; color:var(--ink); font-weight:500; border-radius:2px;
+  background:var(--neutral); color:var(--ink); font-weight:500; border-radius:2px;
 }
 [data-layout=gray] :is(#overlay,#plan,#pictures,#calFilters,#radioSheet,#sound) button:is(.active,.chosen,.primary,.on,.a1,[aria-pressed=true],[aria-checked=true]),
 [data-layout=gray] #themePicker label:has(:checked) {
-  background:var(--charcoal); color:white; box-shadow:none;
+  background:var(--card-action); color:var(--card-on-action); box-shadow:none;
 }
 [data-layout=gray] #themePicker input { accent-color:var(--silver) }
-[data-layout=gray] :is(#overlay .a2,#sound #sStop,#pictures .removePhoto,#sound .sEntry button) { color:var(--accent); background:#e9dfdb }
+[data-layout=gray] #overlay #menu, [data-layout=gray] #pictureBox select {
+  background:var(--white); color:var(--ink); border:1px solid var(--dim); border-radius:2px;
+}
+[data-layout=gray] :is(#overlay .a2,#sound #sStop,#pictures .removePhoto,#sound .sEntry button) { color:var(--danger); background:var(--danger-bg) }
 [data-layout=gray] :is(#overlay,#sound,#radioSheet,#radioGrid) :is(input,textarea,select) { border-radius:2px; border-color:#aaa; accent-color:var(--charcoal) }
 [data-layout=gray] #sound :is(#sNote:not(:empty),#sConfirm),
 [data-layout=gray] #radioSheet :is(#radioStations label,#radioGrid .scheduleRow) {
@@ -192,7 +198,7 @@
   [data-layout=gray] #sound .sLevel span { width:auto; max-width:32% }
   [data-layout=gray] #sound .sLevel button { min-width:68px }
 }
-[data-layout=gray] #sound :is(.sLevel button,.sTop button,.sPicks button,.sPeople button) { border-radius:2px; background:#ddd }
+[data-layout=gray] #sound :is(.sLevel button,.sTop button,.sPicks button,.sPeople button) { border-radius:2px; background:var(--neutral) }
 [data-layout=gray] #sound :is(.sLevel,.sPeople) button[aria-pressed=true] { background:var(--charcoal); color:white }
 [data-layout=gray] #sound .sPicks button { background:var(--white); border-bottom:1px solid var(--rule) }
 [data-layout=gray] #sound .sManage { background:none }

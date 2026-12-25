@@ -2,7 +2,7 @@
 html[data-theme=modern] {
  --ink:#f2f3f5;--dim:#b7c1cc;--gold:#ffaf42;--led:#b7dcf8;--lcd:#0c141c;
  --paper:#383f48;--rim:#49515c;--rule:#636e78;--mint:#252e36;
- --panel:linear-gradient(#505862,#3f4650);--key:linear-gradient(#d5d9de,#a9afb8);
+ --panel:linear-gradient(#454d57,#3f4650);--key:linear-gradient(#d5d9de,#a9afb8);
  --edge:inset 0 1px #ffffff90,inset 0 -1px #676e79;--well:inset 0 1px 2px #000a,0 1px #ffffff36;
  --key-radius:3px;--keys-text:#151a20;--highlight:#31485c;--selected:#222932;
  --meter:linear-gradient(to top,#266397,#75b6da 82%,#c2eaff);
