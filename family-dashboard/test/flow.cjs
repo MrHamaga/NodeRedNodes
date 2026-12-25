@@ -148,7 +148,7 @@ const prior=run('Tjek dag og version',{req:{...req,query:{from:'2026-02-03'}}})[
 assert.deepEqual(prior.previous,['','','','','','',meal.cook]);
 assert.deepEqual(prior.days,{});
 const pulse=(ip,headers={},tv='1')=>run('Tjek forbindelse',{req:{
-  query:{v:'detail79',tv},socket:{remoteAddress:ip},headers
+  query:{v:'cards80',tv},socket:{remoteAddress:ip},headers
 }}).payload;
 const button={host:'127.0.0.1:1880','x-familie-button':'wheel'};
 assert.equal(pulse('192.0.2.1',button),'ok');

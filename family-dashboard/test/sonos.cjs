@@ -228,7 +228,7 @@ async function test(nodes,selected){
  req.query.v="hold54";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="skins55";assert.equal(run(pulse,{req}).payload,"reload");
  req.query.v="amp56";assert.equal(run(pulse,{req}).payload,"reload");
- req.query.v="detail79";assert.equal(run(pulse,{req}).payload,"ok");
+ req.query.v="cards80";assert.equal(run(pulse,{req}).payload,"ok");
  assert.equal(run(pulse,{req}).headers,undefined);
  const hub={...req,socket:{remoteAddress:'::ffff:127.0.0.2'}};
  const response=new Function('msg','node','flow',pulse.src)({req:hub},{status(){}},ctx);
