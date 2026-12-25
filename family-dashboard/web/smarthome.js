@@ -25,13 +25,18 @@
  home.innerHTML='<section id="houseSheet" role="dialog" aria-modal="true" aria-labelledby="houseTitle">'+
   '<div class="houseTop"><button id="houseBack" hidden>‹ Hjem</button><h1 id="houseTitle">Hjem</h1>'+
   '<button class="close" id="houseClose" aria-label="Luk Hjem">×</button></div>'+
-  '<div id="houseCards" class="withGarden">'+card('climateOpen','climate','Indeklima','wxView')+card('lightsOpen','light','Lys','lights')+
+  '<div id="houseOverview"><div id="houseQuick" role="group" aria-label="Genveje">'+
+  '<button id="houseDining" aria-controls="lights">Lys i spisestuen</button>'+
+  '<button id="houseLiving" aria-controls="lights">Lys i stuen</button>'+
+  '<button id="houseSound" aria-controls="sonosPanel">Sonos</button></div>'+
+  '<div id="houseFavorites" role="group" aria-label="Favoritter" hidden></div>'+
+  '<div id="houseCards">'+card('climateOpen','climate','Indeklima','wxView')+card('lightsOpen','light','Lys','lights')+
   card('motionOpen','motion','Bevægelse','houseInfo')+card('devicesOpen','devices','Enheder','houseInfo')+
   card(secure?'birdOpen':'birdLocked','bird','Fuglekamera','birdPanel',!secure)+
-  card(secure?'gardenOpen':'gardenLocked','garden','Havekamera','gardenPanel',!secure)+'</div>'+
+  card(secure?'gardenOpen':'gardenLocked','garden','Havekamera','gardenPanel',!secure)+'</div></div>'+
   '<div id="houseInfo" hidden><div id="motionInfo"></div><div id="directory" hidden></div></div></section>';
  document.body.append(home);
- const cards=el('houseCards'),info=el('houseInfo'),back=el('houseBack'),close=el('houseClose');
+ const cards=el('houseOverview'),info=el('houseInfo'),back=el('houseBack'),close=el('houseClose');
  const camera=home.querySelector('.bird');
  const garden=home.querySelector('.garden');
  const set=(card,main,sub)=>{
@@ -54,7 +59,7 @@
  const detected=d=>!d?.online?'Ingen kontakt':d.occupied===true?'Bevægelse registreret':d.occupied===false?'Ingen bevægelse':'Ukendt';
  const reading=(n,u)=>Number.isFinite(n)?dec(n)+u:'–';
  const motionInfo=el('motionInfo'),directory=el('directory');
- const inventory=deviceDirectory(directory,{
+ const actions={
   climate:{title:'Indeklima',open:b=>visit(b,()=>el('climateOpen').click())},
   sonos:{title:'Åbn Sonos',open:b=>visit(b,()=>{
    el('radioOpen').click();
@@ -68,9 +73,13 @@
   })},
   dining:{title:'Lys i Spisestue',open:b=>roomLights(b,'dining')},
   living:{title:'Lys i Stue',open:b=>roomLights(b,'living')}
- });
+ };
+ const inventory=deviceDirectory(directory,actions,el('houseFavorites'),button=>showDetail('devices',button),overview);
+ el('houseDining').onclick=e=>actions.dining.open(e.currentTarget);
+ el('houseLiving').onclick=e=>actions.living.open(e.currentTarget);
+ el('houseSound').onclick=e=>actions.sonos.open(e.currentTarget);
  let origin;
- function visit(button,fn){origin=button;fn()}
+ function visit(button,fn){origin=detail==='devices'?button:null;fn()}
  function roomLights(button,room){
   visit(button,()=>{
    enter(button,el('lights'));
@@ -149,7 +158,10 @@
   detail='';
   el('houseTitle').textContent='Hjem';
   if(current)sensors(current);
+  inventory.overview();
+  if(focus.disabled||!focus.getClientRects().length)focus=el('devicesOpen');
   focus.focus({preventScroll:true});
+  focus.scrollIntoView({block:'nearest',inline:'nearest'});
   document.dispatchEvent(new Event('familyOverview'))
  }
  function hide(){
@@ -161,7 +173,7 @@
   hide();
   open.focus({preventScroll:true})
  }
- function showDetail(which){
+ function showDetail(which,shortcut){
   detail=which;
   cards.hidden=true;
   info.hidden=back.hidden=false;
@@ -170,9 +182,9 @@
   motionInfo.hidden=which!=='motion';
   el('houseSheet').classList.toggle('browsing',which==='devices');
   el('houseSheet').scrollTop=0;
-  if(which==='motion')showMotion();
-  else inventory.start(true);
-  back.focus({preventScroll:true});
+  if(which==='motion'){inventory.stop();showMotion()}
+  else inventory.start(true,shortcut);
+  if(!shortcut)back.focus({preventScroll:true});
   document.dispatchEvent(new Event('familyOverview'))
  }
  open.onclick=()=>{overview(el('climateOpen'));el('houseSheet').scrollTop=0};

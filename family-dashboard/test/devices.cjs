@@ -107,6 +107,36 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),t
   assert.deepEqual(levels.map(s=>Number(s.match(/\d+/)[0])),[15,65,66,67,68,98,99]);
   await page.reload();
   await click('#smartOpen');
+  const shortcut='[data-favorite-device="'+first+'"]';
+  await page.waitForSelector(shortcut+':enabled');
+  assert.match(await text(shortcut),/light 1[\s\S]*Tændt/);
+  for(const [width,height] of [[320,568],[390,844],[800,480],[960,540],[1024,600]]){
+   await page.setViewportSize({width,height});
+   assert(await page.evaluate(()=>houseSheet.scrollWidth<=houseSheet.clientWidth+1&&
+    (innerWidth<=740||houseSheet.scrollHeight<=houseSheet.clientHeight+1)),width+'px Hjem with favorite')
+  }
+  const remoteScript=require('node:fs').readFileSync(process.env.TV_REMOTE_JS||'tv/app/assets/remote.js','utf8');
+  await page.evaluate(remoteScript);
+  const remote=(...keys)=>page.evaluate(keys=>{
+   for(const key of keys)familieTv.key(key);
+   return familieTv.selected.id||familieTv.selected.dataset.favoriteDevice
+  },keys);
+  assert.equal(await remote('Up'),first);
+  devices[1].on=false;
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForSelector(shortcut+':has-text("Slukket")');
+  assert.equal(await remote(),first);
+  assert.equal(await remote('OK'),'deviceFavorite');
+  assert.equal(await text('#deviceName'),'light 1');
+  assert.equal(await remote('Back'),first);
+  assert.equal(await remote('Up','Right'),'houseLiving');
+  assert.equal(await remote('OK'),'lightsClose');
+  assert.equal(await page.getAttribute('[data-room=living]','aria-pressed'),'true');
+  await remote('Back');
+  await page.waitForSelector('#houseLiving:focus');
+  assert.deepEqual(writes,[]);
+  await page.reload();
+  await click('#smartOpen');
   await click('#devicesOpen');
   await page.waitForSelector('[data-category=all] span:has-text("66")');
   await click(cat('favorites'));
@@ -183,6 +213,33 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),t
   assert.doesNotMatch(await text('#deviceList'),/Tændt/);
   await page.keyboard.press('Escape');
   assert(await page.isVisible('#devicesOpen'));
+  assert(await page.isHidden('#houseFavorites'));
+  await click('#devicesOpen');
+  await click(cat('sensor'));
+  await click(inspect('climate'));
+  await click('#deviceFavorite');
+  await click('#houseBack');
+  await click('#houseBack');
+  await click('[data-favorite-device="climate"]');
+  assert.equal(await text('#deviceName'),'Spisestue');
+  await click('#deviceFavorite');
+  await click('#houseBack');
+  assert(await page.isHidden('#houseFavorites'));
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'devicesOpen');
+  // Focus the last shortcut beyond the visible strip. Inspecting the tile never opens a feed.
+  await page.evaluate(()=>localStorage.setItem('familie.deviceFavorites.v1',JSON.stringify(['climate','motion','smoke','garden'])));
+  await page.reload();
+  const before=reads,streams=garden.length;
+  await click('#smartOpen');
+  await page.waitForSelector('[data-favorite-device="garden"]');
+  await page.evaluate(remoteScript);
+  assert.equal(await remote('Up','Right','Right','Right'),'garden');
+  assert(await page.evaluate(()=>houseFavorites.scrollLeft>0));
+  assert.equal(reads,before);
+  assert.equal(await remote('OK'),'deviceFavorite');
+  assert.equal(await text('#deviceName'),'Havekamera');
+  assert.equal(await remote('Back'),'garden');
+  assert.equal(garden.length,streams);
   assert.deepEqual(writes,[]);
   assert.deepEqual(errors,[]);
   console.log('PASS 66 details, favorites, rooms, batteries, new devices, refresh focus, shortcuts, labels, layout, privacy and offline status')

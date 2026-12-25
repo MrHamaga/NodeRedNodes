@@ -1,5 +1,5 @@
 // Devices supply data only. Shortcuts and commands are chosen by the dashboard.
-function deviceDirectory(root,actions){
+function deviceDirectory(root,actions,favoriteBar,openFavorite,returnHome){
  const titles={all:'Alle',hub:'Hubs',camera:'Kameraer',sensor:'Sensorer',heat:'Varme',light:'Lys',switch:'Kontakter',sound:'Sonos',screen:'Skærme'};
  const filters={...titles,favorites:'Favoritter',rooms:'Rum',battery:'Batterier'};
  const labels=new Map(__TADOROOMS__);
@@ -14,7 +14,7 @@ function deviceDirectory(root,actions){
   if(Array.isArray(saved))favorites=new Set(saved.filter(id=>typeof id==='string'))
  }catch{}
  let selected='all',roomFilter,snapshot,groups,hue=[],bridge,active=false,timer,request,expiry;
- let byId=new Map(),detailId,controls;
+ let byId=new Map(),detailId,controls,onHome=false,homeButton;
  function sensorStatus(d){
   if(!d?.online)return 'Ingen kontakt';
   return temp(d.temperature)+' · '+(Number.isFinite(d.humidity)?dec(d.humidity)+' %':'–')
@@ -167,6 +167,31 @@ function deviceDirectory(root,actions){
  function describe(row){
   return row.type+(!row.room||row.room===row.name||row.room===row.type?'':' · '+row.room)
  }
+ // Keep the actual button under the TV cursor while status and room names change.
+ function renderFavorites(){
+  const existing=new Map([...favoriteBar.children].map(b=>[b.dataset.favoriteDevice,b]));
+  for(const id of favorites){
+   const row=byId.get(id);
+   let b=existing.get(id);
+   if(!b){
+    b=button(favoriteBar,'','houseFavorite');
+    b.dataset.favoriteDevice=id;
+    b.setAttribute('aria-controls',detail.id);
+    element(b,'strong');
+    element(b,'small');
+    b.onclick=()=>openFavorite(b)
+   }
+   existing.delete(id);
+   b.disabled=!row;
+   const label=row?.name||'Favorit';
+   const state=row?row.status:bridge===undefined&&id.startsWith('hue:')?'Henter…':'Ikke fundet';
+   if(b.firstChild.textContent!==label)b.firstChild.textContent=label;
+   if(b.lastChild.textContent!==state)b.lastChild.textContent=state;
+   b.title=row?label+' · '+describe(row)+' · '+state:state
+  }
+  for(const b of existing.values())b.remove();
+  favoriteBar.hidden=!favorites.size
+ }
  function reading(node,row){
   const {status,battery}=row;
   node.textContent=status;
@@ -197,7 +222,7 @@ function deviceDirectory(root,actions){
   nav.hidden=list.hidden=true;
   detail.hidden=false;
   title.textContent='Enhed';
-  back.textContent='‹ Enheder';
+  back.textContent=homeButton?'‹ Hjem':'‹ Enheder';
   saveNotice.textContent='';
   paintDetail(row);
   detail.scrollTop=0;
@@ -207,7 +232,8 @@ function deviceDirectory(root,actions){
  }
  function closeDetail(restore=true){
   if(!detailId)return false;
-  const id=detailId;
+  const id=detailId,shortcut=homeButton;
+  homeButton=null;
   detailId=null;
   destroyControls();
   nav.hidden=list.hidden=false;
@@ -215,6 +241,7 @@ function deviceDirectory(root,actions){
   title.textContent='Enheder';
   back.textContent='‹ Hjem';
   if(restore){
+   if(shortcut){returnHome(shortcut);return true}
    render();
    const target=[...sections.querySelectorAll('[data-detail]')].find(b=>b.dataset.detail===id);
    if(target){
@@ -261,6 +288,7 @@ function deviceDirectory(root,actions){
   if(!active)return;
   const rows=collect();
   byId=new Map(rows.map(row=>[row.id,row]));
+  if(onHome){renderFavorites();return}
   if(detailId){
    const row=byId.get(detailId);
    if(!row){closeDetail();return}
@@ -325,7 +353,7 @@ function deviceDirectory(root,actions){
  async function refresh(){
   clearTimeout(timer);
   request?.abort();
-  if(!active||document.hidden)return;
+  if(!active||document.hidden||onHome&&![...favorites].some(id=>id==='hueBridge'||id.startsWith('hue:')))return;
   const controller=request=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),11000);
   try{
@@ -353,10 +381,23 @@ function deviceDirectory(root,actions){
    },value.data.tado.validFor);
    render()
   },
-  start(reset){
+  overview(){
+   onHome=true;
+   active=favorites.size>0;
+   if(!active){renderFavorites();return}
+   bridge=undefined;
+   render();
+   refresh()
+  },
+  start(reset,shortcut){
+   onHome=false;
    if(reset){closeDetail(false);selected='all';roomFilter=undefined;list.scrollTop=nav.scrollTop=0}
    active=true;
    if(reset)bridge=undefined;
+   if(shortcut){
+    homeButton=shortcut;
+    showDevice(shortcut.dataset.favoriteDevice)
+   }
    render();refresh();
    document.dispatchEvent(new Event('familyDevices'))
   },

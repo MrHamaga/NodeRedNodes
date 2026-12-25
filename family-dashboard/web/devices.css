@@ -1,3 +1,17 @@
+#houseFavorites{
+ --visible:3;--preview:0px;
+ display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% + var(--gap) - var(--preview)) / var(--visible) - var(--gap));
+ gap:var(--gap);overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin
+}
+#houseFavorites:has(>:nth-child(4)){--preview:38px}
+.houseFavorite{
+ display:grid;gap:3px;padding:8px 12px;border-radius:var(--house-edge);text-align:left;
+ color:var(--ink);background:var(--house-card);border:1px solid var(--rule);font-size:17px
+}
+.houseFavorite:is(:hover,:focus-visible){border-color:var(--house-accent)}
+.houseFavorite strong:before{content:"★";color:var(--house-accent);margin-right:7px}
+.houseFavorite small{color:var(--dim);font-size:14px}
+.houseFavorite :is(strong,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #houseSheet.browsing{height:min(740px,100%);display:flex;flex-direction:column;overflow:hidden;padding:clamp(12px,2vw,24px)}
 .browsing .houseTop{margin-bottom:12px}
 .browsing #houseInfo{flex:1;min-height:0}
@@ -44,6 +58,10 @@
 .deviceAction{font-weight:600;min-height:44px;color:var(--ink);font-size:16px;border:1px solid var(--rule);padding:4px 12px;background:var(--house-card);border-radius:var(--house-edge)}
 .deviceAction:hover{border-color:var(--ink)}
 @media(max-width:740px){
+ #houseFavorites{--visible:2}
+ #houseFavorites:has(>:nth-child(3)){--preview:30px}
+ .houseFavorite{font-size:15px;padding-inline:8px}
+ .houseFavorite small{font-size:13px}
  #directory{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px}
  .deviceNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;max-height:30vh}
  .deviceNav button{font-size:clamp(13px,3.8vw,16px);padding:2px 6px;gap:2px}

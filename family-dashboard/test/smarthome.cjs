@@ -26,6 +26,7 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),m
    }
    if(p.endsWith('/lys'))return r.fulfill({json:online?{ok:true,slot:0,rooms:[{lit:lights,online:4,total:4,level:60},{lit:0,online:3,total:3,level:0}]}:{ok:false}});
    if(p.endsWith('/vejr'))return r.fulfill({status:503,body:''});
+   if(p==='/SmartSettings'&&url.searchParams.has('radio'))return r.fulfill({status:503,body:''});
    return r.fulfill({json:{days:{},events:[],items:{},groups:[]}})
   });
   const tap=s=>page.locator(s).tap(),read=s=>page.locator(s).innerText();
@@ -41,6 +42,17 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),m
   assert.match(await read('#birdLocked'),/HTTPS/);
   assert.match(await read('#gardenLocked'),/HTTPS/);
   assert.equal(await page.locator('#gardenOpen,#gardenPanel').count(),0);
+  assert(await page.isHidden('#houseFavorites'));
+  for(const [id,room] of [['houseDining','dining'],['houseLiving','living']]){
+   await tap('#'+id);
+   assert.equal(await page.getAttribute('[data-room='+room+']','aria-pressed'),'true');
+   await tap('#lightsClose');
+   await page.waitForSelector('#'+id+':focus')
+  }
+  await tap('#houseSound');
+  await page.waitForSelector('#sonosPanel');
+  await tap('#sClose');
+  await page.waitForSelector('#houseSound:focus');
   for(const [width,height] of [[320,568],[390,844],[740,480],[741,520],[800,480],[1024,600],[1280,720],[1920,1080]]){
    await page.setViewportSize({width,height});
    for(const name of ['gray','jul','winamp','modern','blue','sund','nat']){
@@ -49,7 +61,7 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),m
      root.dataset.layout=['nat','sund','jul'].includes(name)?'gray':name==='modern'?'winamp':name;
      root.dataset.theme=name==='nat'?'sund':name;
      root.toggleAttribute('data-night',name==='nat');
-     return Array.from(document.querySelectorAll('#houseSheet,.houseCard,.houseLabel,header button, .houseCard strong,.houseCard small'))
+     return Array.from(document.querySelectorAll('#houseSheet,#houseQuick button,.houseCard,.houseLabel,header button, .houseCard strong,.houseCard small'))
       .filter(el=>el.clientWidth&&(el.scrollWidth>el.clientWidth+1||el.getBoundingClientRect().right>innerWidth+1))
       .map(e=>e.id||e.textContent)
     },name);
@@ -71,6 +83,9 @@ const {html}=require('../build.cjs').build({...require('../site.example.json'),m
   assert.match(await read('#houseInfo'),/Lavt batteri · 15\s%/);
   await tap('#houseBack');
   await tap('#climateOpen');
+  await page.waitForSelector('#climateSummary');
+  assert(await page.isHidden('#climateChart'));
+  await tap('#chartToggle');
   await page.waitForSelector('#climateChart');
   assert(await page.isHidden('#nowWx'));
   await tap('#wxClose');
