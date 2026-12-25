@@ -10,14 +10,17 @@ import java.util.Collections;
 import java.util.List;
 import org.json.JSONArray;
 
-// WebView calls this on its background request threads. Only two fixed paths are served.
+// WebView calls this on its background request threads.
 final class GuideResponse {
     private static final Object CAMPO=new Object(), BOLDEN=new Object();
     private static final long HOUR=3600000L;
     static WebResourceResponse read(Context context,boolean campo){
+        return json(data(context,campo));
+    }
+    static WebResourceResponse json(String body){
         return new WebResourceResponse("application/json","utf-8",200,"OK",
                 Collections.singletonMap("Cache-Control","no-store"),
-                new ByteArrayInputStream(data(context,campo).getBytes(StandardCharsets.UTF_8)));
+                new ByteArrayInputStream(body.getBytes(StandardCharsets.UTF_8)));
     }
     static String data(Context context,boolean campo){
         String key=campo?"campo":"tvbolden";

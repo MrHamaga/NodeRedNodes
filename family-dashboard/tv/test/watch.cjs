@@ -26,6 +26,13 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    const live=process.env.TV_FEED_TEST==='1';
    let offline=false,partial=false,footballCalls=0;
    const now=Date.now();
+   let programmeRequests=0;
+   const programmes=process.env.TV_PROGRAMME_TEST==='1'?JSON.parse(fs.readFileSync('out/programmes.json','utf8')):null;
+   const demo=Object.fromEntries(channels.slice(0,10).map((id,i)=>[id,[
+     [now+1800000,now+3600000,'Nyhederne'],
+     [now-1800000,now+1800000,i===0?'Wales – Danmark':i===1?'En meget lang titel med mange ord som skal forkortes på kortet':'Program '+i],
+     [now-3600000,now-1800000,'Slut']
+   ]]));
    const sample=site=>live?fs.readFileSync('out/'+site+'.tsv','utf8').trim().split(/\r?\n/).map(x=>x.split('\t')):
      site==='campo'?[[now+600000,'A','B','','Viaplay','TV3+'],[now+660000,'C','D','','Disney+'],
      [now+670000,'E','F','','Viaplay'],[now+700000,'G','H','','TV 2 SPORT X'],[now+720000,'I','J','','TV 2 PLAY'],[now+600000,'QPR','Wolves','','TV3+','Viaplay']]:
@@ -34,6 +41,10 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',r=>{
     const p=new URL(r.request().url()).pathname;
+    if(p.endsWith('/tv-programmes')){
+      programmeRequests++;
+      return offline?r.abort():r.fulfill({json:programmes||demo});
+    }
     if(p.includes('/tv-guide/')){
       const site=p.split('/').pop();
       if(offline||partial&&site==='tvbolden')return r.abort();
@@ -59,11 +70,24 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    const visible=s=>page.locator(s).isVisible();
    const profile=()=>page.evaluate(()=>localStorage.getItem('familie.tvProfile'));
    await start();
+   assert.equal(programmeRequests,0);
    await key('Left');
    assert.equal(await page.evaluate(()=>familieTv.selected.id),'watchOpen');
    await key('OK');assert(await visible('#seTv'));assert(!await visible('#tvProfiles'));
+   await page.waitForSelector('.station:not(.idle)',{timeout:3000});
+   assert.equal(programmeRequests,1);
+   assert(await page.locator('#seTv').evaluate(d=>d.scrollHeight<=d.clientHeight+1));
    assert.equal(footballCalls,0);assert.equal(await profile(),null);
    assert.equal(await key('Down','OK'),'watch:ch1');
+   if(width===1280)await page.screenshot({path:programmes?'out/now-playing.png':'out/now-playing-demo.png'});
+   if(!programmes){
+     assert.equal(await page.locator('.station.chosen strong').innerText(),'Wales – Danmark');
+     assert.match(await page.locator('.programme').innerText(),/30 min tilbage[\s\S]*Næste kl.*Nyhederne/);
+     assert.equal(await page.locator('.station.idle').count(),1);
+     assert.match(await page.locator('.station.idle').innerText(),/TV3 MAX/);
+     const progress=await page.locator('.station.chosen').evaluate(el=>parseFloat(el.style.getPropertyValue('--elapsed')));
+     assert(progress>=50&&progress<51);
+   }
    assert.equal(await key('Up','Right','OK'),'lineups');
    await key('Right','OK');
    await page.waitForSelector('.tvStandings',{timeout:3500});
@@ -95,17 +119,34 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    await key('Left');
    assert(await visible('#matchOpen.chosen'));
    await key('OK');await page.waitForSelector('#matchGuide .fixture.active',{timeout:3500});
+   assert(await page.locator('#matchGuide header').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    const guideText=()=>page.locator('#matchGuide').innerText();
    assert((await guideText()).includes('TVbolden'));
    assert(await page.locator('#matchGuide').evaluate(e=>e.scrollHeight<=e.clientHeight+1));
    if(width===1280&&live)await page.screenshot({path:'out/guide.png'});
+   if(live){
+    for(let i=0;i<150;i++){
+      const active=page.locator('.fixture.active');
+      if((await active.locator('.where').innerText()).startsWith('Disney+'))break;
+      const previous=await active.innerText();
+      await key('Down');
+      if(previous===await active.innerText())break;
+    }
+    assert.equal(await key('OK'),'watch:disney');
+    if(width===1280)await page.screenshot({path:'out/disney-in-mine.png'});
+   }
    if(!live){
+    assert.equal(await page.locator('#matchGuide .tabs .on').innerText(),'Mine kanaler inkl. Disney+');
     assert.equal(await page.locator('.fixture').count(),3);
     assert.equal(await key('OK'),'watch:ch5');
-    await key('Down','Down');assert((await guideText()).includes('uenige'));
+    await key('Down');
+    assert.equal(await page.locator('.fixture.active .where').innerText(),'Disney+');
+    assert.equal(await key('OK'),'watch:disney');
+    await key('Down');assert((await guideText()).includes('uenige'));
     assert.equal(await key('OK'),'watch:ch1');
    }
    await key('Right');assert.equal(await key('OK'),'watch:disney');
+   if(!live)assert.equal(await page.locator('.fixture').count(),1);
    if(width===1280&&live)await page.screenshot({path:'out/disney-guide.png'});
    if(live){await key(...Array(6).fill('Down'));assert.equal(await key('OK'),'watch:disney')}
    await key('Right');
@@ -143,6 +184,19 @@ const actions=[...channels,'guide','disney','netflix','max','dr','youtube','plut
    await page.getByText(/Kampguiden er ikke/).waitFor({timeout:3000});
    offline=false;await key('OK');await page.waitForSelector('.fixture.active');
    await key('Back','Down');
+   if(!programmes){
+     offline=true;
+     const advance=ms=>page.evaluate(stamp=>{
+       Date.now=()=>stamp;
+       document.dispatchEvent(new Event('visibilitychange'));
+     },now+ms);
+     const failed=page.waitForEvent('requestfailed',r=>r.url().endsWith('/tv-programmes'));
+     await advance(1800000);await failed;
+     assert.equal(await page.locator('.station.chosen strong').innerText(),'Nyhederne');
+     await advance(3600000);
+     assert.equal(await page.locator('.station.idle').count(),11);
+     offline=false;
+   }
    for(let i=0;i<actions.length;i++){
     assert.equal(await key('OK'),'watch:'+actions[i]);
     await key('Right');

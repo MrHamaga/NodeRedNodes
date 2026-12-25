@@ -60,6 +60,8 @@ public final class Dashboard extends Activity {
                 Uri u=r.getUrl();
                 if ("GET".equals(r.getMethod()) && !r.isForMainFrame()) {
                     String url=u.toString();
+                    if (url.equals(dashboard+"/tv-programmes"))
+                        return GuideResponse.json(Programmes.data(getApplicationContext()));
                     if (url.equals(dashboard+"/tv-guide/campo") || url.equals(dashboard+"/tv-guide/tvbolden"))
                         return GuideResponse.read(getApplicationContext(),url.endsWith("/campo"));
                 }

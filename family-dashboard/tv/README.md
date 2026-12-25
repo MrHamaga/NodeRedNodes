@@ -16,7 +16,8 @@ For football, register `football-route.cjs` for exactly `/familie/fodbold` in th
 
 From the highlighted profile name, press **Left → OK** for **Se TV**, or press **Down** in the profile picker. This leaves the saved profile unchanged. From the first button in Se TV, press **Left → OK** for **Fodbold** (assignments, results and standings). Back or OK returns to Se TV. The original shortcut from the first person's football page still works. **Skift profil** opens the picker. Only the football profile can edit favourites and reminder settings.
 
-- **Fodbold i TV** combines Campo and TVbolden listings in Danish time. Left and Right cycle between your channels, Disney+, all games and **Mine hold**. Unavailable shortcuts are dimmed. OK opens the listed channel or app. Pick the stream inside Disney+.
+- **TV-kanaler · Lige nu** shows the scheduled programme and a progress bar for each channel. Highlight a tile for its times, minutes remaining and next programme. OK opens a configured channel even when its listing is missing. **TV-guide** still opens the tuner guide.
+- **Fodbold i TV** combines Campo and TVbolden listings in Danish time. **Mine kanaler inkl. Disney+** lists configured TV channels and Disney+ fixtures in kickoff order. Left and Right cycle through this view, **Kun Disney+**, **Alle kampe** and **Mine hold**. Unavailable shortcuts are dimmed. OK opens the listed channel or app. Pick the stream inside Disney+.
 - **Mine hold** stores favourites on this TV. From **Vælg hold**, press Up then OK to switch **Påmindelser** off or on without clearing the list. With at least one favourite and overlay permission, reminders appear across profiles on an awake TV from 15 minutes before kickoff. They close after 75 seconds. The default action dismisses the reminder.
 - **Startopstillinger** shows confirmed ESPN starters and the formation when available. Choose a match with Up and Down and switch teams with Left and Right. OK opens the named destination or offers a choice. Hold OK for 0.6 seconds to refresh. Without a shortcut a tap refreshes. Saved lineups and broadcaster names remain available up to 135 minutes after kickoff. Current listings take precedence.
 
@@ -38,9 +39,13 @@ The example build starts without favourites, tuner mappings or a console input. 
 
 Channel keys ch1 through ch11 follow the TV grid order in `app/assets/watch.js`. Use the Android TV provider row ID for each channel. Omit unverified mappings. For HDMI, set `ps5Input` to the passthrough input ID. Waking a console depends on HDMI-CEC. The optional package fields restrict playback to the appropriate tuner and input apps.
 
-The Android client retrieves public listings from campo.dk and www.tvbolden.dk. It requests ESPN scoreboards by date and match summaries by event ID from site.api.espn.com. These three domains use system trust anchors. Dashboard requests retain the configured origin and CA. No private feed, team subscription or API key is required.
+The Android client retrieves the [Danish programme guide](https://www.allente.dk/tv-guide/?d=0) from www.allente.dk and football listings from campo.dk and www.tvbolden.dk. It requests ESPN scoreboards by date and match summaries by event ID from site.api.espn.com. These four domains use system trust anchors. Dashboard requests retain the configured origin and CA. No private feed, team subscription or API key is required.
+
+Keep the public guide IDs in `app/Programmes.java` aligned with the channel grid. TV 2 uses the national listing, which may label local broadcasts “Regionalprogram”. Live broadcasts can overrun their scheduled times. While the menu is visible, the app checks its cache each minute and changes titles at programme boundaries. The guide refreshes after 15 minutes. A failed request leaves unexpired cached slots available for up to six hours. No new Android permission or server route is needed.
 
 Run `node tv/test/watch.cjs` from the dashboard directory with Playwright installed. The Java listing parser test runs with assertions enabled. The separate Android instrumentation tests in `tv/test` use the example channel IDs above and an archived match. The lineup test intercepts playback intents.
+
+To check the programme parser, compile `tv/app/Programmes.java`, `tv/app/MatchListings.java` and `tv/test/ProgrammesTest.java` against Android 34. Run `org.noderednodes.familydashboard.ProgrammesTest` with assertions enabled and JVM org.json (tested with 20250107) ahead of android.jar on the runtime classpath. The optional `live` argument writes `out/programmes.json` in the current directory. Run from `tv/` for ignored output and set `TV_PROGRAMME_TEST=1` when running `node test/watch.cjs` there to use that snapshot.
 
 ## Havekamera
 

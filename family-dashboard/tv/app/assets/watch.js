@@ -20,10 +20,10 @@
     #seTv header,#seTv footer{display:flex;align-items:center;justify-content:space-between;font:inherit;background:none;padding:0;position:static}
     #seTv header strong{font-size:3vw;letter-spacing:-.04em}
     #seTv header span,#seTv footer{color:#c4dbdf;font-size:1.45vw}
-    #seTv h3{margin:0 0 1.45vh;font:700 1.23vw system-ui;color:#98e9cc;text-transform:uppercase;letter-spacing:.11em}
-    #seTv .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.45vh 1.15vw}
+    #seTv h3{margin:0 0 .8vh;font:700 1.23vw system-ui;color:#98e9cc;text-transform:uppercase;letter-spacing:.11em}
+    #seTv .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.15vh 1.15vw}
     #seTv button{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:.85vw;
-      padding:0 1.1vw;width:100%;height:8.45vh;min-height:0;border-radius:1vw;background:#ffffff10;
+      padding:0 1.1vw;width:100%;height:6.7vh;min-height:0;border-radius:1vw;background:#ffffff10;
       border:.12vw solid #ffffff24;color:inherit;font:620 1.65vw system-ui;white-space:nowrap;letter-spacing:-.02em}
     #seTv button b{min-width:2.1vw;text-align:center;color:#95e6ce;font:650 1.3vw system-ui}
     #seTv .apps b{height:.76vw;min-width:.76vw;border-radius:50%;background:var(--brand)}
@@ -32,6 +32,23 @@
     #seTv button[data-watch=profiles]{background:transparent}
     #seTv button.chosen{background:#24615f;border-color:#ffdc65;box-shadow:0 0 0 .23vw #ffdc65}
     #seTv button.chosen b{color:#ffdc65}
+    #seTv[open]:not(.inGuide){padding:2.7vh 5vw}
+    #seTv .stations button{height:11.8vh}
+    #seTv .station{position:relative;display:block;text-align:left;overflow:hidden;padding:.6vh 1vw 1vh}
+    #seTv .station small{display:block;color:#b8d7dc;font:600 1.18vw/1.25 system-ui}
+    #seTv .station b{display:inline-block;text-align:left;font-size:inherit;min-width:1.9vw;padding-right:.35vw}
+    #seTv .station strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+      white-space:normal;overflow:hidden;overflow-wrap:anywhere;font:650 1.48vw/1.13 system-ui;height:2.26em;margin-top:.32vh}
+    #seTv .station i{position:absolute;bottom:.6vh;left:1vw;right:1vw;height:.43vh;
+      background:#ffffff24;border-radius:1vw;overflow:hidden}
+    #seTv .station i::after{content:"";display:block;width:var(--elapsed);height:100%;background:#90e7c7}
+    #seTv .station.idle strong,#seTv .station.idle i{display:none}
+    #seTv .station.idle small{font-size:1.55vw;color:inherit}
+    #seTv .programme{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;
+      gap:.38vh 1.4vw;height:7.7vh;padding-top:.7vh;box-sizing:border-box;font-size:1.46vw}
+    #seTv .programme>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #seTv .programme span{color:#98e9cc}
+    #seTv .programme small{grid-column:1/-1;color:#c4dbdf;font-size:1.32vw}
     #seTv .footballTools{display:flex;gap:1vw}
     #seTv .footballTools button{width:auto;height:7.2vh;gap:.9vw;background:#16565a;padding:0 1.6vw}
     #seTv .footballTools button.chosen{background:#206a61}
@@ -90,10 +107,10 @@
   const tile=(id,title,badge='')=>`<button data-watch="${id}" aria-disabled="${!available(id)}">${badge}${title}</button>`;
   menu.innerHTML=`
     <header><strong>Se TV</strong><div class="footballTools"><button id="matchOpen"><b>⚽</b>Fodbold i TV</button><button id="lineupsOpen"><b>XI</b>Startopstillinger</button><button id="footballOpen">Fodbold</button></div><span>TV</span></header>
-    <div><h3>TV-kanaler</h3><div class="choices">
-      ${stations.map((s,i)=>tile('ch'+(i+1),s,'<b>'+(i+1)+'</b>')).join('')}
+    <div><h3>TV-kanaler · Lige nu</h3><div class="choices stations">
+      ${stations.map((s,i)=>`<button class="station idle" aria-disabled="${!available('ch'+(i+1))}" data-watch="ch${i+1}"><small><b>${i+1}</b>${s}</small><strong></strong><i></i></button>`).join('')}
       ${tile('guide','TV-guide','<b>☷</b>')}
-    </div></div>
+    </div><div class="programme"><strong></strong><span></span><small></small></div></div>
     <div><h3>Apps</h3><div class="choices apps">
       ${apps.map(([id,s,c])=>tile(id,s,'<b style="--brand:'+c+'"></b>')).join('')}
     </div></div>
@@ -156,7 +173,7 @@
   }
   const panel=document.createElement('div');
   panel.id='matchGuide';panel.hidden=true;
-  panel.innerHTML='<header><strong>Fodbold i TV</strong><div class="tabs"><span>Mine kanaler</span><span>Disney+</span><span>Alle kampe</span><span>★ Mine hold</span></div></header>'+
+  panel.innerHTML='<header><strong>Fodbold i TV</strong><div class="tabs"><span>Mine kanaler inkl. Disney+</span><span>Kun Disney+</span><span>Alle kampe</span><span>★ Mine hold</span></div></header>'+
     '<div class="stamp"><span></span><span></span></div><div class="fixtures"></div>'+
     '<div class="note"><span></span><b></b></div><footer><span>← →　Filter　　 ↑ ↓　Kamp</span><span>Tilbage　Se TV</span></footer>';
   menu.append(panel);
@@ -297,7 +314,7 @@
   function showGuide(open){
     clearInterval(refreshTimer);picking=false;
     menu.classList.toggle('inGuide',open);panel.hidden=!open;
-    if(!open){if(menu.open)highlight(-1);return}
+    if(!open){if(menu.open){highlight(-1);refreshProgrammes()}return}
     filter=cursor=0;render();
     refreshGuide();
     refreshTimer=setInterval(()=>{
@@ -331,11 +348,63 @@
   const buttons = [...menu.querySelectorAll('button[data-watch]')], previous = tv.key;
   let index=-1;
   const current=()=>index<0?footballTools[-index-1]:buttons[index];
+  const stationButtons=[...menu.querySelectorAll('.station')];
+  const [programmeTitle,programmeTime,programmeNext]=menu.querySelector('.programme').children;
+  let schedule={},programmeTimer,checked=0,fetching=false;
+  function drawProgrammes(){
+    clearTimeout(programmeTimer);
+    if(!menu.open||!panel.hidden||document.hidden)return;
+    const now=Date.now();
+    let delay=30000,selected,next;
+    stationButtons.forEach((button,i)=>{
+      const slots=schedule[button.dataset.watch]||[];
+      const show=slots.find(([start,end])=>start<=now&&now<end);
+      const upcoming=slots.find(([start])=>start>now);
+      if(i===index){selected=show;next=upcoming}
+      button.classList.toggle('idle',!show);
+      text(button.querySelector('strong'),show?.[2]||'');
+      if(show){
+        const [start,end]=show;
+        button.style.setProperty('--elapsed',100*(now-start)/(end-start)+'%');
+        delay=Math.min(delay,end-now);
+      }
+      if(upcoming)delay=Math.min(delay,upcoming[0]-now);
+    });
+    const station=stations[index];
+    text(programmeTitle,station?station+'　·　'+(selected?.[2]||(fetching?'Henter program…':'Intet program oplyst')):'');
+    text(programmeTime,selected?timeFmt.format(selected[0])+' – '+timeFmt.format(selected[1])+
+      '　·　'+Math.ceil((selected[1]-now)/60000)+' min tilbage':'');
+    text(programmeNext,next?'Næste kl. '+timeFmt.format(next[0])+'　'+next[2]:'');
+    programmeTimer=setTimeout(refreshProgrammes,delay);
+  }
+  async function refreshProgrammes(){
+    const now=Date.now();
+    if(!menu.open||!panel.hidden||document.hidden||fetching||now>=checked&&now-checked<60000){
+      drawProgrammes();return
+    }
+    checked=now;fetching=true;drawProgrammes();
+    const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),18000);
+    try{
+      const response=await fetch('/familie/tv-programmes',{cache:'no-store',signal:ctrl.signal});
+      if(!response.ok)return;
+      const data=await response.json();
+      const valid={};
+      for(const button of stationButtons){
+        const id=button.dataset.watch,slots=data?.[id];
+        if(Array.isArray(slots))valid[id]=slots.filter(s=>Array.isArray(s)&&Number.isFinite(s[0])&&
+          Number.isFinite(s[1])&&s[0]<s[1]&&typeof s[2]==='string').sort((a,b)=>a[0]-b[0]);
+      }
+      schedule=valid;
+    }catch{ /* Keep the last schedule until its slots expire. */ }
+    finally{clearTimeout(timeout);fetching=false;drawProgrammes()}
+  }
+  document.addEventListener('visibilitychange',refreshProgrammes);
   function highlight(next) {
     current().classList.remove('chosen');
     index=next;
     current().classList.add('chosen');
     current().focus({preventScroll:true});
+    drawProgrammes();
     menu.querySelector('#watchHelp').textContent=index===-3?'Påsætninger, resultater og stilling':index===-2?'Bekræftede hold på banen':index===-1?'Kampstart, TV og Disney+':!available(current().dataset.watch)?'Ingen genvej på TV’et':current().dataset.watch==='ps5'?'Skift til PlayStation 5':'';
   }
   const shortcut=document.createElement('button');
@@ -348,10 +417,11 @@
     const back=fromFootball?'Fodbold':document.getElementById('home').hidden?'Madplan':'I dag';
     menu.querySelector(':scope > footer span:last-child').textContent='Tilbage　'+back;
     menu.classList.add('overlay');menu.showModal();highlight(-1);
+    refreshProgrammes();
     return true
   }
   shortcut.onclick=openMenu;
-  function close(){if(!panel.hidden)showGuide(false);menu.close();menu.classList.remove('overlay')}
+  function close(){if(!panel.hidden)showGuide(false);clearTimeout(programmeTimer);menu.close();menu.classList.remove('overlay')}
   menu.oncancel=e=>{e.preventDefault();close()};
   function update(){
     if(!ball.open)return;

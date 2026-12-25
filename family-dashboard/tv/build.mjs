@@ -68,6 +68,7 @@ try {
       <trust-anchors><certificates src="${source}"/></trust-anchors>
     </base-config>
     <domain-config cleartextTrafficPermitted="false">
+      <domain>www.allente.dk</domain>
       <domain>campo.dk</domain>
       <domain>www.tvbolden.dk</domain>
       <domain>site.api.espn.com</domain>
@@ -84,7 +85,7 @@ try {
       '-d', 'classes', join(app,'Dashboard.java'), join(app,'MicrophoneTest.java'),
       join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'), join(app,'WeeklyRound.java'),
       join(app,'DinnerActivity.java'), join(app,'TvClock.java'),
-      ...['Watch','MatchPlan','GuideResponse','MatchListings','MatchAlerts','MatchCard','Pitch',
+      ...['Watch','MatchPlan','GuideResponse','Programmes','MatchListings','MatchAlerts','MatchCard','Pitch',
           'Lineups','LineupStore','LineupDialog'].map(name=>join(app,name+'.java')));
   run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
   run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',

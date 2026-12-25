@@ -31,7 +31,7 @@ final class MatchListings {
     static String request(String address,String type) throws IOException {
         HttpsURLConnection c=(HttpsURLConnection)new URL(address).openConnection();
         c.setInstanceFollowRedirects(false);
-        c.setRequestProperty("User-Agent","FamilieTV/1.0 (personal football guide)");
+        c.setRequestProperty("User-Agent","FamilieTV/1.0 (personal TV guide)");
         c.setRequestProperty("Accept",type);
         c.setConnectTimeout(6000);
         c.setReadTimeout(8000);
