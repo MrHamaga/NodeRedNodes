@@ -4,6 +4,36 @@ The optional **Familie** app loads the existing dashboard on Android TV or Googl
 
 The app works on its own. An optional Node.js controller pairs with a TV and a Matter switch or bridge. A single press can wake the TV from network standby and open the app. It can interrupt playback. This does not require an open Cast session, debugging after installation, or changes to the Nest Hub flow.
 
+## Se TV and football
+
+In the Android app, select the profile name on the home screen and choose the first configured person. In Fodbold, OK opens **Se TV**. The football profile, guide and lineup screen work even when the optional personal assignment feed is unavailable. Use **Skift profil** to return to the profile picker.
+
+- **Fodbold i TV** combines Campo and TVbolden listings in Danish time. Left and Right cycle between your channels, Disney+, all games and **Mine hold**. Unavailable shortcuts are dimmed. OK opens the listed channel or app. Pick the stream inside Disney+.
+- **Mine hold** stores favourites on this TV. From **Vælg hold**, press Up then OK to switch **Påmindelser** off or on without clearing the list. With at least one favourite and overlay permission, reminders appear across profiles on an awake TV from 15 minutes before kickoff. They close after 75 seconds. The default action dismisses the reminder.
+- **Startopstillinger** shows confirmed ESPN starters and the formation when available. Choose a match with Up and Down and switch teams with Left and Right. OK opens the named destination or offers a choice. Hold OK for 0.6 seconds to refresh. Without a shortcut a tap refreshes. Saved lineups and broadcaster names remain available up to 135 minutes after kickoff. Current listings take precedence.
+
+### Configure TV shortcuts
+
+The example build starts without favourites, tuner mappings or a console input. Add an optional `watch` object to the ignored `app.local.json` for `node build.mjs --local`. Keep actual values local. For example, these are synthetic TV provider row IDs for TV3+ and TV3 MAX.
+
+```json
+{
+  "watch": {
+    "channels": { "ch5": 105, "ch11": 111 },
+    "favourites": ["Liverpool"],
+    "ps5Input": "",
+    "tunerPackage": "",
+    "inputPackage": ""
+  }
+}
+```
+
+Channel keys ch1 through ch11 follow the TV grid order in `app/assets/watch.js`. Use the Android TV provider row ID for each channel. Omit unverified mappings. For HDMI, set `ps5Input` to the passthrough input ID. Waking a console depends on HDMI-CEC. The optional package fields restrict playback to the appropriate tuner and input apps.
+
+The Android client retrieves public listings from campo.dk and www.tvbolden.dk. It requests ESPN scoreboards by date and match summaries by event ID from site.api.espn.com. These three domains use system trust anchors. Dashboard requests retain the configured origin and CA. No private feed, team subscription or API key is required.
+
+Run `node tv/test/watch.cjs` from the dashboard directory with Playwright installed. The Java listing parser test runs with assertions enabled. The separate Android instrumentation tests in `tv/test` use the example channel IDs above and an archived match. The lineup test intercepts playback intents.
+
 ## Havekamera
 
 Open **Hjem → Havekamera** next to **Fuglekamera** on any home-network device using the HTTPS dashboard. HTTP displays show a locked card. Tap the video or move the pointer to reveal the controls. On TV press OK for the toolbar, then use Left, Right and OK. Back closes a menu first, then returns to Hjem. The Birdcam shortcut and profiles stay unchanged.

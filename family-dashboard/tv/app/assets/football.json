@@ -1,0 +1,230 @@
+{
+  "stations": [
+    [
+      "tv2sportx",
+      [
+        "TV2 SportX",
+        "ch1"
+      ]
+    ],
+    [
+      "tv3sport",
+      [
+        "TV3 Sport",
+        "ch2"
+      ]
+    ],
+    [
+      "tv2sport",
+      [
+        "TV 2 Sport",
+        "ch3"
+      ]
+    ],
+    [
+      "see",
+      [
+        "See",
+        "ch4"
+      ]
+    ],
+    [
+      "seesport",
+      [
+        "See",
+        "ch4"
+      ]
+    ],
+    [
+      "tv3+",
+      [
+        "TV3+",
+        "ch5"
+      ]
+    ],
+    [
+      "tv3plus",
+      [
+        "TV3+",
+        "ch5"
+      ]
+    ],
+    [
+      "3+",
+      [
+        "TV3+",
+        "ch5"
+      ]
+    ],
+    [
+      "dr1",
+      [
+        "DR1",
+        "ch6"
+      ]
+    ],
+    [
+      "tv2",
+      [
+        "TV 2",
+        "ch7"
+      ]
+    ],
+    [
+      "dr2",
+      [
+        "DR2",
+        "ch8"
+      ]
+    ],
+    [
+      "tv2fri",
+      [
+        "TV 2 Fri",
+        "ch10"
+      ]
+    ],
+    [
+      "3max",
+      [
+        "TV3 MAX",
+        "ch11"
+      ]
+    ],
+    [
+      "tv3max",
+      [
+        "TV3 MAX",
+        "ch11"
+      ]
+    ],
+    [
+      "disney+",
+      [
+        "Disney+",
+        "disney"
+      ]
+    ],
+    [
+      "disneyplus",
+      [
+        "Disney+",
+        "disney"
+      ]
+    ],
+    [
+      "drtv",
+      [
+        "DRTV",
+        "dr"
+      ]
+    ],
+    [
+      "viaplay",
+      [
+        "Viaplay"
+      ]
+    ],
+    [
+      "viaplaysport",
+      [
+        "Viaplay"
+      ]
+    ],
+    [
+      "tv2play",
+      [
+        "TV 2 Play"
+      ]
+    ],
+    [
+      "amazonprime",
+      [
+        "Prime Video"
+      ]
+    ],
+    [
+      "primevideo",
+      [
+        "Prime Video"
+      ]
+    ]
+  ],
+  "aliases": {
+    "queensparkrangers": "qpr",
+    "wolverhampton": "wolves",
+    "wolverhamptonwanderers": "wolves",
+    "parissaintgermain": "psg",
+    "newcastleutd": "newcastle",
+    "tottenhamhotspur": "tottenham",
+    "spurs": "tottenham",
+    "afcbournemouth": "bournemouth",
+    "brightonhovealbion": "brighton",
+    "manutd": "manchesterutd",
+    "mancity": "manchestercity",
+    "ipswichtown": "ipswich",
+    "leedsutd": "leeds",
+    "sheffieldunited": "sheffieldutd",
+    "fcbarcelona": "barcelona",
+    "atleticodemadrid": "atleticomadrid",
+    "athleticclub": "athleticbilbao",
+    "intermilan": "inter",
+    "asroma": "roma",
+    "acmilan": "milan",
+    "brøndbyif": "brøndby",
+    "fckøbenhavn": "københavn",
+    "fck": "københavn",
+    "fccopenhagen": "københavn",
+    "fcmidtjylland": "midtjylland",
+    "fcm": "midtjylland",
+    "fcnordsjælland": "nordsjælland",
+    "lyngbyboldklub": "lyngby",
+    "odenseboldklub": "ob",
+    "odense": "ob",
+    "randersfc": "randers",
+    "silkeborgif": "silkeborg",
+    "sønderjyskefodbold": "sønderjyske",
+    "viborgff": "viborg",
+    "denmark": "danmark",
+    "copenhagen": "københavn",
+    "kobenhavn": "københavn",
+    "fckobenhavn": "københavn",
+    "københavnfc": "københavn",
+    "deportivolacoruna": "deportivo",
+    "deportivoacoruna": "deportivo",
+    "rcdeportivolacoruna": "deportivo",
+    "rcdeportivo": "deportivo",
+    "rcdeportivoacoruna": "deportivo",
+    "deportivodelacoruna": "deportivo",
+    "deportivodeacoruna": "deportivo",
+    "depor": "deportivo",
+    "liverpoolfc": "liverpool",
+    "barca": "barcelona",
+    "spain": "spanien",
+    "espana": "spanien",
+    "espanol": "espanyol",
+    "celta": "celtavigo",
+    "rccelta": "celtavigo",
+    "rcceltadevigo": "celtavigo"
+  },
+  "teams": [
+    "AC Horsens",
+    "AGF",
+    "Barcelona",
+    "Brøndby IF",
+    "Danmark",
+    "Deportivo La Coruña",
+    "F.C. København",
+    "FC Midtjylland",
+    "FC Nordsjælland",
+    "Liverpool",
+    "Lyngby Boldklub",
+    "OB",
+    "Randers FC",
+    "Silkeborg IF",
+    "Spanien",
+    "Sønderjyske",
+    "Viborg FF"
+  ],
+  "defaults": []
+}

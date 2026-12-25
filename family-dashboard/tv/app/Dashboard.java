@@ -15,7 +15,8 @@ public final class Dashboard extends Activity {
     private Uri dashboard;
     private WebView web;
     private Button retry;
-    private String navigation;
+    private String navigation,watch;
+    private LineupDialog lineups;
     private boolean loading, failed;
     private final Runnable timeout = () -> { if (loading) unavailable(); };
 
@@ -23,6 +24,14 @@ public final class Dashboard extends Activity {
         super.onCreate(state);
         dashboard = Uri.parse(readAsset("dashboard.txt").trim());
         navigation = readAsset("remote.js");
+        String catalog=readAsset("football.json");
+        if(!MatchAlerts.prefs(this).contains("stars")){
+            try {
+                String initial=new org.json.JSONObject(catalog).getJSONArray("defaults").toString();
+                MatchAlerts.prefs(this).edit().putString("stars",initial).apply();
+            } catch(org.json.JSONException bad){throw new IllegalStateException(bad);}
+        }
+        watch = "window.tvCatalog="+catalog+";"+readAsset("watch.js");
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(13,50,53));
         web = new WebView(this);
@@ -49,6 +58,11 @@ public final class Dashboard extends Activity {
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
                 Uri u=r.getUrl();
+                if ("GET".equals(r.getMethod()) && !r.isForMainFrame()) {
+                    String url=u.toString();
+                    if (url.equals(dashboard+"/tv-guide/campo") || url.equals(dashboard+"/tv-guide/tvbolden"))
+                        return GuideResponse.read(getApplicationContext(),url.endsWith("/campo"));
+                }
                 String path = u.getEncodedPath();
                 if ("https".equals(u.getScheme()) && dashboard.getEncodedAuthority().equals(u.getEncodedAuthority())
                         && path != null && (path.equals("/familie") || path.startsWith("/familie/")
@@ -70,6 +84,10 @@ public final class Dashboard extends Activity {
                 if(failed || !dashboard.toString().equals(url) || !dashboard.toString().equals(w.getUrl())) return;
                 w.evaluateJavascript(navigation, result -> {
                     if(failed || !"true".equals(result)){unavailable();return;}
+                    String state="window.tvStars="+MatchAlerts.stars(Dashboard.this)+
+                        ";window.tvReminders="+MatchAlerts.reminders(Dashboard.this)+
+                        ";window.tvOverlay="+android.provider.Settings.canDrawOverlays(Dashboard.this)+";";
+                    w.evaluateJavascript(state+watch, null);
                     loading=false;
                     w.removeCallbacks(timeout);
                     layoutClock();
@@ -113,6 +131,22 @@ public final class Dashboard extends Activity {
             if(!"true".equals(r))finish();
         });
     }
+    private void footballAction(String result) {
+        if (isDestroyed() || !dashboard.toString().equals(web.getUrl())) return;
+        web.evaluateJavascript("!!document.querySelector('#tvFootball[open]')", value -> {
+            if (isDestroyed() || !"true".equals(value) || !dashboard.toString().equals(web.getUrl())) return;
+            if("\"lineups\"".equals(result)){
+                if(hasWindowFocus()&&!isFinishing()&&(lineups==null||!lineups.isShowing())){
+                    lineups=new LineupDialog(this);
+                    lineups.setOnDismissListener(dialog->{if(lineups==dialog)lineups=null;});
+                    lineups.show();
+                }
+            }else if(result.startsWith("\"stars:") && result.endsWith("\""))
+                MatchAlerts.configure(this,result.substring(7,result.length()-1));
+            else if("\"alerts:on\"".equals(result) || "\"alerts:off\"".equals(result))
+                MatchAlerts.setReminders(this,"\"alerts:on\"".equals(result));
+        });
+    }
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         if(failed || loading) return super.dispatchKeyEvent(event);
         String action;
@@ -128,7 +162,13 @@ public final class Dashboard extends Activity {
         }
         if(event.getAction()==KeyEvent.ACTION_DOWN && (!action.equals("OK") || event.getRepeatCount()==0)){
             web.evaluateJavascript("familieTv.key('"+action+"')", result -> {
-                if("\"dinner\"".equals(result) && hasWindowFocus()){
+                if("OK".equals(action)&&hasWindowFocus()&&result!=null){
+                    if(result.startsWith("\"stars:") || result.startsWith("\"alerts:") || "\"lineups\"".equals(result))footballAction(result);
+                }
+                if("OK".equals(action) && hasWindowFocus() && result != null &&
+                        result.matches("\"watch:[a-z0-9]+\"")) {
+                    Watch.launch(this,result.substring(7,result.length()-1));
+                }else if("\"dinner\"".equals(result) && hasWindowFocus()){
                     startActivity(new Intent(this, DinnerActivity.class).putExtra("page", dashboard.toString()));
                 }else if("\"clock\"".equals(result) && hasWindowFocus()){
                     TvClock.settings(this, this::layoutClock);
@@ -148,6 +188,6 @@ public final class Dashboard extends Activity {
     private void layoutClock() {
         if (!loading && !failed && !isDestroyed()) web.evaluateJavascript(TvClock.layout(this), null);
     }
-    @Override protected void onResume(){super.onResume();web.onResume();TvClock.sync(this);layoutClock();}
-    @Override protected void onDestroy(){web.removeCallbacks(timeout);web.destroy();super.onDestroy();}
+    @Override protected void onResume(){super.onResume();web.onResume();TvClock.sync(this);if(MatchAlerts.enabled(this)&&!MatchAlerts.running)MatchAlerts.sync(this);layoutClock();}
+    @Override protected void onDestroy(){if(lineups!=null)lineups.dismiss();web.removeCallbacks(timeout);web.destroy();super.onDestroy();}
 }

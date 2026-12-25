@@ -3,6 +3,7 @@ import {X509Certificate} from 'node:crypto';
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {tvAssets} from './watch-config.mjs';
 import {dashboardUrl} from './config.mjs';
 
 const local = process.argv[2] === '--local';
@@ -28,6 +29,11 @@ try {
   }
   writeFileSync(join(tmp, 'assets/dashboard.txt'), page);
   copyFileSync(join(app, 'assets/remote.js'), join(tmp, 'assets/remote.js'));
+  const catalog=JSON.parse(readFileSync(join(app,'assets/football.json'),'utf8'));
+  const {guide,device}=tvAssets(catalog,local ? config.watch : undefined);
+  for(const [name,value] of [['football',guide],['device',device]])
+    writeFileSync(join(tmp,'assets',name+'.json'),JSON.stringify(value));
+  copyFileSync(join(app,'assets/watch.js'), join(tmp,'assets/watch.js'));
   if (local && config.dinnerPrompts) {
     mkdirSync(join(tmp,'assets/dinner'));
     const files=['names.json','all.wav'];
@@ -61,6 +67,12 @@ try {
     <base-config cleartextTrafficPermitted="false">
       <trust-anchors><certificates src="${source}"/></trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+      <domain>campo.dk</domain>
+      <domain>www.tvbolden.dk</domain>
+      <domain>site.api.espn.com</domain>
+      <trust-anchors><certificates src="system"/></trust-anchors>
+    </domain-config>
   </network-security-config>`);
   run('java', '-Djava.awt.headless=true', join(app,'Artwork.java'), 'res/drawable-nodpi');
   run(tool('aapt2'), 'compile', '--dir', 'res', '-o', 'resources.zip');
@@ -71,7 +83,9 @@ try {
   run('javac', '--release', '11', '-encoding', 'UTF-8', '-cp', android,
       '-d', 'classes', join(app,'Dashboard.java'), join(app,'MicrophoneTest.java'),
       join(app,'DictationTest.java'), join(app,'DanishAnswers.java'), join(app,'DinnerRound.java'), join(app,'WeeklyRound.java'),
-      join(app,'DinnerActivity.java'), join(app,'TvClock.java'));
+      join(app,'DinnerActivity.java'), join(app,'TvClock.java'),
+      ...['Watch','MatchPlan','GuideResponse','MatchListings','MatchAlerts','MatchCard','Pitch',
+          'Lineups','LineupStore','LineupDialog'].map(name=>join(app,name+'.java')));
   run('jar', 'cf', 'classes.jar', '-C', 'classes', '.');
   run('java', '-cp', join(tools,'lib/d8.jar'), 'com.android.tools.r8.D8',
       '--min-api', '28', '--lib', android, '--output', 'dex', 'classes.jar');

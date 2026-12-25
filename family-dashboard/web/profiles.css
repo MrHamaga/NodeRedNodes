@@ -1,0 +1,44 @@
+/* Display-only modes for the Android remote */
+#tvProfiles:not([open]),#tvFootball:not([open]){display:none}
+#tvProfiles,#tvFootball{
+ position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;border:0;
+ background:radial-gradient(ellipse at 32% 5%,#174b4d,#0b202b 68%);color:#f6faf8;
+ font:500 1.65vw/1.26 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+ display:grid;place-items:center;align-content:center;gap:6vh;padding:0;overflow:hidden;text-align:center
+}
+#tvProfiles::backdrop,#tvFootball::backdrop{background:#0b202b}
+#tvProfiles h2{font:650 3.5vw system-ui;letter-spacing:-.04em}
+#tvProfiles>div{display:flex;gap:2.4vw}
+#tvProfiles button{
+ background:#ffffff0d;border:2px solid #ffffff26;border-radius:2vw;width:21vw;height:42vh;
+ color:inherit;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1vh;
+ font:inherit;position:relative
+}
+#tvProfiles button.tvChoice{background:#245458;border-color:#ffdc65;box-shadow:0 0 0 .25vw #ffdc65}
+#tvProfiles button[aria-pressed=true]:after{content:"✓";position:absolute;top:1vw;right:1.4vw;color:#95f0cd}
+#tvProfiles strong{font-size:2.35vw}
+#tvProfiles .avatar{display:flex;border-radius:50%;width:10vw;background:#c4efda;color:#135853;margin-bottom:1vh}
+#tvProfiles button:first-child svg{width:54%}
+#tvProfiles p,#tvFootball p{color:#cadae1;font:500 1.45vw system-ui}
+#tvFootball .tvScore{width:92vw;height:89vh;display:grid;grid-template-rows:8vh 1fr 6vh;gap:2.6vh}
+#tvFootball .tvMast{display:flex;justify-content:space-between;align-items:center}
+#tvFootball .tvMast strong{font-size:2.45vw;letter-spacing:-.035em}
+#tvFootball .tvMast span{color:#c3d6db;font-size:1.45vw}
+#tvFootball .tvGrid{display:grid;grid-template-columns:55fr 45fr;gap:1.6vw;text-align:left;min-height:0}
+#tvFootball .tvLeft{display:grid;grid-template-rows:1fr 1.1fr;gap:2.4vh;min-width:0}
+#tvFootball section{padding:2.6vh 1.9vw;border-radius:1.45vw;background:#ffffff0e;border:1px solid #ffffff22;min-width:0;overflow:hidden}
+#tvFootball .tvFixture{background:radial-gradient(circle at 100% 50%,transparent 10.8vw,#ffffff21 10.9vw 11vw,transparent 11.1vw),linear-gradient(112deg,#105950,#197257)}
+#tvFootball b{display:block;font:700 1.25vw system-ui;letter-spacing:.1em;text-transform:uppercase;color:#92e9c9}
+#tvFootball h2{margin:1vh 0;font:700 2.15vw/1.18 system-ui;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvFootball .tvFixture h2{font-size:2.55vw}
+#tvFootball .tvFixture>div{font-size:1.52vw;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvFootball .tvMatches b{margin-bottom:1.4vh}
+#tvFootball :is(.tvMatches,.tvStandings)>div{display:grid;align-items:center;gap:.45vw;grid-template-columns:6vw 1fr 4vw 6.7vw;height:6.25vh;border-top:1px solid #ffffff20;font-size:1.44vw}
+#tvFootball .tvStandings>div{grid-template-columns:3vw 1fr 3.1vw 4.3vw 4.8vw;height:6.65vh;font-size:1.65vw}
+#tvFootball :is(.tvMatches,.tvStandings) span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tvFootball :is(.tvMatches,.tvStandings) span:first-child,#tvFootball .tvStandings>div:first-of-type,#tvFootball .tvMatches span:last-child{color:#bad0d5;font-size:1.27vw}
+#tvFootball :is(.tvMatches,.tvStandings) :is(span:nth-child(n+3),strong){text-align:right}
+#tvFootball section strong{color:#acffdb}
+#tvFootball p{align-self:center}
+#daytab[aria-haspopup=dialog]{white-space:nowrap}
+#tvFootball .tvMatches>div span:nth-child(2){white-space:normal;line-height:1.13;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
