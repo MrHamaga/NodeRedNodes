@@ -9,7 +9,7 @@ if(ip==="127.0.0.1" && h.host==="127.0.0.1:1880" && !h.origin && (button==="whee
  msg.payload="queued";
  return msg;
 }
-const version="dialogs81";
+const version="overview82";
 if(q.tv==="1" && q.v===version && ip!=="__DISPLAY__"){
  msg.headers={"Cache-Control":"no-store"};
  const pending=flow.get("tvRequest");
