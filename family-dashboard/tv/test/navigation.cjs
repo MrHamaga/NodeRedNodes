@@ -17,6 +17,7 @@ const {origin}=require('../app.example.json');
     if(site!==origin || r.request().method()!=='GET')return r.abort();
     if(p==='/familie')return r.fulfill({contentType:'text/html',body:html});
     if(p.endsWith('puls')){const reload=refresh;refresh=false;return r.fulfill({body:reload?'reload':'ok'})}
+    if(p.endsWith('/lys')&&new URL(r.request().url()).searchParams.has('devices'))return r.fulfill({json:{ok:true,devices:Array.from({length:16},(_,i)=>({name:'Lampe '+(i+1),key:i.toString(16).padStart(24,'0'),online:true,kind:'light',control:'living'}))}});
     if(p.endsWith('madplan'))return r.fulfill({json:{days:{}}});
     if(p.endsWith('fotos'))return r.fulfill({json:{items:{}}});
     if(p.endsWith('kalender'))return r.fulfill({json:{mode:'titles',at:new Date().toISOString(),until:'2030-01-01',events:[]}});
@@ -50,7 +51,57 @@ const {origin}=require('../app.example.json');
    assert.equal(await key('Back'),'daytab');
    assert.equal(await key('Right','Right','OK'),'closeAgenda');
    assert.equal(await key('Back','Right','OK'),'sClose');
-   assert.equal(await key('Back','Right','OK'),'closePictures');
+   assert.equal(await key('Back','Right','OK'),'climateOpen');
+   await key('OK');
+   assert(await page.locator('#wxView').isVisible());
+   assert.equal(await key('Back'),'climateOpen');
+   assert.equal(await key('Right','Right','OK'),'houseBack');
+   assert.equal(await key('Back'),'motionOpen');
+   assert.equal(await key('Left','Left','Down','OK'),'houseBack');
+   assert.equal(await key('Down','Right'),'deviceList');
+   for(let i=0;i<16&&!await page.locator('#deviceList').evaluate(e=>e.scrollTop>0);i++)await key('Down');
+   assert(await page.locator('#deviceList').evaluate(e=>e.scrollTop>0));
+   assert.equal(await key('Left'),'BUTTON');
+   await key('Down','Down','Down','Down','Down','OK');
+   assert.equal(await page.locator('[aria-pressed=true][data-category]').getAttribute('data-category'),'light');
+   await key('Right');
+   // The discovery area above the first row can contain several controls.
+   for(let i=0;i<20&&!await page.evaluate(()=>familieTv.selected.hasAttribute('data-detail'));i++)await key('Down');
+   for(let i=1;i<=16;i++){
+    if(i>1)await key('Down');
+    assert.equal(await page.evaluate(()=>familieTv.selected.closest('.deviceRow')?.querySelector('strong').textContent),'Lampe '+i);
+   }
+   assert.equal(await key('OK'),'deviceFavorite');
+   assert.equal(await page.locator('#deviceName').textContent(),'Lampe 16');
+   // Exercise shared navigation independently of individual hardware capabilities.
+   await page.evaluate(()=>{
+    const panel=document.getElementById('deviceControls');
+    panel.innerHTML='<input id="tvLevel" type="range" min="0" max="10" value="4"><button id="tvAsk">Skift</button>'+
+     '<div data-device-confirm hidden><button id="tvUndo">Annuller</button><button id="tvConfirm">Bekræft</button></div>';
+    panel.style.cssText='display:flex;flex-direction:column;gap:12px;padding:12px';
+    const prompt=panel.querySelector('[data-device-confirm]');
+    panel.querySelector('#tvAsk').onclick=()=>prompt.hidden=false;
+    panel.querySelector('#tvUndo').onclick=()=>prompt.hidden=true;
+    panel.querySelector('#tvConfirm').onclick=()=>{throw Error('Accidental confirmation')};
+   });
+   assert.equal(await key('Down','Right','OK'),'tvLevel');
+   assert.equal(await page.inputValue('#tvLevel'),'5');
+   assert.equal(await key('Left','Down','OK'),'tvUndo');
+   assert.equal(await page.inputValue('#tvLevel'),'4');
+   assert.equal(await key('Right'),'tvConfirm');
+   assert.equal(await key('Back'),'tvAsk');
+   assert.equal(await key('Back'),'BUTTON');
+   assert.equal(await page.evaluate(()=>familieTv.selected.closest('.deviceRow')?.querySelector('strong').textContent),'Lampe 16');
+   assert.equal(await key('Right','OK'),'lightsClose');
+   await key('Back');
+   assert.equal(await page.evaluate(()=>familieTv.selected.closest('.deviceRow')?.querySelector('strong').textContent),'Lampe 16');
+   assert.equal(await key('Back'),'devicesOpen');
+   assert.equal(await key('Up'),'climateOpen');
+   assert.equal(await key('Right','OK'),'lightsClose');
+   assert.equal(await key('Back'),'lightsOpen');
+   assert.equal(await key('Down','OK'),'birdOpen');
+   assert(await page.locator('#birdPanel').isVisible());
+   assert.equal(await key('Back','Back','Right','OK'),'closePictures');
    assert.equal(await key('Down'),'tvClock');
    assert.equal(await page.evaluate(()=>familieTv.key('OK')),'clock');
    assert.equal(await page.locator('#tvClock').count(),1);

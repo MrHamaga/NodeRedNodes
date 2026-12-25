@@ -557,6 +557,19 @@
     "z": "da54b04d00000000"
   },
   {
+    "id": "da54b04d00000066",
+    "type": "http in",
+    "name": "POST /familie/aqara",
+    "x": 150,
+    "y": 1370,
+    "wires": [["da54b04d00000033"]],
+    "method": "post",
+    "url": "/familie/aqara",
+    "upload": false,
+    "swaggerDoc": "",
+    "z": "da54b04d00000000"
+  },
+  {
     "id": "da54b04d00000033",
     "type": "function",
     "name": "Seneste vejr",
@@ -565,12 +578,97 @@
     "wires": [
       [
         "da54b04d00000034"
-      ]
+      ],
+      [
+        "da54b04d00000069"
+      ],
+      ["da54b04d00000077"]
     ],
-    "outputs": 1,
+    "outputs": 3,
     "noerr": 0,
     "z": "da54b04d00000000",
     "source": "weather.js"
+  },
+  {
+    "id": "da54b04d00000067",
+    "type": "inject",
+    "name": "Ved start · indeklima",
+    "x": 150, "y": 2320,
+    "once": true, "onceDelay": 0.1, "payloadType": "date",
+    "wires": [["da54b04d00000068","da54b04d00000072","da54b04d00000076"]],
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000068",
+    "type": "file in",
+    "name": "Læs indeklima",
+    "x": 390, "y": 2320,
+    "filename": "__DATA__/familie-indeklima-v1.json",
+    "format": "utf8", "chunk": false, "sendError": true,
+    "wires": [["da54b04d00000069"]],
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000069",
+    "type": "function",
+    "name": "Indeklima · 24 timer",
+    "x": 610, "y": 2320,
+    "outputs": 1, "noerr": 0,
+    "source": "climate.js",
+    "wires": [["da54b04d00000070"]],
+    "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000071", "type": "http in", "name": "POST /familie/indeklima",
+    "url": "/familie/indeklima", "method": "post", "upload": false, "swaggerDoc": "",
+    "x": 180, "y": 2440, "wires": [["da54b04d00000073"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000072", "type": "file in", "name": "Læs Aqara-rum",
+    "filename": "__DATA__/familie-aqara-rum-v1.json", "format": "utf8", "chunk": false, "sendError": true,
+    "x": 390, "y": 2380, "wires": [["da54b04d00000073"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000073", "type": "function", "name": "Aqara · vælg rum",
+    "source": "sensor-room.js", "outputs": 2, "noerr": 0, "x": 625, "y": 2440,
+    "wires": [["da54b04d00000034"],["da54b04d00000074"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000074", "type": "file", "name": "Gem Aqara-rum",
+    "filename": "__DATA__/familie-aqara-rum-v1.json",
+    "appendNewline": false, "createDir": false, "overwriteFile": "true",
+    "x": 860, "y": 2440, "wires": [["da54b04d00000073"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000075", "type": "catch", "name": "Fejl ved lagring af Aqara-rum",
+    "scope": ["da54b04d00000074"], "x": 870, "y": 2500,
+    "wires": [["da54b04d00000073"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000076", "type": "file in", "name": "Læs tado°-historik",
+    "filename": "__DATA__/familie-tado-historik-v1.json", "format": "utf8", "chunk": false, "sendError": true,
+    "x": 390, "y": 2560, "wires": [["da54b04d00000077"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000077", "type": "function", "name": "tado° · 24 timer",
+    "source": "tado-history.js", "outputs": 1, "noerr": 0, "x": 625, "y": 2560,
+    "wires": [["da54b04d00000078"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000078", "type": "file", "name": "Gem tado°-historik",
+    "filename": "__DATA__/familie-tado-historik-v1.json",
+    "appendNewline": false, "createDir": false, "overwriteFile": "true",
+    "x": 860, "y": 2560, "wires": [[]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000070",
+    "type": "file",
+    "name": "Gem indeklima",
+    "x": 865, "y": 2320,
+    "filename": "__DATA__/familie-indeklima-v1.json",
+    "appendNewline": false, "createDir": false, "overwriteFile": "true",
+    "wires": [[]],
+    "z": "da54b04d00000000"
   },
   {
     "id": "da54b04d00000034",
@@ -762,6 +860,41 @@
   {
     "id": "da54b04d00000058", "type": "function", "name": "Indlæs priser",
     "x": 705, "y": 2070, "wires": [], "outputs": 0, "source": "load-market.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000060", "type": "http in", "name": "GET /familie/lys",
+    "url": "/familie/lys", "method": "get", "upload": false, "swaggerDoc": "",
+    "x": 160, "y": 2170, "wires": [["da54b04d00000062"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000061", "type": "http in", "name": "POST /familie/lys",
+    "url": "/familie/lys", "method": "post", "upload": false, "swaggerDoc": "",
+    "x": 160, "y": 2230, "wires": [["da54b04d00000062"]], "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000062", "type": "function", "name": "Tjek lysvalg",
+    "x": 410, "y": 2200, "wires": [["da54b04d00000065"],["da54b04d00000063"]], "outputs": 2,
+    "source": "lights.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000079", "type": "inject", "name": "Enheder · timere", "payload":"tick", "payloadType":"str",
+    "repeat":"15","crontab":"","once":false,"topic":"device-tick","z":"da54b04d00000000","x":400,"y":2260,"wires":[["da54b04d00000063"]]
+  },
+  {
+    "id": "da54b04d00000063", "type": "exec", "name": "Hue",
+    "x": 625, "y": 2230, "wires": [["da54b04d00000064"],[],[]],
+    "addpay": true, "append": "", "useSpawn": "false", "timer": "14", "oldrc": false,
+    "source": "hue.cjs", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000064", "type": "function", "name": "Læs Hue-svar",
+    "x": 810, "y": 2230, "wires": [["da54b04d00000065"]], "outputs": 1,
+    "source": "lights-result.js", "z": "da54b04d00000000"
+  },
+  {
+    "id": "da54b04d00000065", "type": "http response", "name": "Svar · lys",
+    "x": 1020, "y": 2170, "wires": [], "statusCode": "",
+    "headers": {"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}, "z": "da54b04d00000000"
   },
   {
     "id": "da54b04d00000040",

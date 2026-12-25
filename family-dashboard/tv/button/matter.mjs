@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {controllerConfig, readCode} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
 import {queueWheel} from './wheel.mjs';
+import {publishAqara} from './aqara.mjs';
 
 const action = process.argv[2];
 if (!['pair','list','listen'].includes(action)) throw Error('Usage: node matter.mjs pair|list|listen');
@@ -34,7 +35,7 @@ async function launch(count) {
 }
 
 async function listen(hub, switches) {
-  const {button} = controllerConfig();
+  const {button, aqara} = controllerConfig();
   const ep = switches.find(item => item.number === button.endpoint);
   if (!ep) throw Error('Selected switch unavailable. Check the endpoint list.');
   const info = ep.maybeStateOf(Info);
@@ -47,10 +48,12 @@ async function listen(hub, switches) {
   // Matter.js NodeConnectionState.Connected is 0.
   bindSwitch(ep.eventsOf(SwitchClient), button.event, trigger, () => hub.lifecycle.connectionState === 0);
   console.log('Listening for', button.event, 'on endpoint', ep.number);
+  const stop = aqara && publishAqara(hub, {...aqara, button:button.endpoint});
   await new Promise(resolve => {
     process.once('SIGINT', resolve);
     process.once('SIGTERM', resolve);
   });
+  stop?.();
 }
 
 try {

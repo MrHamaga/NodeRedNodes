@@ -24,12 +24,17 @@ const server = http.createServer((req,res) => {
 async function main() {
   await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
   const host = '127.0.0.1:' + server.address().port;
-  const {nodes,html} = build({...site,server:host,display:'127.0.0.1'});
+  const {nodes,html} = build({...site,sensorRooms:['Bryggers','Køkken','Bad (K)'],server:host,display:'127.0.0.1'});
   const data = root.replaceAll('\\','/');
   for (const n of nodes) {
     if(n.type==='inject'&&['weekly-clock','market-clock'].includes(n.topic)){n.once=false;n.repeat=''}
     if (n.type === 'http request') n.url = 'http://' + host + '/forecast';
     if(n.type==='exec'&&n.id.endsWith('0057')){n.command='node --version';continue}
+    if(n.type==='exec'&&n.id.endsWith('0063')){
+      write('hue.cjs',n.command.slice(9,n.command.lastIndexOf("'")).replaceAll('process.argv[1]','process.argv[2]').replace('process.argv.slice(2)','process.argv.slice(3)'));
+      n.command='node "' + data + '/hue.cjs" family-hue "' + data + '"';
+      continue
+    }
     if (n.type === 'exec' && n.addpay) {
       const fixture=JSON.stringify({'@type':'Recipe',name:'Æblesuppe',recipeIngredient:['2 æbler'],recipeInstructions:'Kog.'});
       const mock='https.get=(url,options,callback)=>{const s=require("stream").Readable.from(['+JSON.stringify('<script type="application/ld+json">'+fixture+'</script>')+']);s.statusCode=200;callback(s);return s};';
@@ -47,6 +52,11 @@ async function main() {
   write('familie-madplan-v1.jsonl','');
   write('familie-opskrifter-v1.jsonl','');
   write('familie-uge-v1.jsonl','');
+  const climate=[[Date.now()-600000,21.5,48.2]];
+  write('familie-indeklima-v1.json',JSON.stringify(climate));
+  const radiatorHistory=[[Date.now()-400000,[['1234',20.5,50]]]];
+  write('familie-tado-historik-v1.json',JSON.stringify(radiatorHistory));
+  write('familie-aqara-rum-v1.json',JSON.stringify({room:'Bryggers'}));
   write('flows.json', JSON.stringify(nodes));
   RED.init(server,{userDir:root,flowFile:'flows.json',httpAdminRoot:false,disableEditor:true,
     functionExternalModules:false,logging:{console:{level:'warn'}},diagnostics:{enabled:false}});
@@ -85,9 +95,49 @@ async function main() {
     assert.equal(await (await request('/puls?v=volume24')).text(),'reload');
     assert.equal(await (await request('/puls?v=volume24b')).text(),'reload');
     assert.equal(await (await request('/puls?v=recipes25')).text(),'reload');
+    assert.equal((await request('/lys')).status,503);
+    assert.equal((await request('/lys',{room:'all',action:'on'})).status,400);
     assert.equal(await (await request('/puls?v=controls33')).text(),'reload');
     assert.equal(await (await request('/puls?v=lights34')).text(),'reload');
-    const heartbeat=await request('/puls?v=garden77');
+    assert.equal(await (await request('/puls?v=meals35')).text(),'reload');
+    assert.deepEqual(await (await request('/vejr?aqara=1')).json(),{room:'Bryggers'});
+    const saveRoom=await request('/indeklima',{previous:'Bryggers',room:'Køkken'});
+    assert.equal(saveRoom.status,200);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'familie-aqara-rum-v1.json'))),{room:'Køkken'});
+    assert.equal((await (await request('/vejr?aqara=1')).json()).room,'Køkken');
+    assert.equal((await request('/indeklima',{previous:'Køkken',room:'Not configured'})).status,400);
+    assert.equal((await request('/indeklima',{previous:'Køkken',room:'Bad (K)'})).status,200);
+    assert.equal((await (await request('/vejr?aqara=1')).json()).room,'Bad (K)');
+    const snapshot=await (await request('/vejr?aqara=1&history=1')).json();
+    assert.deepEqual(snapshot.history,climate);
+    assert.deepEqual(snapshot.tadoHistory,radiatorHistory);
+    assert.equal((await request('/aqara',{connected:true})).status,403);
+    assert.equal((await request('/lys',{room:'living',action:'redYellow'})).status,400);
+    assert.equal((await request('/lys',{room:'both',action:'redYellow'})).status,503);
+    assert.equal(await (await request('/puls?v=colours36')).text(),'reload');
+    assert.equal(await (await request('/puls?v=aqara37')).text(),'reload');
+    assert.equal(await (await request('/puls?v=both38')).text(),'reload');
+    assert.equal(await (await request('/puls?v=aqara39')).text(),'reload');
+    assert.equal(await (await request('/puls?v=palette40')).text(),'reload');
+    assert.equal(await (await request('/puls?v=humidity41')).text(),'reload');
+    assert.equal(await (await request('/puls?v=climate42')).text(),'reload');
+    assert.equal(await (await request('/puls?v=tado43')).text(),'reload');
+    assert.equal(await (await request('/puls?v=bird44')).text(),'reload');
+    assert.equal(await (await request('/puls?v=rooms45')).text(),'reload');
+    assert.equal(await (await request('/puls?v=bird46')).text(),'reload');
+    assert.equal(await (await request('/puls?v=climate47')).text(),'reload');
+    assert.equal(await (await request('/puls?v=bird48')).text(),'reload');
+    assert.equal(await (await request('/puls?v=compare49')).text(),'reload');
+    assert.equal(await (await request('/puls?v=ranges50')).text(),'reload');
+    assert.equal(await (await request('/puls?v=sound51')).text(),'reload');
+    assert.equal(await (await request('/puls?v=sund52')).text(),'reload');
+    assert.equal(await (await request('/puls?v=hjem53')).text(),'reload');
+    assert.equal(await (await request('/puls?v=hold54')).text(),'reload');
+    assert.equal(await (await request('/puls?v=skins55')).text(),'reload');
+    assert.equal(await (await request('/puls?v=amp56')).text(),'reload');
+    assert.equal(await (await request('/puls?v=garden77')).text(),'reload');
+    assert.equal(await (await request('/puls?v=devices78')).text(),'reload');
+    const heartbeat=await request('/puls?v=detail79');
     assert.equal(await heartbeat.text(),'ok');
     assert.equal(heartbeat.headers.get('x-familie-display'),'hub');
     assert.equal((await (await request('/vejr')).json()).current.temperature_2m,9);

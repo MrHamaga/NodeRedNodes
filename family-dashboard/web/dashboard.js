@@ -194,7 +194,7 @@ function save(){
 }
 function ping(tap){
  const tv=window.familieTv&&!document.hidden;
- const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=garden77&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
+ const x=new XMLHttpRequest();x.open('GET','/familie/puls?v=detail79&tap='+(tap||'')+(tv?'&tv=1':''));x.timeout=5000;
  x.onload=()=>{
    if(x.responseText==='reload'&&!draft&&!weekOpen()&&!saving&&!busy)location.reload();
    if(tv&&x.responseText==='wheel')requestTvWheel();
@@ -421,7 +421,7 @@ function drawWx(){
 async function refreshWx(){try{const r=await fetch('/familie/vejr',{headers:{'X-Familie':'1'},cache:'no-store'});if(r.ok)weatherData=await r.json()}catch(e){}drawWx();clearTimeout(wxTimer);wxTimer=setTimeout(refreshWx,weatherData?180000:15000)}
 function wxClose(){by('wxView').hidden=true}
 by('weather').onclick=()=>{by('wxView').hidden=false;by('wxHours').scrollTop=0;refreshWx()};
-by('wxClose').onclick=wxClose;document.addEventListener('keydown',e=>{if(e.key==='Escape')wxClose()});refreshWx();
+by('wxClose').onclick=wxClose;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!by('wxView').hidden){e.preventDefault();wxClose()}});refreshWx();
 let cal={mode:'off'},calFilter=-1,lastCal='';
 const sources=['Familie','__SOURCE1__','__SOURCE2__','__SOURCE3__','__SOURCE4__','__SOURCE5__'],owners=[-1,2,3,2,0,0],calNames=['Alle','__NAME0__','__NAME1__','__NAME2__','__NAME3__','Familie'];
 function nameFor(id){return cal.mode==='titles'?sources[id]:(owners[id]===-1?'Familie':chefs[people[owners[id]]])}

@@ -39,6 +39,21 @@ function substitutions(site) {
   rooms.forEach((s, i) => values['ROOM' + i] = label(s));
   assert(calendarSources.length === 5);
   calendarSources.forEach((s, i) => values['SOURCE' + (i + 1)] = label(s));
+  const hueKeys=site.knownHue??[];
+  assert(Array.isArray(hueKeys)&&hueKeys.every(s=>typeof s==='string'&&/^[a-f0-9]{24}$/.test(s)));
+  values.KNOWNHUE=JSON.stringify(hueKeys);
+  const tadoRooms=site.tadoRooms ?? [];
+  assert(Array.isArray(tadoRooms) && new Set(tadoRooms.map(r=>r[0])).size===tadoRooms.length);
+  values.TADOROOMS=JSON.stringify(tadoRooms.map(([suffix,room])=>{
+    assert(typeof suffix==='string' && /^\d{4}$/.test(suffix));
+    return [suffix,label(room)];
+  }));
+  const sensorRooms=site.sensorRooms ?? ['Spisestue','Køkken','Bryggers','Fuglerum'];
+  const validRoom=s=>typeof s==='string'&&/^[\p{L}\d][\p{L}\d .()'-]{0,23}$/u.test(s)&&s.trim()===s;
+  assert(Array.isArray(sensorRooms)&&sensorRooms.every(validRoom));
+  assert(site.motionRoom==null||validRoom(site.motionRoom));
+  values.MOTIONROOM=JSON.stringify(site.motionRoom??'');
+  values.SENSORROOMS=JSON.stringify([...new Set([...tadoRooms.map(pair=>pair[1]),...sensorRooms])]);
   return values;
 }
 
@@ -81,6 +96,11 @@ function build(site = JSON.parse(read('site.example.json'))) {
       const script=read('functions/market-feed.cjs');
       assert(!script.includes("'") && !n.addpay && !n.append);
       n.command = "node -e '" + script + "' family-market " + values.DATA + "/familie-priser-v1.json";
+      delete n.source;
+    } else if (n.type === 'exec' && n.source === 'hue.cjs') {
+      const script=read('functions/hue.cjs').replace('// @deviceTimers',()=>read('functions/device-timers.cjs'));
+      assert(!script.includes("'") && n.addpay === true && !n.append);
+      n.command = "node -e '" + script + "' family-hue " + values.DATA;
       delete n.source;
     } else if (n.type === 'exec') {
       const script = render(read('functions/list-photos.js'));

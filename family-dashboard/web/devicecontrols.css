@@ -1,0 +1,36 @@
+.deviceEditor[aria-busy=true]{opacity:.64;cursor:progress}
+.deviceTools,.deviceAdjust,.deviceConfirm{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.deviceTools:empty,.deviceFeedback:empty,#deviceDiscovery small:empty{display:none}
+#deviceDiscovery{margin-bottom:10px}
+#deviceDiscovery small,.deviceSchedule small,.deviceEdit small{display:block;margin:6px 0}
+#deviceDiscovery .deviceTools+.deviceTools,#deviceDiscovery .deviceTools:not(:first-child){margin-top:8px}
+.deviceEditor,.devicePanel,.deviceSchedule,.deviceEdit,.deviceEdit>div{display:grid;gap:12px;min-width:0}
+.deviceEditor,.devicePanel,.deviceSchedule,.deviceEdit{grid-template-columns:minmax(0,1fr)}
+.devicePanel:empty{display:none}
+.devicePanel,.deviceEdit{margin-top:12px}
+.devicePanel,.deviceEdit,.deviceConfirm{background:var(--house-card);border:1px solid var(--rule);border-radius:var(--house-edge);padding:14px;overflow-wrap:anywhere}
+.devicePanel .deviceEdit,.devicePanel .devicePanel{padding:0;border:0}
+.deviceConfirm{border:2px solid var(--ink)}
+.deviceConfirm strong{flex-basis:100%}
+.devicePanel label,.deviceEdit label{display:grid;gap:5px;font-weight:600;min-width:0}
+.devicePanel input,.deviceEdit input,.deviceEdit select{min-width:0;max-width:100%;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:var(--house-edge);padding:6px;min-height:44px;font:inherit;font-weight:400}
+.devicePanel input[type=range]{width:100%;accent-color:var(--ink);padding:0;margin:0}
+.devicePanel input[type=color]{width:100%;min-width:70px}
+.devicePanel input[type=time],.devicePanel input[type=number]{width:100%}
+.deviceSchedule{border-top:1px solid var(--rule);padding-top:12px;gap:6px}
+.deviceSchedule label,.deviceAdjust label{flex:1 1 124px}
+.deviceSchedule .deviceTools,.deviceAdjust,.deviceEditor>.deviceTools{align-items:flex-end}
+.deviceSchedule label{max-width:220px}
+.deviceAdjust output{line-height:44px;min-width:4em;text-align:right}
+.devicePanel .deviceSwatch{width:44px;height:44px;border-radius:50%;border:2px solid var(--rule)}
+.devicePanel .deviceAction[aria-pressed=true],.devicePanel [data-device-command=power]:enabled,.deviceConfirm button:last-child{background:var(--ink);color:var(--paper)}
+.deviceFeedback{font-size:.92em;font-weight:600}
+.deviceBounds,.deviceGraph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.deviceGraph small{display:block;margin:5px 0}
+.deviceGraph svg{display:block;width:100%;background:var(--paper);border-radius:var(--house-edge);fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;stroke-width:2}
+@media(max-width:600px){
+ .devicePanel,.deviceEdit{padding:10px;font-size:16px}
+ .deviceGraph{grid-template-columns:minmax(0,1fr)}
+ .deviceTools,.deviceAdjust{gap:6px}
+ .deviceAdjust label{flex-basis:100%}
+}

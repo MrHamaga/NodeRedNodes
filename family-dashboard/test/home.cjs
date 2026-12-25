@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const pw=require(process.env.PW_MODULE||'playwright');
 const site=require('../site.example.json');
-const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TITLE || 'Sam og Alex'}).html;
+const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',sensorRooms:['Spisestue','Loft','Bad (K)'],tadoRooms:[['4567','Køkken'],['0123','Stue']],blueTitle:process.env.BLUE_TITLE || 'Sam og Alex'}).html;
 (async()=>{
  const browser=await pw.chromium.launch({executablePath:process.env.PW_EXE});
  try{
@@ -21,13 +21,31 @@ const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TIT
  [3,today+'T14:35:00+01:00',today+'T16:00:00+01:00','Korprøve'],
  [4,monday+'T09:00:00+01:00',monday+'T11:00:00+01:00','Morgenløb']
  ]};
- let conflict=false,fail=false,posts=0;
+ let conflict=false,fail=false,posts=0,room='Spisestue';
+ const history=Array.from({length:289},(_,i)=>[
+  Date.parse(time)-(288-i)*300000,21+Math.sin(i/23)+.1*Math.sin(i/5),48+6*Math.cos(i/31)+Math.sin(i/7)
+ ]).filter((_,i)=>i<100||i>110);
  await page.route('**/*',async r=>{
   const req=r.request(),url=new URL(req.url()),p=url.pathname;
   if(p==='/familie')return r.fulfill({contentType:'text/html',body:html});
   if(p.endsWith('puls'))return r.fulfill({body:'ok'});
   if(p.endsWith('fotos'))return r.fulfill({json:{items:{}}});
   if(p.endsWith('kalender'))return r.fulfill({json:cal,status:fail?503:200});
+  if(p.endsWith('indeklima')){
+   const data=req.postDataJSON();
+   assert.equal(data.previous,room);
+   room=data.room;
+   return r.fulfill({json:{room}});
+  }
+  if(p.endsWith('vejr')&&url.searchParams.has('aqara'))return r.fulfill({json:{room,
+   ...(url.searchParams.has('history')?{now:Date.parse(time),history,
+    tadoHistory:history.map(([t],i)=>[t,[['4567',20+i/500,50],...(i>50?[['0123',21,49]]:[])]]),
+    tado:{at:Date.parse(time),validFor:80000,radiators:[
+     {label:'0123',temperature:21.7,target:22,humidity:48,heating:true},
+     {label:'4567',temperature:21.9,target:21,humidity:46,heating:false}]}}:{}),
+   at:Date.parse(time),age:0,connected:true,climate:{online:true,temperature:21.34,humidity:48.2,battery:100},
+   motion:{online:true,occupied:false,battery:100},smoke:{online:true,battery:87},button:{online:false}
+  }});
   if(p.endsWith('vejr'))return r.fulfill({json:{ts:Date.parse(time),current:{temperature_2m:6,weather_code:1,is_day:1,wind_speed_10m:5,apparent_temperature:3},hours:[]}});
   if(p.endsWith('madplan')){
    if(req.method()==='POST'){
@@ -165,6 +183,90 @@ const html=require('../build.cjs').build({...site,blueTitle:process.env.BLUE_TIT
  assert.match(await txt('#nextEvent'),/Hele dagen/);assert.match(await txt('#nextEvent'),/<test>/);assert.equal(await page.isVisible('#calWarning'),false);
  fail=true;await page.evaluate(()=>pullCalendar());assert.equal(await page.isVisible('#calWarning'),true);assert.match(await txt('#nextEvent'),/<test>/);
  await page.click('#nextEvent');await page.waitForSelector('#calFilters');
- assert.deepEqual(errors,[]);console.log('PASS attendance, conflict, weekly boundary, profiles, calendar and layout')
+ await page.keyboard.press('Escape');
+ await page.click('#weather');
+ assert.equal(await txt('#indoor'),'Spisestue 21,3° · 48 %');
+ assert.match(await page.getAttribute('#weather','aria-label'),/Luftfugtighed 48 %/);
+ assert.match(await txt('.sensorReading'),/48,2 %/);
+ assert.match(await txt('#aqara'),/Batteri 87 %/);
+ assert.match(await txt('#aqara'),/Ingen kontakt/);
+ await page.waitForSelector('#climateChart svg');
+ const ranges=source=>page.locator('#climateRange .'+source+' td').allTextContents();
+ const aqaraRanges=[1,2].flatMap(i=>[Math.min,Math.max].map(fn=>
+  Number(fn(...history.map(row=>row[i])).toFixed(1)).toLocaleString('da-DK')));
+ assert.deepEqual(await ranges('trace0'),aqaraRanges);
+ assert.deepEqual(await ranges('trace1'),['20','20,6','50','50']);
+ assert.match(await txt('.aqMotion'),/Badeværelse \(K\)[\s\S]*Ingen bevægelse/);
+ assert.match(await txt('#heatToggle'),/1 af 2 varmer/);
+ assert.equal(await page.locator('#heatDetails tr').count(),4);
+ assert.match(await txt('#heatDetails'),/0123.*21,7°.*48 %.*22°.*Varmer/);
+ assert.match(await txt('#heatDetails'),/Hviler/);
+ assert.equal(await page.locator('#heatDetails tbody th').first().textContent(),'Køkkentado° · …4567');
+ assert.equal(await page.locator('#heatDetails table :is(input,button,select)').count(),0);
+ assert.equal(await page.locator('#climateLegend button').count(),3);
+ await page.click('#moveSensor');
+ assert.deepEqual(await page.locator('#sensorRoom option').allTextContents(),['Køkken','Stue','Spisestue','Loft','Bad (K)']);
+ await page.selectOption('#sensorRoom','Køkken');
+ await page.click('#saveRoom');
+ await page.waitForSelector('#heatDetails tbody tr:nth-child(2).sensorReading');
+ assert.match(await txt('#indoor'),/Køkken/);
+ await page.waitForFunction(()=>document.querySelectorAll('#climateLegend button[aria-pressed=true]').length===2);
+ assert.equal(await page.locator('#climateLegend button.trace1').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#climateLegend button.trace2').getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('#climateChart path').count(),4);
+ assert.deepEqual(await ranges('trace2'),[]);
+ assert.match(await txt('.aqMotion'),/Badeværelse \(K\)/);
+ await page.click('#climateLegend .trace2');
+ assert.equal(await page.locator('#climateChart path').count(),6);
+ assert.deepEqual(await ranges('trace2'),['21','21','49','49']);
+ await page.click('#climateSpan');
+ assert.equal(await page.locator('#climateChart input').getAttribute('max'),'60');
+ assert.deepEqual(await ranges('trace0'),aqaraRanges);
+ await page.click('#climateSpan');
+ assert.equal(await page.locator('#climateChart input').getAttribute('max'),'1440');
+ await page.click('#moveSensor');
+ await page.selectOption('#sensorRoom','Bad (K)');
+ await page.click('#cancelRoom');
+ assert.equal(room,'Køkken');
+ await page.click('#moveSensor');
+ await page.selectOption('#sensorRoom','Loft');
+ await page.click('#saveRoom');
+ await page.waitForSelector('.sensorReading:has-text("Loft")');
+ assert.equal(room,'Loft');
+ await page.click('#heatToggle');
+ assert(!await page.isVisible('#heatDetails'));
+ const paths=await page.locator('#climateChart path.trace0').evaluateAll(els=>els.map(e=>e.getAttribute('d')));
+ assert.equal(paths.length,2);
+ for(const path of paths){
+  assert.equal(path.match(/M/g).length,2,'break at the missing hour');
+  assert(!path.includes('NaN'));
+ }
+ await page.locator('#climateChart input').press('Home');
+ assert.match(await txt('#climateReadout'),/14:00/);
+ assert.match(await txt('#climateLegend .trace0 small'),/21° · 54 %/);
+ assert.match(await txt('#climateLegend .trace1 small'),/20° · 50 %/);
+ assert.match(await txt('#climateLegend .trace2 small'),/Ingen måling/);
+ await page.locator('#climateChart input').press('End');
+ assert.match(await txt('#climateReadout'),/14:00/);
+ await page.click('#wxClose');
+ await page.route('**/vejr?aqara=1*',r=>r.fulfill({json:{connected:true,at:Date.parse(time),now:Date.parse(time),
+  history:[[Date.parse(time)-86400001,50,100]],age:0,climate:{online:true,temperature:21.34},motion:{online:true,occupied:true}}}));
+ await page.click('#weather');
+ await page.waitForFunction(()=>document.querySelector('#indoor').textContent==='Loft 21,3°');
+ assert.match(await txt('#climateReadout'),/Siden kl. 14:00/);
+ assert.equal(await page.locator('.climateSeries i').count(),1);
+ assert.deepEqual(await ranges('trace0'),['21,3','21,3','–','–']);
+ assert.match(await txt('.aqMotion'),/Bevægelse registreret/);
+ await page.click('#wxClose');
+ await page.route('**/vejr?aqara=1*',r=>r.fulfill({json:{connected:false,history,now:Date.parse(time)}}));
+ await page.click('#weather');
+ await page.waitForSelector('#aqara:has-text("Ingen forbindelse")');
+ assert.equal(await txt('#indoor'),'Loft –');
+ assert.match(await txt('#heatToggle'),/Ingen forbindelse/);
+ assert.equal(await page.locator('#heatDetails tbody tr').count(),1);
+ assert.match(await page.locator('.sensorReading').textContent(),/Offline/);
+ assert(await page.isVisible('#climateChart'));
+ assert.match(await txt('#nowWx'),/6°/);
+ assert.deepEqual(errors,[]);console.log('PASS attendance, conflict, weekly boundary, profiles, calendar, Aqara and layout')
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

@@ -14,8 +14,12 @@
 @@weekly.css@@
 @@controls.css@@
 @@lights.css@@
+@@aqara.css@@
 @@birdcam.css@@
 @@smarthome.css@@
+@@devices.css@@
+@@speaker.css@@
+@@devicecontrols.css@@
 @@garden.css@@</style>
 <script>@@themes.js@@</script></head><body>
 <header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
@@ -179,6 +183,7 @@
 @@controls.js@@
 @@idle.js@@
 @@dashboard.js@@
+@@aqara.js@@
 @@wheel.js@@
 @@nutrition.js@@
 @@taste.js@@
@@ -244,7 +249,46 @@
 </div>
 <div id="sConfirm" hidden><strong id="sQuestion"></strong><button id="sNo">Annuller</button><button id="sYes" class="primary">Bekræft</button></div>
 </section></div>
+<div id="lights" class="overlay" hidden>
+<section id="lightBox" role="dialog" aria-modal="true" aria-labelledby="lightTitle">
+<div class="bar"><h1 id="lightTitle">Lys</h1><button id="lightsClose" aria-label="Luk lys">×</button></div>
+<div class="lightRooms" role="group" aria-label="Rum">
+<button data-room="dining">Spisestue</button><button data-room="living">Stue</button><button data-room="both">Begge rum</button>
+</div>
+<div class="lightReading"><output id="lightLevel" aria-label="Lysstyrke"></output><div class="lightTrack"><span id="lightBar"></span></div><span id="lightCount"></span></div>
+<div class="lightActions">
+<button data-light="on">Tænd<span id="lightNow"></span></button>
+<button data-light="down" aria-label="Dæmp lyset">−</button><button data-light="up" aria-label="Skru op for lyset">+</button>
+<button data-light="off">Sluk</button>
+</div>
+<h2>Scener på Hue-kontakten</h2>
+<div class="lightScenes">
+<button data-light="scene0" style="--glow:#a3d8ff"><strong>Energi</strong><span>07–10</span></button>
+<button data-light="scene1" style="--glow:#b8d7dc"><strong>Fokus</strong><span>10–17</span></button>
+<button data-light="scene2" style="--glow:#ffdf91"><strong>Læs</strong><span>17–20</span></button>
+<button data-light="scene3" style="--glow:#efa150"><strong>Slap af</strong><span>20–23</span></button>
+<button data-light="scene4" style="--glow:#857cb7"><strong>Natlys</strong><span>23–07</span></button>
+</div>
+<section id="lightColours" aria-labelledby="colourTitle" hidden>
+<h2 id="colourTitle">Farvescener</h2>
+<div class="colourGrid">
+<button data-light="danmark" style="--a:#ec3645;--b:#fffaf0">Danmark</button>
+<button data-light="redYellow" style="--a:#ec3645;--b:#ffd526">Rød/gul</button>
+<button data-light="blueWhite" style="--a:#386bea;--b:#fffaf0">Blå/hvid</button>
+<button data-light="greenWhite" style="--a:#54ac60;--b:#fffaf0">Grøn/hvid</button>
+<button data-light="purple" style="--a:#873ed0;--b:#cf83ed">Lilla</button>
+<button data-light="warm" style="--a:#ffa63a;--b:#ffdd91">Varm</button>
+<button data-light="sunset" style="--a:#fc7051;--b:#f9b54b">Solnedgang</button>
+</div>
+</section>
+<div class="lightNotes"><span id="lightSwitch"></span><span id="lightMessage" role="status"></span></div>
+</section></div>
+<script>@@discovery.js@@</script>
+<script>@@speaker.js@@</script>
+<script>@@devicecontrols.js@@</script>
+<script>@@devices.js@@</script>
 <script>@@smarthome.js@@</script>
+<script>@@lights.js@@</script>
 <script>@@lyrics.js@@</script>
 <script>@@sonos.js@@</script>
 <script>@@rat.js@@</script>

@@ -6,11 +6,46 @@ import {RemoteKeyCode} from '@kud/androidtv-remote';
 import {dashboardUrl} from '../config.mjs';
 import {validate} from './config.mjs';
 import {createTrigger, bindSwitch} from './trigger.mjs';
+import {snapshot} from './aqara.mjs';
 import {queueWheel} from './wheel.mjs';
 import {appId, link, networkWake, onConnected} from './wake.mjs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const example = JSON.parse(read('./controller.example.json'));
+
+test('Aqara uses the T1 children, respects availability and reports battery in percent', () => {
+  const ids={climate:2,smoke:5,motion:6,button:7};
+  const device=productName=>({bridgedDeviceBasicInformation:{productName,reachable:true},powerSource:{batPercentRemaining:174}});
+  const states={
+    2:{...device('Aqara Temp/Humidity Sensor T1'),descriptor:{partsList:[3,4]}},
+    3:{temperatureMeasurement:{measuredValue:2134}},
+    4:{relativeHumidityMeasurement:{measuredValue:4820}},
+    5:device('Aqara Smart Smoke Detector EU'),
+    6:{...device('Aqara Motion Sensor P1'),occupancySensing:{occupancy:{occupied:false}}},
+    7:device('Different product'),8:{temperatureMeasurement:{measuredValue:999}}
+  };
+  const hub={lifecycle:{connectionState:0},visit(fn){
+    for(const [id,values] of Object.entries(states))fn({number:+id,maybeStateOf:type=>values[type.id||type]});
+  }};
+  assert.equal(snapshot(hub,ids).climate2,undefined);
+  Object.assign(states,{
+    8:{...device('Aqara Temp/Humidity Sensor T1'),descriptor:{partsList:[10,9]}},
+    9:{temperatureMeasurement:{measuredValue:2504}},
+    10:{relativeHumidityMeasurement:{measuredValue:5355}}
+  });
+  ids.climate2=8;
+  const data=snapshot(hub,ids);
+  assert.deepEqual(data.climate2,{online:true,battery:87,temperature:25.04,humidity:53.55});
+  states[8].bridgedDeviceBasicInformation.reachable=false;
+  assert.deepEqual(snapshot(hub,ids).climate2,{online:false});
+  assert.deepEqual(data.climate,{online:true,battery:87,temperature:21.34,humidity:48.2});
+  assert.equal(data.motion.occupied,false);
+  assert.deepEqual(data.button,{online:false});
+  states[2].bridgedDeviceBasicInformation.reachable=false;
+  assert.deepEqual(snapshot(hub,ids).climate,{online:false});
+  hub.lifecycle.connectionState=1;
+  assert.deepEqual(snapshot(hub,ids),{connected:false});
+});
 
 test('example builds only use the configured dashboard and launcher', () => {
   const {origin} = JSON.parse(read('../app.example.json'));
@@ -137,4 +172,22 @@ for (const [name, states, expected] of [
   }
   assert.deepEqual(sent,expected);
   assert.equal(confirmed,states.at(-1)?.[1] === true);
+});
+
+test('new bridged parents are separate devices, never sensor children or raw identifiers',()=>{
+ const values={
+  11:{bridgedDeviceBasicInformation:{uniqueId:'not-for-ui',reachable:true,productName:'Aqara Temp/Humidity Sensor T1'},descriptor:{partsList:[12,13]}},
+  12:{temperatureMeasurement:{measuredValue:2201}},13:{relativeHumidityMeasurement:{measuredValue:5678}},
+  14:{bridgedDeviceBasicInformation:{productName:'Other device',reachable:false}}
+ };
+ const hub={lifecycle:{connectionState:0},visit(fn){
+  for(const [id,v] of Object.entries(values))fn({number:+id,maybeStateOf:t=>v[t.id||t]})
+ }};
+ const result=snapshot(hub,{climate:2,motion:6,button:7,smoke:5}).extra;
+ assert.equal(result.length,2);
+ assert.equal(result[0].temperature,22.01);
+ assert.equal(result[0].humidity,56.78);
+ assert.equal(result[1].kind,'unknown');
+ assert.equal(result[1].online,false);
+ assert(!JSON.stringify(result).includes('not-for-ui'))
 });

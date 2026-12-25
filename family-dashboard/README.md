@@ -163,6 +163,28 @@ node test/import.cjs
 }
 ```
 
+## Hjem
+
+Open **Hjem** in the top navigation. **Indeklima** shows the Aqara reading and the number of radiators heating. Tap for the room table, graphs and ranges. The weather tile still opens the combined forecast and climate view. **Lys** shows how many lamps are on in each room and opens the existing Hue controls. **Bevægelse** shows the motion sensor's current state and battery. **Enheder** groups the devices used by the dashboard under Hubs, Kameraer, Sensorer, Varme, Lys, Kontakter, Sonos and Skærme. **Alle** counts listed entries, including offline devices. A dot on **Hjem** flags Aqara connection, battery and climate warnings. The smoke detector reports connectivity and battery only.
+
+The list uses the existing Aqara, tado° and Sonos readings. Sonos entries represent rooms. The two cameras, displays and server are configured entries, without a connectivity probe. Opening the directory never starts the garden stream. Camera actions require HTTPS. The Hue reader requests one row per bridge device on demand via GET /familie/lys?devices=1. It omits raw network and bridge identifiers, credentials and occupancy readings. When unavailable, previously listed Hue entries keep their names with unknown status. On initial failure the list explicitly reports that it may be incomplete.
+
+### Device details and discovery
+
+Open any row in **Hjem → Enheder**. **Favoritter** and saved lamp colours are local to this display. **Rum** groups rows by room. **Batterier** shows reported levels from lowest to highest. Back closes a confirmation first, then the detail and finally the device list. On TV, use Up and Down to choose a category, OK to filter, Right to browse the list and Left to return. Press OK on a row for details. Use Left and Right on a slider.
+
+Pair new hardware in its manufacturer's app. Select **Søg igen** to refresh the connected integrations. A tado° accessory may take five minutes to appear. The M100 listener reports new bridged parent devices and suppresses child measurement endpoints. New Matter accessories have read-only details. Full history and shared thresholds remain attached to the two configured T1 sensors. Hue discovery uses opaque keys derived from bridge device IDs. Set the private build's `knownHue` array to the initial keys from the inventory for a consistent baseline. With no baseline configured, the first successful list in that session is used. Sonos rooms use their original names and tado° uses the existing thermostat labels. Renames at source can therefore appear as new entries.
+
+New rows show **Ny** and can be opened from the discovery area. On supported lamps, **Identificér · blink** requests identification. Confirm name and room with **Gem**. **+ Tilføj enhed** can also register equipment without an integration. Manual entries are informational and removable. The display name, room and manual entries are shared via the revision-checked directory in `familie-aqara-rum-v1.json`. Changes affect Enheder only. Physical pairing, lamp membership, command targets and heating setup remain unchanged. Preserve this file across upgrades.
+
+Individual lamps support power, identification, dimming, white temperature, colour and countdowns according to their capabilities. Applying brightness, white temperature or colour also turns on the lamp. The separate room shortcuts affect all eligible lamps in Spisestue or Stue. An unclassified on/off outlet cannot receive a lamp command. Plugs are read-only by default. To enable one, verify the connected load and add the exact v2 device ID to `allowedPlugs` in the Pi's private `familie-hue.json`. Never include the router. A device named Router stays blocked. Keep all dashboard routes on a trusted LAN. A power confirmation guards against accidental taps and is not an authentication mechanism.
+
+The Pi saves countdowns and daily plug schedules in `familie-device-timers.json` in the private data directory. The timer inject runs every 15 seconds. Daily times use Europe/Copenhagen. A missed time older than 90 seconds is reported as failed, without replay. A simultaneous switch-off takes precedence. Closing the dashboard does not cancel a schedule. These controls are intended for noncritical equipment.
+
+Sonos volume and mute target one room. Playback and transport target the displayed group. The Sonos shortcut opens the full player with the group selected for favourites. Sensor details show available readings and battery warnings. The two configured T1s and radiator rows expose one-hour and 24-hour graphs. The T1 limits editor uses the same server-side validation as **Rum og advarsler**. The smoke detector continues to report connectivity and battery only.
+
+To extend details, supply a stable row identity in `web/devices.js` and mount controls in `web/devicecontrols.js`. Implement update and teardown without discarding in-progress input. Validate the real target and capabilities on the server at execution time. Never use a display label or an inventory-supplied path to construct a command.
+
 ## Birdcam
 
 On the home HTTPS dashboard, **Hjem** starts a muted live preview of the shared H.264 feed. Open **Fuglekamera** for the full-screen video and controls. Use ×, Escape or TV Back to return to the overview. Leaving the overview or hiding the tab stops the preview. Returning to a visible tab reconnects. Allow a few seconds for the first picture. If the camera is offline, **Prøv igen** retries in full screen. HTTP displays show a notice and never request video.
@@ -204,6 +226,57 @@ The local HTTPS listener routes GET requests under `/familie/birdcam/` to `birdc
 Build the relay from `birdcam/` with the Go version in go.mod. For a Pi 3 with 32-bit Linux use `CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o relay .`. Keep the executable outside Git. Stage it in a private directory (0700) alongside `audio.py`, `proxy.js`, `camera.json` with the camera's reserved IPv4 address and MAC in fields `IP` and `MAC`, and `player.js` from the pinned hls.js distribution (dist/hls.min.js with its license). The full player supports separate audio playlists. The proxy must run as the owner. An IP or MAC change requires updating the private mapping. The relay checks Linux's ARP table before sending camera credentials.
 
 Use the local camera account (on Tapo, the Camera Account). Provision `~/.config/familie-birdcam/account.json` on the Pi via a masked prompt over verified SSH (fields `username` and `password`, directory 0700, file 0600). Keep credentials out of URLs, deployment bundles, logs and flow exports. The relay reads this file on demand, serves HLS over a private Unix socket, and exits after 18 seconds without requests. It keeps recent video and audio segments in memory only. The Pi's GStreamer 1.0 pipeline uses audioparse, mulawdec or alawdec, audioresample and voaacenc to convert mono 8 kHz G.711 to 16 kHz AAC-LC.
+
+## Aqara sensors
+
+The weather tile shows the Aqara room, temperature and relative humidity rounded to the nearest percent. Open the tile for humidity to one decimal place, motion, connectivity and battery estimates from the M100. The time is the last controller update. Individual sensor reports can be older. The smoke detector entry covers battery and connectivity only. There are no alarm notifications or device controls here.
+
+The optional [Matter button controller](tv/README.md#optional-button-controller) can share its existing subscription. Add `"aqara": {"climate": 2, "smoke": 5, "motion": 6}` to its private `controller.local.json`, replacing the example numbers with the bridge's parent endpoint numbers. The switch uses the configured button endpoint. The T1's temperature and humidity come from its child endpoints. The listener checks the product names in `tv/button/aqara.mjs`.
+
+Choose **Hjem → Indeklima → Rum og advarsler**, choose a sensor and room, then **Gem**. The first T1 defaults to Spisestue. Configure a second T1 with the optional `climate2` parent endpoint (8 here) in the controller's Aqara mapping. Include Fuglerum in the room list. The second T1 defaults to Fuglerum. Both sensors get separate graphs, ranges, battery and connectivity. Older three-column history rows belong to the first sensor. New rows append the second temperature and humidity pair when configured.
+
+Each sensor supports optional low and high limits for temperature and humidity. Clear a field to turn its warning off. Limits start empty. A live reading strictly outside a limit flags **Hjem** and shows the reason under **Indeklima**. Birdcam shows the current Fuglerum readings with a warning symbol when out of range. Moving that sensor to another room removes its Birdcam reading. Warnings are on-screen only. No external notifications or heating commands are sent.
+
+Changing the room applies to all displays. It changes the row order and default comparison. The Aqara history follows the physical sensor across moves. Set `sensorRooms` to an ordered array of additional names in the private build configuration. The picker lists the tado° rooms first. This installation reads the private mappings from `tado/rooms.local.json` and `tado/sensor-rooms.local.json` during deployment.
+
+The motion sensor has its own optional `motionRoom` label in the private build configuration. This installation reads it from `tado/motion-room.local.json`. **Rum og advarsler** affects only the selected climate sensor. **Aqara · Enheder** shows the motion sensor's current reading and battery. The dashboard does not store motion history.
+
+Allow same-origin `POST /familie/indeklima` for the room preference. Keep sensor publishing restricted to loopback. Initialize `familie-aqara-rum-v1.json` in the private data directory with `{"room":"Spisestue"}` or the sensor's actual room. Preserve the file across upgrades. Updates check the previous room and are acknowledged after a successful disk write.
+
+The comparison graphs show temperature and humidity on a shared timeline in Copenhagen time. By default both Aqara sensors and any matching radiators are visible. If there is no match, all sources start visible. Select source names to toggle lines on this screen. At least one stays visible. Tap **24 t** for the past hour and **1 t** to switch back. Tap or drag across either graph to compare readings at the same time. The first day fills in from the first recorded sample. Missing intervals stay blank. The most recent live reading extends the plot between saved samples.
+
+The listener sends the latest snapshot to `POST /familie/aqara` every ten seconds over loopback on port 1880. Keep this route off the public proxy. The page reads `GET /familie/vejr?aqara=1` with the same home-network checks as the forecast and adds `&history=1` while the weather view is open. Live readings expire after 35 seconds without a controller update. Sites without a publisher retain the original weather tile.
+
+**Sidste 24 t** shows the lowest and highest available temperature and humidity for each selected source, including the latest reading. This window stays at 24 hours when you zoom or move the cursor. A dash means no reading was available. With a partial day of data, only the recorded period contributes.
+
+Node-RED saves the first available temperature and humidity reading in each five-minute interval to `familie-indeklima-v1.json` in the private data directory. Each row contains the Pi timestamp in milliseconds, °C and relative humidity in percent. A missing value is null. Each write removes readings over 24 hours old. The dashboard filters the time window even during outages. Motion, battery and device status are excluded from this file. Create it with `[]` for a new installation and preserve it on updates. The startup flow reloads the history automatically.
+
+The Pi saves tado° measurements separately in `familie-tado-historik-v1.json` on the same cadence and retention window. Each entry holds the Pi timestamp and a list of radiator suffix, temperature and humidity triples. There are no targets, heating states, serial numbers beyond the suffix or room names in this file. Initialize it with `[]` and preserve it on updates. Only the detailed weather request returns both histories.
+
+## Hue lighting
+
+**Lys** opens with **Begge rum** selected every time. Choose **Spisestue** or **Stue** to control just that room. **Tænd** recalls the switch scene for the current Copenhagen time. The five scene buttons recall those scenes at any time. **−** and **+** send relative changes of 10 percentage points. **Sluk** turns off the selected room or rooms.
+
+**Farvescener** appears under **Begge rum** and **Spisestue**. Choose Danmark, Rød/gul, Blå/hvid, Grøn/hvid, Lilla, Varm or Solnedgang. In both-room mode, Stue’s colour lamps complement the dining room and its tunable white lamps use warm tones within their supported range. Varm recalls each room’s Relax scene. Solnedgang combines Spisestue’s Savanna sunset with orange and warm white in Stue. The dashboard checks room membership before sending commands. Unreachable lamps are skipped for custom colours. No dimmer assignments change.
+
+To enable Farvescener, set two additional fields on the first room in the private Hue configuration. Use the Hue v2 light ID of the contrasting colour bulb for `accent` and the dining room’s Savanna sunset scene ID for `sunset`. The remaining colour lamps provide the base colour. Tunable white lamps provide a warm accent and dimmable lamps provide softer background light.
+
+The panel refreshes every 12 seconds while visible and after commands. Counts exclude disconnected lamps from the on count and average brightness. The wall dimmer can be offline while the bridge still controls the lights. A bridge acknowledgment does not confirm that every bulb responded.
+
+The flow uses GET and POST on `/familie/lys`. Allow both on any local dashboard proxy with the same host and origin checks as the meal endpoint. The Hue exec node needs Node 20 or newer. Keep the following files in the private data directory, readable only by the service account.
+
+- `hue.config` maps the bridge ID to an existing Hue application key.
+- `familie-hue.json` contains `host` (bridge IP), `bridge` (key in hue.config), `fingerprint` (verified TLS certificate fingerprint256), `dimmer` (Hue v2 device ID) and `rooms` (dining room first, living room second). Each room has `id` (room ID), `group` (grouped_light ID) and `scenes` (five room-specific scene IDs in the order below).
+
+| Start | Scene |
+| --- | --- |
+| 07:00 | Energize |
+| 10:00 | Concentrate |
+| 17:00 | Read |
+| 20:00 | Relax |
+| 23:00 | Nightlight |
+
+The mapping is a snapshot. Recheck it if you edit the switch, replace the bridge or recreate a scene. Missing configuration or a changed certificate makes the panel unavailable. The dashboard never writes the switch configuration.
 
 ## Sonos integration
 

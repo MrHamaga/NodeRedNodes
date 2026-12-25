@@ -1,0 +1,16 @@
+.speakerControls{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+.speakerControls section,.speakerConfirm{background:var(--house-card);border:1px solid var(--rule);border-radius:var(--house-edge);padding:12px}
+.speakerControls button{padding:5px 12px;border:1px solid var(--rule);border-radius:var(--house-edge);background:var(--paper);font-weight:600;min-height:44px}
+.speakerControls button:not(:disabled):hover{border-color:var(--ink)}
+.speakerControls button[aria-pressed=true],.speakerControls [data-speaker=yes]{background:var(--ink);color:var(--paper)}
+.speakerLevel,.speakerButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.speakerLevel input{flex:1 1 140px;min-width:0;height:44px;accent-color:var(--house-accent)}
+.speakerLevel output{min-width:2em;font-variant-numeric:tabular-nums}
+.speakerButtons button{flex:1}
+.speakerTrack,.speakerConfirm p{margin:6px 0}
+.speakerStatus:empty{display:none}
+.speakerControls [data-speaker=open]{background:var(--house-card)}
+@media(max-width:440px){
+ .speakerLevel button{flex-basis:100%}
+ .speakerControls button{padding:5px 8px;font-size:15px}
+}
