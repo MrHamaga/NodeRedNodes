@@ -104,3 +104,195 @@ body:has(#birdPanel[open]) {overflow:hidden}
  #birdPanel #birdDock:not(.birdTv) #birdActions button {font-size:14px;padding:3px 7px}
  #birdFeedback {top:8px;max-width:45%;font-size:13px}
 }
+#birdPanel #birdDock #birdCages button.hasMale::after {
+ content:"♂";position:absolute;top:3px;left:3px;background:#102e3de6;color:#abe4ff;
+ border:1px solid #8ccfea;border-radius:50%;font:700 clamp(13px,1.3vw,19px)/1.35 system-ui;width:1.35em
+}
+#birdSinger {
+ position:absolute;transform:translate(-50%,-50%);border:3px solid #ffdc65;box-shadow:0 0 0 2px #151717ac,0 0 15px #ffd75b75;
+ color:transparent;min-width:28px;min-height:28px;border-radius:50%;pointer-events:none
+}
+#birdSinger::before {
+ content:"♪";position:absolute;right:-12px;top:-14px;background:#ffdc65;color:#182426;
+ border-radius:50%;font:800 18px/24px system-ui;width:24px;text-align:center
+}
+#birdPanel #birdDock #birdSong {
+ position:absolute;left:50%;transform:translateX(-50%);top:8px;max-width:60%;padding:6px 12px;
+ color:#ffdf80;background:#101d20e8;font-size:14px;min-height:34px
+}
+#birdDock:not([data-mode=watch]) :is(#birdSinger,#birdSong),
+#birdPanel.planning :is(.birdBar,#birdActions,#birdMotor,#birdMarks,#birdFinder) {display:none!important}
+#birdPlan,#birdPens {position:absolute;inset:0}
+#birdPanel #birdDock #birdPens button {
+ position:absolute;border:1px solid #fbffffba;border-radius:4px;padding:0;min-height:0;
+ background:#081a2266;text-shadow:0 1px 3px #000;font-size:clamp(11px,1.5vw,22px)
+}
+#birdPanel #birdDock #birdPens .hasMale,#birdPanel #birdDock #birdMale[aria-pressed=true] {background:#07587ecc}
+#birdPanel #birdDock #birdPens .chosen {box-shadow:inset 0 0 0 3px #ffdc65;border-color:#ffdc65;color:#ffedab}
+#birdEditBar {
+ position:absolute;bottom:0;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+ gap:7px;padding:8px;background:#0c1a1f;pointer-events:auto
+}
+#birdInstruction {width:100%;text-align:center;font-size:clamp(13px,1.6vw,19px);color:#e2eef0}
+#birdPanel #birdDock #birdApply {background:#a9edcc;color:#102b27}
+#birdPlan[aria-busy=true] {opacity:.65;pointer-events:none}
+@media(max-width:900px){
+ #birdPanel #birdDock #birdActions button {padding:5px 8px}
+ #birdPanel #birdDock #birdEditBar button {font-size:14px;padding:5px 10px;min-height:42px}
+}
+@media(max-width:740px){
+ #birdDock:not(.birdTv) #birdSetup {grid-column:1/3}
+ #birdPanel:not(.inCage) #birdDock #birdSong {top:auto;bottom:78px;font-size:12px}
+}
+@media(max-height:420px) {
+ #birdPanel #birdDock #birdEditBar button {font-size:12px;padding:4px 7px;min-height:36px}
+ #birdEditBar {gap:4px;padding:5px}
+}
+/* Cage management stays in the live view even when controls fade. */
+#birdPanel #birdSetup {
+ position:absolute;top:clamp(12px,2.2vw,34px);right:calc(clamp(12px,2.2vw,34px) + 58px);
+ min-height:48px;padding:0 15px;background:#133e42f5;color:#e3fff6;border:1px solid #a9edcc;
+ font:650 clamp(15px,1.35vw,22px)/1.2 system-ui;touch-action:manipulation
+}
+#birdPanel #birdSetup.upShortcut::before {content:"↑ ";color:#a9edcc}
+#birdPanel #birdSetup:disabled {background:#162425e6;color:#c6d6d4;border-color:#789790}
+#birdPanel #birdSetup:hover,#birdPanel #birdSetup:focus {background:#21625e}
+#birdPanel .birdBar>span {max-width:calc(100% - 150px)}
+#birdPanel #birdMotor {right:calc(var(--edge) + clamp(156px,11vw,190px))}
+@media(max-width:740px) {
+ #birdPanel #birdMotor {top:70px;right:var(--edge)}
+ #birdPanel #birdSetup {padding:0 11px}
+ #birdPanel .birdBar>span {max-width:calc(100% - 130px)}
+}
+@media(max-width:520px) {
+ #birdPanel .birdBar>span {line-height:1.55}
+ #birdPanel #birdClimate {margin-left:0}
+ #birdPanel #birdFinder {top:124px}
+}
+/* Shared cage numbers, editable on touch screens and desktop. */
+#birdNumberLabel {display:flex;align-items:center;gap:6px;color:#d4eeee;font-size:15px;white-space:nowrap}
+#birdPanel #birdNumber {
+ width:5.5em;height:42px;padding:4px 8px;box-sizing:border-box;border:2px solid #a9edcc;border-radius:12px;
+ background:#fff;color:#102b27;font:650 16px system-ui;text-align:center
+}
+#birdNumber:focus {outline:3px solid #ffdc65;outline-offset:1px}
+#birdCageNumber,#birdPanel #birdDock #birdCages button[data-number]::before {
+ position:absolute;top:3px;left:3px;background:#102e3de6;color:#fff;padding:2px 6px;
+ border-radius:6px;font:650 clamp(11px,1.3vw,20px)/1.3 system-ui;pointer-events:none
+}
+#birdPanel #birdDock #birdCages button[data-number]::before {content:attr(data-number)}
+#birdPanel #birdDock #birdCages button[data-number].hasMale::before {content:attr(data-number) " ♂";color:#abe4ff}
+#birdPanel #birdDock #birdCages button[data-number].hasMale::after {display:none}
+#birdCageNumber {top:var(--edge);left:var(--edge);font-size:18px;padding:6px 12px}
+#birdPanel #birdDock #birdPens button {overflow-wrap:anywhere;line-height:1.05}
+/* Keep the singer and cage number readable above the video controls. */
+#birdPanel #birdDock #birdSong {
+ top:calc(var(--edge) + 56px);bottom:auto;max-width:min(90%,420px);
+ font-size:clamp(14px,1.65vw,24px);font-variant-numeric:tabular-nums;line-height:1.25
+}
+@media(max-width:740px) {
+ #birdPanel:not(.inCage) #birdDock #birdSong {
+  top:calc(var(--edge) + 110px);bottom:auto;max-width:94%;width:max-content;font-size:14px
+ }
+ #birdPanel:not(.inCage) #birdDock.browsing #birdSong {top:auto;bottom:78px}
+ #birdPanel #birdDock:not(.browsing):has(#birdSong:not([hidden])) #birdFinder {top:calc(var(--edge) + 152px)}
+}
+@media(max-height:420px) {
+ #birdPanel #birdNumber {height:36px;width:5em}
+ #birdNumberLabel {font-size:13px}
+}
+/* Listening and history stay accessible without expanding the controls. */
+#birdQuick {
+ position:absolute;top:clamp(12px,2.2vw,34px);right:calc(clamp(12px,2.2vw,34px) + 56px);
+ display:flex;align-items:center;gap:7px
+}
+#birdPanel #birdQuick button {
+ position:static;display:flex;align-items:center;justify-content:center;gap:6px;
+ min-height:48px;min-width:48px;padding:0 12px;font:650 clamp(14px,1.3vw,20px)/1.2 system-ui;
+ white-space:nowrap;touch-action:manipulation;background:#122024f2
+}
+#birdPanel #birdQuick #birdSetup {background:#133e42f5}
+#birdPanel #birdQuick #birdSound[aria-pressed=true] {color:#102b27;background:#a9edcc}
+#birdQuick svg {width:23px;height:23px}
+#birdPanel #birdQuick button:hover,#birdPanel #birdQuick button:focus {background:#21625e}
+#birdQuick #birdSound.downShortcut::before {content:"↓"}
+#birdQuick #birdHistory.shortcut::before {content:"↑"}
+#birdQuick button:disabled {opacity:.65}
+#birdPanel #birdMotor {right:calc(var(--edge) + clamp(450px,36vw,610px))}
+#birdPanel #birdSheet.songLog {
+ width:min(440px,100% - 2 * var(--edge));box-sizing:border-box;gap:8px;
+ max-height:calc(100% - 2 * var(--edge));background:#0b1c21fa
+}
+#birdPanel #birdSheet .songRow {text-align:left;padding:11px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 8px}
+#birdPanel #birdSheet .songRow span {font-weight:680;letter-spacing:.01em;color:#cff9e6}
+#birdPanel #birdSheet .songRow small {grid-column:1;font-size:14px;color:#d4e4e6}
+#birdPanel #birdSheet .songRow::after {content:"›";font-size:24px;grid-area:1 / 2 / 3;align-self:center}
+@media(max-width:980px) {
+ #birdPanel #birdMotor {top:calc(var(--edge) + 56px);right:var(--edge)}
+ #birdPanel #birdQuick:not(.tv) #birdSound span {display:none}
+ #birdPanel #birdQuick:not(.tv) #birdSound {padding:0}
+}
+@media(max-width:740px) {
+ #birdPanel #birdQuick #birdHistory span {display:none}
+ #birdPanel #birdQuick #birdHistory {padding:0}
+ #birdPanel .birdBar>span {max-width:calc(100% - 242px)}
+ #birdDock:not(.birdTv) #birdSave {grid-area:3/1}
+ #birdPanel #birdDock #birdActions #birdHide {grid-area:2/2/4/3;align-self:center}
+}
+@media(max-width:520px) {
+ #birdPanel .birdBar>span {font-size:14px}
+ #birdPanel .birdBar b {display:none}
+ #birdPanel #birdClimate {position:absolute;top:74px;left:12px}
+ #birdPanel #birdQuick {gap:4px}
+ #birdPanel #birdQuick #birdSetup {padding:0 9px}
+ #birdPanel #birdSheet.songLog {padding:15px}
+}
+@media(min-width:380px) and (max-width:740px) {
+ #birdPanel #birdQuick #birdHistory span {display:inline}
+ #birdPanel #birdQuick #birdHistory {padding:0 10px}
+ #birdPanel #birdQuick #birdHistory svg {display:none}
+ #birdPanel .birdBar>span {max-width:calc(100% - 306px)}
+}
+/* Video only. Keep the stream, analysis and local framing running. */
+#birdPanel.videoOnly > :not(video,#birdDock.singerCue),
+#birdPanel.videoOnly #birdDock > :not(#birdSinger,#birdCue) {display:none!important}
+#birdCue {display:none}
+#birdPanel.videoOnly #birdDock.singerCue #birdCue {
+ display:block;position:absolute;top:var(--edge);left:50%;transform:translateX(-50%);
+ padding:6px 15px;border-radius:22px;background:#101d20ed;color:#ffdc65;
+ font:700 clamp(17px,2vw,30px)/1.25 system-ui;font-variant-numeric:tabular-nums;
+ pointer-events:none;white-space:nowrap
+}
+#birdPanel.videoOnly video {cursor:none}
+#birdPanel #birdQuick #birdClean {padding:0}
+#birdQuick:not(.tv) #birdClean span,#birdQuick.tv #birdClean svg {display:none}
+#birdPanel #birdQuick.tv #birdClean {padding:0 12px}
+#birdQuick.tv #birdClean::before {content:"OK ↓"}
+#birdQuick.tv #birdClean.shortcut::before {content:"↓"}
+#birdPanel #birdDock.birdTv #birdPrimary {
+ position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);
+ width:max-content;background:#133e42f5;font-size:clamp(16px,1.65vw,24px)
+}
+#birdPanel #birdDock.birdTv #birdSong {max-width:90%;width:max-content;top:auto;bottom:var(--edge)}
+#birdPanel #birdDock.birdTv:has(#birdSong:not([hidden])) #birdHint {display:none}
+@media(max-width:570px){
+ #birdPanel #birdQuick:not(.tv) #birdHistory span {display:none}
+ #birdPanel #birdQuick:not(.tv) #birdHistory svg {display:block}
+ #birdPanel #birdQuick:not(.tv) #birdHistory {padding:0}
+ #birdPanel .birdBar>span {max-width:calc(100% - 304px)}
+}
+@media(max-width:370px){
+ #birdPanel .birdBar>span {font-size:0!important}
+}
+@media(max-width:1040px){
+ #birdPanel #birdQuick.tv #birdHistory svg {display:none}
+ #birdPanel #birdQuick.tv #birdHistory span {display:inline}
+ #birdPanel #birdQuick.tv button {padding:0 9px}
+}
+@media(max-width:880px){
+ #birdPanel #birdQuick.tv #birdHistory svg {display:block}
+ #birdPanel #birdQuick.tv #birdHistory span,#birdPanel #birdQuick.tv #birdSound span {display:none}
+}
+@media(min-width:981px){
+ #birdPanel #birdDock.birdTv #birdMotor {top:calc(var(--edge) + 56px);right:var(--edge)}
+}

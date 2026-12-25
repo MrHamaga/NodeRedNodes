@@ -49,10 +49,12 @@ function stream(file){
   });
   await page.context().route('**/*',async r=>{
    const u=new URL(r.request().url()),p=u.pathname;
+   if(u.origin===origin&&p===base+'history')return r.fulfill({json:{rows:[],recorded:false}});
    if(u.origin!==origin||r.request().method()!=='GET'||p.endsWith('/control')){
     blocked.push(p);return r.abort()
    }
    if(p==='/familie')return r.fulfill(deployed?await stream(null):{contentType:'text/html',headers:{'Content-Security-Policy':policy},body:html});
+   if(p===base+'cages')return r.fulfill(deployed?await stream('cages'):{json:{revision:0,layout:[]}});
    if(p.startsWith(base+'detector/')){
     if(deployed)return r.fulfill(await stream(p.slice(base.length)));
     const res=await fetch('http://127.0.0.1:'+server.address().port+p);
@@ -109,6 +111,38 @@ function stream(file){
   const samples=await page.evaluate(()=>window.samples);
   console.log('Live samples',samples.length-1,'with birds',samples.filter(s=>s.birds>0).length,'max birds',Math.max(...samples.map(s=>s.birds||0)));
   assert(samples.length>=3&&!samples.some(s=>s.error));
+  const total=await page.locator('#birdCages button').count();
+  console.log('Visible cage openings',total);
+  if(total){
+   assert(await page.locator('#birdSetup').isVisible());
+   await page.locator('#birdSetup').click();
+   await page.locator('#birdPlan').waitFor({timeout:5000});
+   await page.locator('#birdMale').click();
+   await page.locator('#birdCancel').click();
+   assert(await page.locator('#birdPlan').isHidden());
+   console.log('PASS live cage editor, local toggle and cancel')
+  }
+  if(process.env.BIRDCAM_ANALYSER==='1'){
+   // Exercise the real muted HLS path without saving a plan or assigning a
+   // sex to any bird. Only count available spectra. Discard all media.
+   const frames=await page.evaluate(async()=>{
+    const video=document.querySelector('#birdPanel video');
+    let frames=0;
+    const tone=canaryTone;
+    window.canaryTone=(bins,hz)=>{
+     if(bins.some(Number.isFinite))frames++;
+     return tone(bins,hz)
+    };
+    const monitor=canaryMonitor(video,()=>[],()=>{});
+    try{
+     monitor.start();
+     await new Promise(resolve=>setTimeout(resolve,3000))
+    }finally{monitor.stop();window.canaryTone=tone}
+    return frames
+   });
+   console.log('Muted camera audio samples',frames);
+   assert(frames>5)
+  }
   assert(await page.locator('#birdPanel video').evaluate(v=>v.muted&&!v.paused));
   // Optional positive control after the unmodified live test. Replace only the
   // detector's input in this test with a pair of moving reference photos.

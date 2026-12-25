@@ -5,7 +5,7 @@
     "build": "node build.cjs",
     "build:detector": "node birdcam/detector.cjs",
     "test": "node test/flow.cjs && node test/lights.cjs && node test/device-backend.cjs && node test/sonos.cjs && node test/weekly.cjs && node test/garden-detection.cjs",
-    "test:ui": "node build.cjs && node tv/test/garden.cjs && node test/smarthome.cjs && node test/devices.cjs && node test/speaker.cjs && node test/detail.cjs && node test/dual-climate.cjs && node test/birdcam.cjs && node test/birdcam-controls.cjs && node test/lights-ui.cjs && node test/home.cjs && node test/slideshow.cjs && node test/music.cjs && node test/volume.cjs && node test/lyrics.cjs && node test/wheel.cjs && node test/recipes.cjs && node test/weekly.cjs --ui"
+    "test:ui": "node build.cjs && node tv/test/garden.cjs && node test/smarthome.cjs && node test/devices.cjs && node test/speaker.cjs && node test/detail.cjs && node test/dual-climate.cjs && node test/birdcam.cjs && node test/birdcam-controls.cjs && node test/canary.cjs && node test/lights-ui.cjs && node test/home.cjs && node test/slideshow.cjs && node test/music.cjs && node test/volume.cjs && node test/lyrics.cjs && node test/wheel.cjs && node test/recipes.cjs && node test/weekly.cjs --ui"
   },
   "engines": {
     "node": ">=20"

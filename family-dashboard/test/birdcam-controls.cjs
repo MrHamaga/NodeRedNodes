@@ -57,7 +57,8 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   await click('#birdOpen');await page.locator('#birdPad').waitFor();
   for(const [width,height] of [[320,568],[360,780],[390,844],[412,820],[640,360],[741,520],[800,480],[1280,720]]){
    await page.setViewportSize({width,height});
-   const issues=await page.evaluate(()=>[...document.querySelectorAll('#birdDock button')].filter(b=>{
+   assert(await page.locator('#birdSetup').isVisible());
+   const issues=await page.evaluate(()=>[...document.querySelectorAll('#birdDock button,#birdQuick button,.birdBar button')].filter(b=>{
     const r=b.getBoundingClientRect();
     return r.width&&(r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.top<0||b.scrollWidth>b.clientWidth+1||
      !b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))
@@ -65,7 +66,12 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
    if(issues.length)errors.push([width,issues])
   }
   await page.setViewportSize({width:360,height:720});
-  await click('#birdHide');await click('#birdReveal');
+  await page.waitForTimeout(5300);
+  assert(await page.locator('#birdClean').isVisible(),'Phone controls stay available');
+  await click('#birdHide');
+  assert(await page.locator('#birdSetup').isVisible());
+  assert(await page.locator('#birdSound').isVisible());
+  await click('#birdReveal');
   const muted=()=>page.locator('#birdPanel video').evaluate(v=>v.muted);
   assert.equal(await muted(),true);
   await click('#birdSound');assert.equal(await muted(),false);
@@ -100,6 +106,26 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   assert.equal(queued,false);
   assert(await page.locator('#wakeHub').isHidden());
   assert(await muted());
+  const pictureOnly=page.locator('#birdPanel.videoOnly');
+  await pictureOnly.waitFor({timeout:6500});
+  assert.equal(await page.locator('#birdPanel > :visible:not(video)').count(),0);
+  assert.equal(await page.evaluate(()=>familieTv.key('Down')),true);
+  assert(await muted());
+  assert(await page.locator('#birdHint').isVisible());
+  await page.waitForTimeout(3000);
+  await key('Left');
+  const view=await offset();
+  await page.waitForTimeout(2350);
+  assert(await page.locator('#birdQuick').isVisible(),'Remote use restarts the timer');
+  await pictureOnly.waitFor();
+  await key('Back');
+  assert.equal(await offset(),view);
+  assert(await page.locator('#birdQuick').isVisible());
+  await key('Back','OK');
+  await page.waitForTimeout(5250);
+  assert(await page.locator('#birdActions').isVisible(),'Toolbar stays open');
+  await key('Back');
+  console.log('PASS TV idle hide, first-key wake, navigation reset, toolbar and touch visibility');
   await key('Left','Right','Right');
   assert(await offset()<0);
   assert.equal(commands.filter(c=>c.action==='Left'||c.action==='Right').length,0);
@@ -154,7 +180,7 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   await key('Right');assert(await offset()<0);
   const frozen=await offset();
   await birds(.71,.25);assert.equal(await offset(),frozen);
-  await key('OK');await birds(.25,.68);
+  await key('OK','OK');await birds(.25,.68);
   assert(await offset()>frozen);
   await key('Down');assert.equal(await page.locator('#birdScale button:nth-child(2)').innerText(),'3,5×');
   await birds(.25);await birds(.25);
@@ -165,6 +191,7 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   const beforeCages=commands.length;
   await birds(.16,.18,.66);
   assert.equal(await page.locator('#birdCages button').count(),0);
+  assert(await page.locator('#birdSetup.upShortcut').isVisible());
   await birds(.16,.18,.66);
   assert.equal(await page.locator('#birdCages .occupied').count(),2);
   const crop=()=>page.locator('#birdPanel video').evaluate(v=>v.style.clipPath);
@@ -172,10 +199,17 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   assert(first&&await offset()>0);
   assert(await page.locator('#birdMarks').isHidden());
   assert(await page.locator('#birdPanel .birdBar').isHidden());
+  assert(await page.locator('#birdSound').isVisible());
+  assert(await page.locator('#birdSetup').isVisible());
+  assert.equal(await page.locator('#birdSetup.upShortcut').count(),0);
   await key('Right');assert((await crop())!==first&&await offset()<0);
   await key('Left');assert.equal(await crop(),first);
-  await key('OK');assert.equal(await crop(),'');
-  await key('OK');assert.equal(await crop(),first);
+  await key('OK','Down');
+  assert.equal(await page.locator('#birdPanel > :visible:not(video)').count(),0);
+  await key('Back');assert.equal(await crop(),first);
+  assert.equal(await page.locator('#birdCageNumber').innerText(),'Bur 1');
+  await key('OK','OK');assert.equal(await crop(),'');
+  await key('OK','OK');assert.equal(await crop(),first);
   await birds(.22,.66);await birds();await birds();await birds();
   assert.equal(await crop(),first);
   // One inconsistent result must not interrupt a selected view. A
@@ -190,6 +224,12 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   await page.setViewportSize({width:390,height:844});
   await click('#birdCages [aria-label="Bur 2"]');
   assert(await crop());
+  const second=await crop();
+  await click('#birdClean');
+  assert.equal(await page.locator('#birdPanel > :visible:not(video)').count(),0);
+  await page.locator('#birdPanel video').tap();
+  assert.equal(await crop(),second);
+  assert(await page.locator('#birdClean').isVisible());
   assert(await page.locator('#birdActions').isHidden());
   await click('#birdBrowse button:nth-child(2)');
   assert.equal(await crop(),'');
@@ -200,6 +240,7 @@ for(const extra of [{origin:undefined},{origin:'https://other.invalid'},{'x-fami
   await birds();await birds();await birds();await birds();
   assert.equal(await page.locator('#birdCages button').count(),0);
   assert(await page.locator('#birdPad').isVisible());
+  assert(await page.locator('#birdSetup').isVisible());
   assert.equal(commands.length,beforeCages);
   await click('#birdPanel .birdBar button');
   await page.waitForFunction(()=>window.detector.stopped);
