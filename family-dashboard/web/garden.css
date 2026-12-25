@@ -3,12 +3,6 @@
  #houseCards.withGarden .houseCard:nth-child(2):last-child{grid-column:span 3}}
 @media(max-width:740px){#houseCards.withGarden .houseCard{grid-column:span 1}}
 @media(max-width:380px){#houseCards.withGarden :is(.bird,.garden) .houseLabel svg{display:none}}
-#gardenOpen{
- background:radial-gradient(circle at 85% 50%,#f6df9f 0 7%,transparent 7.5%),
- linear-gradient(155deg,transparent 58%,#204c43 58.5%),linear-gradient(20deg,#16383a 38%,transparent 38.5%),linear-gradient(#142939,#497777);
- color:#fff;border:0
-}
-#gardenOpen small,#gardenOpen svg{color:#fff}
 #gardenPanel[open]{
  position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;
  height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#040c10;color:#f6faf8;

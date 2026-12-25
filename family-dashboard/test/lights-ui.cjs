@@ -52,6 +52,9 @@ const pw=require(process.env.PW_MODULE||'playwright');
    await page.evaluate(()=>{document.documentElement.dataset.layout='gray';document.documentElement.dataset.theme='jul'});
    await tap('#lightsOpen');await page.waitForSelector('[data-light=on]:enabled');
    assert.equal(await read('#lightLevel'),'65 %');
+   if(width===1024)await require('./card-themes.cjs')(page,{
+    '#lightBox':'paper','.lightScenes button':'card-surface','.lightRooms [aria-pressed=true]':'card-action'
+   });
    assert.equal(await page.getAttribute('[data-room=both]','aria-pressed'),'true');
    assert.match(await read('#lightCount'),/Spisestue · 2 af 7.*\nStue · 2 af 3/);
    assert.equal(await page.locator('#lightColours button:visible').count(),7);

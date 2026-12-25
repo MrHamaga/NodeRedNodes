@@ -27,8 +27,13 @@
   --line:#394456;
   --low:#c5cfdf;
 }
-/* Keep the dark ink in the existing light form fields and dialogs. */
-[data-theme=sund][data-night] :is(#home,#plan) {
+/* Scope the night palette to views whose controls also support dark surfaces. */
+[data-theme=sund][data-night] :is(#home,#plan,#houseSheet,#lightBox) {
+  --card-surface:#303d52;
+  --card-action:var(--mark);
+  --card-on-action:var(--charcoal);
+  --card-button:var(--tile);
+  --card-button-ink:var(--ink);
   --ink:#f3f1e9;
   --dim:#c3cada;
   --paper:#222b3b;

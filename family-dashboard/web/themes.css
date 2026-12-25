@@ -1,3 +1,24 @@
+/* Shared card surfaces and controls. Keep the selected text and fill paired. */
+:root {
+  --card-surface:var(--white,#fff);
+  --card-radius:6px;
+  --card-action:var(--charcoal,var(--navy));
+  --card-on-action:white;
+  --card-button:var(--silver,#ddd);
+  --card-button-ink:var(--ink);
+}
+[data-theme=blue] { --card-radius:2px }
+[data-theme=jul] { --card-action:var(--wine) }
+[data-theme=sund] { --card-radius:13px; --card-action:#1f6777 }
+[data-layout=winamp] {
+  --card-surface:var(--mint);
+  --card-radius:var(--key-radius);
+  --card-action:var(--gold);
+  --card-on-action:var(--keys-text);
+  --card-button:var(--key);
+  --card-button-ink:var(--keys-text);
+}
+
 /* Appearance settings and seasonal details shared across themes. */
 .missingCook { width:20px; height:20px; color:#ffda8b; pointer-events:none }
 #week svg { margin:0 }

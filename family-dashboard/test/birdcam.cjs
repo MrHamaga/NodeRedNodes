@@ -109,6 +109,11 @@ for(const extra of [{tls:false},{method:'POST'},{headers:{...headers,origin:'htt
   }
   await page.locator('#smartOpen').tap();
   await page.locator('#birdOpen:has-text("Intet billede")').waitFor();
+  await require('./card-themes.cjs')(page,{'#birdOpen':'card-surface','#gardenOpen':'card-surface'});
+  // A live preview keeps the video behind readable themed labels.
+  await page.locator('#birdOpen').evaluate(b=>b.classList.add('playing'));
+  await require('./card-themes.cjs')(page,{'#birdOpen .houseLabel':'card-surface','#birdOpen strong':'card-surface'});
+  await page.locator('#birdOpen').evaluate(b=>b.classList.remove('playing'));
   await page.locator('#birdOpen').tap();
   const retry=page.locator('#birdPanel .birdNote button');
   await retry.waitFor();

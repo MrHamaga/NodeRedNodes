@@ -20,38 +20,38 @@
 #lights {z-index:10}
 #lightBox {
  width:min(738px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;
- padding:14px 20px;border-radius:22px;background:#faf9f3;color:#193e40;
- box-shadow:0 18px 70px #051e235e;font:16px/1.3 "Segoe UI",Roboto,Arial,sans-serif;
+ padding:14px 20px;border-radius:calc(var(--card-radius) + 6px);background:var(--paper);color:var(--ink);
+ box-shadow:0 18px 70px #051e235e;font-size:16px;line-height:1.3;
 }
-#lightBox button {min-height:48px;border-radius:14px;font-weight:650}
+#lightBox button {min-height:48px;border-radius:var(--card-radius);font-weight:650}
 #lightBox button:hover:enabled {filter:brightness(.94)}
 #lightBox button:active:enabled {filter:brightness(.84)}
 #lightBox h1 {font-size:26px;letter-spacing:-.03em}
 #lightBox .bar {justify-content:space-between;min-height:0;margin:0 0 8px;padding:0}
-#lightsClose {width:48px;background:#e6ebe7;font-size:26px}
+#lightsClose {width:48px;font-size:26px}
 .lightRooms,.lightActions,.lightScenes {display:grid;gap:7px}
-.lightRooms {grid-template-columns:repeat(3,1fr);background:#e6ebe7;border-radius:17px;padding:4px}
-.lightRooms [aria-pressed=true] {background:#174d4c;color:white}
+.lightRooms {grid-template-columns:repeat(3,1fr);background:var(--card-surface);border-radius:var(--card-radius);padding:4px}
+.lightRooms [aria-pressed=true] {background:var(--card-action);color:var(--card-on-action)}
 .lightActions {grid-template-columns:1.55fr 1fr 1fr 1.2fr}
-.lightActions button {background:#e3ebe6}
+#lightsClose,.lightActions button {background:var(--card-button);color:var(--card-button-ink);box-shadow:var(--edge,none)}
 #lightBox .lightActions button {min-height:60px}
 .lightActions [data-light=on] {background:#ffcf77;color:#413115}
-.lightActions [data-light=off] {background:#34474a;color:white}
+.lightActions [data-light=off] {background:var(--card-surface);color:var(--ink);border:1px solid var(--rule)}
 #lightBox :is([data-light=down],[data-light=up]) {font-size:28px;font-weight:500}
 #lightNow,.lightScenes span {display:block;font-size:13px;font-weight:500}
 .lightReading {display:flex;align-items:center;gap:16px;margin:12px 0}
 #lightLevel {font-weight:700;font-size:22px;letter-spacing:-.03em;min-width:68px}
-.lightTrack {flex:1;height:10px;background:#e3e6e1;border-radius:10px;overflow:hidden}
-#lightBar {display:block;height:100%;background:#dfa436}
-#lightCount {font-size:14px;color:#496363;white-space:pre-line}
+.lightTrack {flex:1;height:10px;background:var(--rule);border-radius:10px;overflow:hidden}
+#lightBar {display:block;height:100%;background:var(--card-action)}
+#lightCount {font-size:14px;color:var(--dim);white-space:pre-line}
 #lightBox h2 {font-size:16px;margin:14px 0 7px}
 .lightScenes {grid-template-columns:repeat(5,1fr)}
-.lightScenes button {padding:6px 0;background:#fff;border:1px solid #d5dfd9}
+.lightScenes button {padding:6px 0;background:var(--card-surface);border:1px solid var(--rule)}
 .lightScenes button:before {content:"";display:block;width:20px;height:20px;margin:0 auto 3px;border-radius:50%;
  background:radial-gradient(circle at 35% 30%,#fff,var(--glow) 68%);box-shadow:inset 0 0 0 1px #0001}
-.lightScenes .scheduled {border-color:#b68932;background:#fff3d8}
-.lightScenes span {margin-top:3px;color:#506262}
-.lightNotes {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;color:#785019;margin-top:8px;min-height:19px}
+.lightScenes .scheduled {border-color:var(--card-action);box-shadow:inset 0 -3px var(--card-action)}
+.lightScenes span {margin-top:3px;color:var(--dim)}
+.lightNotes {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--card-action);margin-top:8px;min-height:19px}
 #lightMessage {font-weight:600}
 #lights[aria-busy=true] #lightBox button:not(#lightsClose) {cursor:wait}
 @media(max-width:560px){
@@ -66,14 +66,14 @@
 .colourGrid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .colourGrid button {
  display:flex;flex-direction:column;justify-content:center;align-items:center;
- background:#fff;border:1px solid #d5dfd9;font-size:clamp(13px,1.9vw,15px);gap:6px;padding:9px 0
+ background:var(--card-surface);border:1px solid var(--rule);font-size:clamp(13px,1.9vw,15px);gap:6px;padding:9px 0
 }
 .colourGrid button:before {
  content:"";width:42px;height:26px;
  background:radial-gradient(circle at 29px,var(--b) 11px,#0002 11.6px,transparent 12.5px),
   radial-gradient(circle at 13px,var(--a) 12px,#0002 12.5px,transparent 13px)
 }
-#lightBox .colourGrid [aria-pressed=true] {border-color:#174d4c;box-shadow:inset 0 0 0 1px #174d4c;background:#e6f3eb}
+#lightBox .colourGrid [aria-pressed=true] {border-color:var(--card-action);box-shadow:inset 0 0 0 1px var(--card-action);background:var(--card-button);color:var(--card-button-ink)}
 @media(max-width:680px){
  #lightBox {padding:10px}
  #lightBox h2 {margin:10px 0 5px}
