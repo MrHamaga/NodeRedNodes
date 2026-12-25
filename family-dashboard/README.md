@@ -183,13 +183,27 @@ To check a trusted home stream, set `BIRDCAM_ORIGIN` to the HTTPS origin and `BI
 
 **Gem position** saves the current camera direction and zoom in one of eight numbered places. A name is optional. **Positioner** lets you recall, replace or delete a saved view. The camera moves for everyone. Digital zoom (1× to 4×) only affects the display where it is selected or recalled. Wait for the delayed live picture to catch up before saving. Dashboard views are shared in the Pi's private `~/.config/familie-birdcam/positions.json` and do not change Tapo app presets.
 
-Install `birdcam/control.py` next to `proxy.js` with Python 3 available at `/usr/bin/python3`. The proxy handles same-origin JSON POSTs at `/familie/birdcam/control` with the dashboard header. The local C210 profile uses ONVIF on port 2020 and the camera account below. The helper reads the current position and sends bounded absolute moves. The proxy serializes commands, rejects stale position edits and imposes a short pause between movements. No extra network listener is needed.
+Copy [camera.example.json](birdcam/camera.example.json) to `camera.json` in the private relay directory. Set `IP` to the reserved IPv4 address and `MAC` to the colon-separated hardware address. These are the only required fields. Existing two-field files keep the Tapo C210 defaults.
+
+| Optional camera setting | Default | Use |
+| --- | --- | --- |
+| `rtspPort`, `rtspPath` | `554`, `/stream1` | H.264 stream path, optionally with a query string. Omit the host and credentials. |
+| `audioEnabled` | `true` | Set to `false` to exclude audio for every viewer when the relay next starts. |
+| `onvifPort`, `onvifPath` | `2020`, `/onvif/ptz_service` | HTTP endpoint for ONVIF GetStatus and AbsoluteMove on the same camera. |
+| `profileToken` | `profile_1` | ONVIF media profile token. |
+| `panStep`, `tiltStep` | `0.036`, `0.08` | Signed increments for Left and Up. Reverse the sign to invert an axis. Use a nonzero magnitude up to 1. Coordinates stay within −1 to 1. |
+
+Set `birdcamHttpsPort` in `site.local.json` to match the dashboard's HTTPS listener (default `8444`). This updates the page's content security policy at build time. Configure the listener and proxy host separately. Use integer ports from 1 to 65535. Keep camera credentials, addresses and saved positions out of the site configuration.
+
+From `birdcam/`, run `go test .` and `python3 -B test_control.py` to check the configuration without connecting to a camera.
+
+Install `birdcam/control.py` next to `proxy.js` with Python 3 available at `/usr/bin/python3`. The proxy handles same-origin JSON POSTs at `/familie/birdcam/control` with the dashboard header. The helper reads the current position and sends bounded absolute moves. The proxy serializes commands, rejects stale position edits and imposes a short pause between movements. No extra network listener is needed.
 
 The local HTTPS listener routes GET requests under `/familie/birdcam/` to `birdcam/proxy.js` before handing other requests to Node-RED. Pass the private relay directory, exact HTTPS host including port and an anchored home-subnet pattern to its factory. Call the returned handler with the request, response and the listener's TLS flag. All devices on that subnet can view the feed over the HTTPS dashboard without a separate sign-in. Keep the camera and dashboard private. The camera-to-Pi RTSP connection runs on the trusted LAN. The browser only receives HTTPS video and the local player. The HTTP display has no camera button or stream access.
 
 Build the relay from `birdcam/` with the Go version in go.mod. For a Pi 3 with 32-bit Linux use `CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -o relay .`. Keep the executable outside Git. Stage it in a private directory (0700) alongside `audio.py`, `proxy.js`, `camera.json` with the camera's reserved IPv4 address and MAC in fields `IP` and `MAC`, and `player.js` from the pinned hls.js distribution (dist/hls.min.js with its license). The full player supports separate audio playlists. The proxy must run as the owner. An IP or MAC change requires updating the private mapping. The relay checks Linux's ARP table before sending camera credentials.
 
-Use the local Tapo Camera Account. Provision `~/.config/familie-birdcam/account.json` on the Pi via a masked prompt over verified SSH (fields `username` and `password`, directory 0700, file 0600). Keep credentials out of URLs, deployment bundles, logs and flow exports. The relay reads this file on demand, serves HLS over a private Unix socket, and exits after 18 seconds without requests. It keeps recent video and audio segments in memory only. The Pi's GStreamer 1.0 pipeline uses audioparse, mulawdec or alawdec, audioresample and voaacenc to convert mono 8 kHz G.711 to 16 kHz AAC-LC.
+Use the local camera account (on Tapo, the Camera Account). Provision `~/.config/familie-birdcam/account.json` on the Pi via a masked prompt over verified SSH (fields `username` and `password`, directory 0700, file 0600). Keep credentials out of URLs, deployment bundles, logs and flow exports. The relay reads this file on demand, serves HLS over a private Unix socket, and exits after 18 seconds without requests. It keeps recent video and audio segments in memory only. The Pi's GStreamer 1.0 pipeline uses audioparse, mulawdec or alawdec, audioresample and voaacenc to convert mono 8 kHz G.711 to 16 kHz AAC-LC.
 
 ## Sonos integration
 

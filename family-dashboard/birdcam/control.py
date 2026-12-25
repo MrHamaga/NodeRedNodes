@@ -3,8 +3,10 @@ import base64
 import datetime
 import hashlib
 import http.client
+import ipaddress
 import json
 import os
+import re
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
@@ -15,8 +17,6 @@ VIEWS = os.path.join(DIRECTORY, 'positions.json')
 PTZ = 'http://www.onvif.org/ver20/ptz/wsdl'
 SCHEMA = 'http://www.onvif.org/ver10/schema'
 WSS = 'http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-'
-# On this Birdcam, increasing ONVIF pan moves the view to the left.
-STEPS = {'Left': (.036, 0), 'Right': (-.036, 0), 'Up': (0, .08), 'Down': (0, -.08)}
 
 
 def read(path):
@@ -24,13 +24,33 @@ def read(path):
         return json.load(f)
 
 
+def camera_settings(settings):
+    cam = dict(onvifPort=2020, onvifPath='/onvif/ptz_service',
+               profileToken='profile_1', panStep=.036, tiltStep=.08)
+    cam.update(settings)
+    if str(ipaddress.IPv4Address(cam['IP'])) != cam['IP'] or not re.fullmatch(
+            r'(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}', cam['MAC']):
+        raise ValueError('Invalid camera address')
+    if type(cam['onvifPort']) is not int or not 1 <= cam['onvifPort'] <= 65535:
+        raise ValueError('Invalid ONVIF port')
+    if not re.fullmatch(r'/(?!/)[A-Za-z0-9._~/%-]*', cam['onvifPath']):
+        raise ValueError('Invalid ONVIF path')
+    token = cam['profileToken']
+    if not isinstance(token, str) or not token.strip() or not token.isprintable():
+        raise ValueError('Invalid ONVIF profile')
+    for step in (cam['panStep'], cam['tiltStep']):
+        if type(step) not in (int, float) or not 0 < abs(step) <= 1:
+            raise ValueError('Invalid camera step')
+    return cam
+
+
 def b64(value):
     return base64.b64encode(value).decode('ascii')
 
 
-def envelope(operation, body, account):
+def envelope(operation, body, account, profile):
     nonce = os.urandom(18)
-    created = datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%M:%SZ')
+    created = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     # ONVIF UsernameToken PasswordDigest, never send a plaintext password.
     digest = b64(hashlib.sha1(nonce + created.encode() + account['password'].encode()).digest())
     return ("""<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope"
@@ -41,24 +61,23 @@ def envelope(operation, body, account):
         <w:Password Type="{wss}username-token-profile-1.0#PasswordDigest">{digest}</w:Password>
         <w:Nonce EncodingType="{wss}soap-message-security-1.0#Base64Binary">{nonce}</w:Nonce>
         <u:Created>{created}</u:Created></w:UsernameToken></w:Security></s:Header>
-        <s:Body><t:{op}><t:ProfileToken>profile_1</t:ProfileToken>{body}</t:{op}></s:Body>
+        <s:Body><t:{op}><t:ProfileToken>{profile}</t:ProfileToken>{body}</t:{op}></s:Body>
         </s:Envelope>""".format(wss=WSS, ptz=PTZ, schema=SCHEMA, op=operation, body=body,
-                               username=escape(account['username']), nonce=b64(nonce),
+                               profile=escape(profile), username=escape(account['username']), nonce=b64(nonce),
                                digest=digest, created=created)).encode('utf-8')
 
 
-def call(operation, body=''):
-    cam = read('camera.json')
-    conn = http.client.HTTPConnection(cam['IP'], 2020, timeout=2)
+def call(cam, operation, body=''):
+    conn = http.client.HTTPConnection(cam['IP'], cam['onvifPort'], timeout=2)
     try:
         conn.connect()
         with open('/proc/net/arp') as arp:
             if not any(len(r) == 6 and r[0] == cam['IP'] and r[3].lower() == cam['MAC'].lower()
                        for r in (line.split() for line in arp)):
                 raise ValueError('Camera identity changed')
-        payload = envelope(operation, body, read(os.path.join(DIRECTORY, 'account.json')))
+        payload = envelope(operation, body, read(os.path.join(DIRECTORY, 'account.json')), cam['profileToken'])
         typ = 'application/soap+xml; charset=utf-8; action="{}/{}"'.format(PTZ, operation)
-        conn.request('POST', '/onvif/ptz_service', payload, {'Content-Type': typ})
+        conn.request('POST', cam['onvifPath'], payload, {'Content-Type': typ})
         res = conn.getresponse()
         if res.status != 200:
             raise ValueError('Camera unavailable')
@@ -70,18 +89,18 @@ def call(operation, body=''):
         conn.close()
 
 
-def position():
-    pt = call('GetStatus').find('.//{%s}Position/{%s}PanTilt' % (SCHEMA, SCHEMA))
+def position(cam):
+    pt = call(cam, 'GetStatus').find('.//{%s}Position/{%s}PanTilt' % (SCHEMA, SCHEMA))
     xy = [float(pt.get(k)) for k in ('x', 'y')]
     if not all(-1 <= v <= 1 for v in xy):
         raise ValueError('Invalid position')
     return xy
 
 
-def move(x, y):
+def move(cam, x, y):
     if not (-1 <= x <= 1 and -1 <= y <= 1):
         raise ValueError('Invalid coordinates')
-    call('AbsoluteMove', '<t:Position><tt:PanTilt x="{}" y="{}"/></t:Position>'.format(x, y))
+    call(cam, 'AbsoluteMove', '<t:Position><tt:PanTilt x="{}" y="{}"/></t:Position>'.format(x, y))
 
 
 def save(data):
@@ -94,13 +113,16 @@ def save(data):
 
 def control(req):
     action = req['action']
-    if action in STEPS:
-        dx, dy = STEPS[action]
-        start = position()
+    if action not in ('list', 'delete'):
+        cam = camera_settings(read('camera.json'))
+    if action in ('Left', 'Right', 'Up', 'Down'):
+        pan, tilt = cam['panStep'], cam['tiltStep']
+        dx, dy = {'Left': (pan, 0), 'Right': (-pan, 0), 'Up': (0, tilt), 'Down': (0, -tilt)}[action]
+        start = position(cam)
         end = [max(-1, min(1, v + step)) for v, step in zip(start, (dx, dy))]
         if end == start:
             return {'limit': True}
-        move(*end)
+        move(cam, *end)
         return {'moved': True}
 
     state = read(VIEWS) if os.path.exists(VIEWS) else {'revision': 0, 'views': {}}
@@ -113,7 +135,7 @@ def control(req):
             raise ValueError('Invalid slot')
         if action == 'recall':
             view = views[slot]
-            move(*view['xy'])
+            move(cam, *view['xy'])
             return {'zoom': view['zoom']}
         if action == 'delete':
             del views[slot]
@@ -121,7 +143,7 @@ def control(req):
             name = req['name'].strip() or 'Position ' + slot
             if len(name) > 24 or not name.isprintable() or req['zoom'] not in (1, 1.5, 2, 2.5, 3, 3.5, 4):
                 raise ValueError('Invalid view')
-            views[slot] = {'name': name, 'zoom': req['zoom'], 'xy': position()}
+            views[slot] = {'name': name, 'zoom': req['zoom'], 'xy': position(cam)}
         else:
             raise ValueError('Invalid action')
         state['revision'] += 1

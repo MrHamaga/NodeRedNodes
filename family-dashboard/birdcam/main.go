@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -26,12 +27,43 @@ import (
 	"github.com/pion/rtp"
 )
 
-type camera struct{ IP, MAC string }
+type camera struct {
+	IP, MAC      string
+	RTSPPort     int    `json:"rtspPort"`
+	RTSPPath     string `json:"rtspPath"`
+	AudioEnabled bool   `json:"audioEnabled"`
+}
+
+func (cam camera) address() string {
+	return net.JoinHostPort(cam.IP, strconv.Itoa(cam.RTSPPort))
+}
+
+func parseCamera(data []byte) (camera, *base.URL, error) {
+	cam := camera{RTSPPort: 554, RTSPPath: "/stream1", AudioEnabled: true}
+	if err := json.Unmarshal(data, &cam); err != nil {
+		return cam, nil, err
+	}
+	ip := net.ParseIP(cam.IP)
+	mac, err := net.ParseMAC(cam.MAC)
+	if ip.To4() == nil || ip.String() != cam.IP || err != nil || len(mac) != 6 || !strings.EqualFold(mac.String(), cam.MAC) {
+		return cam, nil, errors.New("invalid camera address")
+	}
+	if cam.RTSPPort < 1 || cam.RTSPPort > 65535 {
+		return cam, nil, errors.New("invalid RTSP port")
+	}
+	// Only the path and query may vary. The dial guard uses the same host and port.
+	u, err := url.ParseRequestURI(cam.RTSPPath)
+	if err != nil || !strings.HasPrefix(cam.RTSPPath, "/") || strings.HasPrefix(u.Path, "//") || strings.ContainsAny(cam.RTSPPath, " #\\") {
+		return cam, nil, errors.New("invalid RTSP path")
+	}
+	u.Scheme, u.Host = "rtsp", cam.address()
+	return cam, (*base.URL)(u), nil
+}
 
 // Check the expected LAN neighbor before the RTSP client sends credentials.
 // Never follow a camera redirect to another host.
 func (cam camera) dial(ctx context.Context, network, addr string) (net.Conn, error) {
-	if addr != net.JoinHostPort(cam.IP, "554") {
+	if addr != cam.address() {
 		return nil, errors.New("unexpected address")
 	}
 	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", addr)
@@ -60,17 +92,20 @@ func main() {
 }
 
 func run() string {
-	var cam camera
 	var account struct{ Username, Password string }
 	b, err := os.ReadFile("camera.json")
-	if err != nil || json.Unmarshal(b, &cam) != nil || net.ParseIP(cam.IP) == nil {
+	if err != nil {
+		return "config"
+	}
+	cam, u, err := parseCamera(b)
+	if err != nil {
 		return "config"
 	}
 	b, err = os.ReadFile(os.Getenv("HOME") + "/.config/familie-birdcam/account.json")
 	if err != nil || json.Unmarshal(b, &account) != nil || account.Username == "" || account.Password == "" {
 		return "account"
 	}
-	u := &base.URL{Scheme: "rtsp", Host: net.JoinHostPort(cam.IP, "554"), Path: "/stream1", User: url.UserPassword(account.Username, account.Password)}
+	u.User = url.UserPassword(account.Username, account.Password)
 	tcp := gortsplib.ProtocolTCP
 	c := &gortsplib.Client{Scheme: u.Scheme, Host: u.Host, Protocol: &tcp, DialContext: cam.dial, ReadTimeout: 8 * time.Second, WriteTimeout: 5 * time.Second}
 	if c.Start() != nil {
@@ -109,7 +144,9 @@ func run() string {
 	track := &gohlslib.Track{Codec: &codecs.H264{SPS: video.SPS, PPS: video.PPS}, ClockRate: video.ClockRate()}
 	mux := &gohlslib.Muxer{Tracks: []*gohlslib.Track{track}, Variant: gohlslib.MuxerVariantFMP4, SegmentCount: 6, SegmentMinDuration: 700 * time.Millisecond, SegmentMaxSize: 6 << 20}
 	var writes sync.Mutex
-	audio = prepareAudio(c, desc, mux)
+	if cam.AudioEnabled {
+		audio = prepareAudio(c, desc, mux)
+	}
 	if mux.Start() != nil {
 		return "mux"
 	}

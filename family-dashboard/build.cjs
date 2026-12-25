@@ -19,8 +19,10 @@ function substitutions(site) {
   };
   assert(Number.isFinite(weather.latitude) && Math.abs(weather.latitude) <= 90);
   assert(Number.isFinite(weather.longitude) && Math.abs(weather.longitude) <= 180);
+  const birdcamPort = site.birdcamHttpsPort ?? 8444;
+  assert(Number.isInteger(birdcamPort) && birdcamPort >= 1 && birdcamPort <= 65535, 'Invalid Birdcam HTTPS port');
   const values = {
-    BIRDURL: 'https://' + ip + ':8444/familie/birdcam/',
+    BIRDURL: new URL('https://' + ip + ':' + birdcamPort + '/familie/birdcam/').href,
     HOST: server, DISPLAY: display, NETWORK: prefix.replaceAll('.', '\\.'), DATA: dataDir,
     BLUETITLE: label(site.blueTitle ?? 'Familie'),
     CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude

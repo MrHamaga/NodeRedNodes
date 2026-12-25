@@ -1,6 +1,19 @@
 /dist/
 /node_modules/
 /site.local.json
+# Birdcam deployment files, local credentials and saved views
+camera.json
+account.json
+positions.json
+cages.json
+camera.json.*
+account.json.*
+positions.json.*
+cages.json.*
+/birdcam/relay
+/birdcam/relay.exe
+/birdcam/relay.sock
+__pycache__/
 *.local.*
 *.jsonl
 *.pem

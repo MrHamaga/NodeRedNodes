@@ -1,0 +1,12 @@
+{
+  "IP": "192.0.2.10",
+  "MAC": "02:00:00:00:00:01",
+  "rtspPort": 554,
+  "rtspPath": "/stream1",
+  "audioEnabled": true,
+  "onvifPort": 2020,
+  "onvifPath": "/onvif/ptz_service",
+  "profileToken": "profile_1",
+  "panStep": 0.036,
+  "tiltStep": 0.08
+}

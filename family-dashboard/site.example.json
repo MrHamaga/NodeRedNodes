@@ -43,6 +43,7 @@
     "longitude": 10.2
   },
   "server": "127.0.0.1:1880",
+  "birdcamHttpsPort": 8444,
   "display": "127.0.0.2",
   "dataDir": "/var/lib/family-dashboard-demo"
 }
