@@ -54,15 +54,16 @@ const weekPlanner=(()=>{
    tab=parentTab()||tab;dirty=false;editing=null;sheet.scrollTop=0;draw()
   })
  }
- function close(exit){
+ function close(){
   if(saving)return;
-  if(!exit&&parentTab())return cancelForm();
+  if(parentTab())return cancelForm();
   confirmDiscard(dirty,()=>{
    serialNo++;panel.hidden=true;by('mealEdit').hidden=false;by('overlay').hidden=true;
    document.body.style.overflow='';clock();readPlan();autoHome()
   })
  }
  function title(){
+  mealNavigation(!!parentTab());
   by('editorDay').textContent=tab==='taste'?'Madpræferencer':tab==='settings'?'Planlægning':tab==='routine'?'Faste aftaler':'Uge '+weekNo(from)+' · '+compact(from)+' – '+compact(from+6*D);
   by('weekPager').hidden=['routine','taste','settings','line','staple','budget','market'].includes(tab);
   for(const b of by('weekNav').children)b.setAttribute('aria-pressed',String(b.dataset.week===(['line','staple','budget','pantry'].includes(tab)?'shop':tab==='market'?marketBack:tab)))

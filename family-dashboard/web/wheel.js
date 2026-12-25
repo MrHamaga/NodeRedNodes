@@ -158,7 +158,7 @@ function openWheel(fromTv=false){
  const confirmed=candidates.some(p=>p.home&&!p.busy);
  for(const p of candidates)p.included=!draft.cook&&!p.away&&!p.busy&&(!confirmed||p.home);
  by('mealEdit').hidden=true;
- by('wheel').hidden=false;
+ by('wheel').hidden=false;mealNavigation(true);
  by('editorDay').textContent='Madhjulet';
  by('wheelDate').textContent=desc(Date.parse(draft.date));
  by('overlay').querySelector('.sheet').scrollTop=0;
@@ -167,7 +167,7 @@ function openWheel(fromTv=false){
 function leaveWheel(){
  clearTimeout(finishSpin);
  spinning=false;winner=null;
- by('wheel').hidden=true;
+ by('wheel').hidden=true;mealNavigation(false);
  by('mealEdit').hidden=false;
  by('editorDay').textContent=desc(Date.parse(draft.date));
  by('overlay').querySelector('.sheet').scrollTop=0;

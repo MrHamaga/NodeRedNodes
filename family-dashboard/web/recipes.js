@@ -30,7 +30,7 @@ const cookbook=(()=>{
   if(!panel.hidden&&mode==='poll')show('poll')
  }
  function leave(){
-  changed=false;loading++;panel.hidden=true;by('mealEdit').hidden=false;by('editorDay').textContent=title();
+  changed=false;loading++;panel.hidden=true;mealNavigation(false);by('mealEdit').hidden=false;by('editorDay').textContent=title();
   body.replaceChildren();resetScroll()
  }
  function back(){if(!saving)confirmDiscard(dirty(),goBack)}
@@ -43,7 +43,7 @@ const cookbook=(()=>{
  }
  async function open(tab){
   if(!draft||saving)return;
-  panel.hidden=false;by('mealEdit').hidden=true;by('editorDay').textContent=title();
+  panel.hidden=false;mealNavigation(true);by('mealEdit').hidden=true;by('editorDay').textContent=title();
   const ticket=++loading;
   mode='loading';by('bookTabs').hidden=true;actions.replaceChildren();body.replaceChildren();
   by('backBook').textContent='Tilbage til dagen';note('Henter opskrifter…');resetScroll();

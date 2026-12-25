@@ -83,6 +83,31 @@ const html=require('../build.cjs').build({...site,motionRoom:'Badeværelse (K)',
   if(i===6)assert.equal(await page.inputValue('#menu'),'Risengrød');
   await page.click('#overlay .close');
  }
+ // Hold the response to exercise taps during a view change, without timing sleeps.
+ const planUrl='**/madplan?from=*';
+ let release;
+ const delayed=new Promise(resolve=>{release=resolve});
+ await page.route(planUrl,async r=>{await delayed;await r.fallback()});
+ await page.click('#plantab');
+ await page.click('#rows .row:first-child');
+ assert(await page.isVisible('#notice'));
+ await page.click('#daytab');
+ await page.click('#tomorrow');
+ assert.equal(await page.getAttribute('#tomorrow','aria-busy'),'true');
+ release();
+ await page.waitForSelector('#overlay');
+ assert.equal(await page.evaluate(()=>draft.date),monday);
+ await page.click('#overlay .close');
+ await page.unroute(planUrl);
+ await page.route(planUrl,r=>r.fulfill({status:503,json:{}}));
+ await page.click('#plantab');
+ await page.click('#rows .row:first-child');
+ await page.waitForSelector('#notice:has-text("Prøv igen")');
+ assert(await page.isHidden('#overlay'));
+ await page.unroute(planUrl);
+ await page.click('#daytab');
+ await page.waitForSelector('#tomorrow.missing');
+ assert(await page.isHidden('#overlay'));
  await page.click('#wn');
  assert.equal(await txt('#weektitle'),'Uge 51');
  assert.equal(await txt('#rows .row:first-child .when small'),'14/12');

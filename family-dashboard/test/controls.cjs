@@ -47,7 +47,10 @@ module.exports=async function checkControls(page){
   await tap('[data-book=edit]');await page.fill('#dishname','Test');await tap('#backBook');
   await tap('#keepDraft');assert.equal(await page.inputValue('#dishname'),'Test');
   await tap('#backBook');await tap('#dropDraft');await wait('.recipePage');
-  await tap('#overlay .close');await tap('#dropDraft');await wait('#meal');
+  await tap('#overlay .close[aria-label=Tilbage]');await wait('.recipeRow');
+  await tap('#overlay .close[aria-label=Tilbage]');
+  assert.equal(await page.inputValue('#menu'),'Kladde');
+  await tap('#overlay .close[aria-label=Luk]');await tap('#dropDraft');await wait('#meal');
   await tap('#weeklyPrompt');await wait('.replyCell');await tap(week('shop'));
   await tap(week('addStaple'));await tap(week('shopCancel'));await wait('.shopHead');
   await tap(week('pantry'));await tap(week('addStaple'));await tap(week('shopCancel'));await wait('#weekActions [data-week=shop]')

@@ -80,7 +80,7 @@ function renderSupper(a,who){
  if(by('weeklyPrompt'))weekPlanner.prompt();
  if(ready&&online)by('meal').querySelector('.label').textContent=a.poll?'Stem om aftensmaden · '+a.poll.votes.filter(v=>v>=0).length+'/4':dinnerReminder(a,reminderHour);
  const t=by('tomorrow'),next=getDay(iso(today+D)),known=ready&&online;
- t.disabled=!known;
+ t.disabled=saving;
  t.classList.toggle('missing',needsCook(next));
  t.textContent='I morgen · '+(!known?'Afventer madplan':next.poll?'Afstemning i gang':next.proposalLabel||(!next.cook?(next.home==='2222'?'Ingen hjemme':'Vælg en madansvarlig'):chefs[next.cook]+(next.menu?' · '+next.menu:'')))
 }
@@ -121,6 +121,7 @@ function render(){
  }
 }
 function show(to,i,off){
+ cancelMealRequest();
  view=to;person=i==null?-1:i;offset=off||0;const home=to==='home';
  by('home').hidden=!home;by('plan').hidden=home;by('plantab').className=home?'':'on';by('daytab').className=home?'on':'';
  if(lastStart!==start()){ready=false;data={}}
@@ -132,19 +133,45 @@ function request(a,done,from=start()){
  x.onloadend=()=>{let b={};try{b=JSON.parse(x.responseText)}catch(e){} done(x.status,b)};x.send(a?JSON.stringify(a):null)
 }
 function connect(ok){online=!!ok;by('status').className=ok?'':'bad';by('status').textContent=ok?'Forbundet':'Ingen forbindelse'}
+// A tap can arrive before the first response for a newly selected week.
+let loadingStart=null,pendingMeal=null;
+function cancelMealRequest(){
+ if(!pendingMeal)return false;
+ pendingMeal.button.removeAttribute('aria-busy');
+ pendingMeal=null;
+ by('notice').hidden=true;
+ return true
+}
+function requestMeal(button,i,poll){
+ if(!ready||!online){
+  pendingMeal={button,i,poll};
+  button.setAttribute('aria-busy','true');
+  toast('Henter madplan…');
+  clearTimeout(toastTimer);
+  if(loadingStart!==start())readPlan();
+  return
+ }
+ edit(i);
+ if(poll&&draft?.poll)cookbook.open('poll')
+}
 function readPlan(){
  if(saving)return;
  const s=++serial,b=start(),wasOnline=online;
+ loadingStart=b;
  request(null,(status,r)=>{
   if(s!==serial||b!==start())return;
+  loadingStart=null;
+  const meal=pendingMeal;
+  cancelMealRequest();
   connect(status===200&&r&&r.days);
-  if(!online){render();return}
+  if(!online){render();if(meal)toast('Ingen forbindelse til madplanen · Prøv igen');return}
   const changed=!ready||!wasOnline||lastStart!==b||JSON.stringify(data)!==JSON.stringify(r.days)||JSON.stringify(previousCooks)!==JSON.stringify(r.previous||[]);
   const updated=JSON.stringify(regular)!==JSON.stringify(r.routines||[])||JSON.stringify(nextAttendance)!==JSON.stringify(r.upcoming||null);
   regular=r.routines||[];nextAttendance=r.upcoming||null;
   previousCooks=r.previous||[];
   ready=true;data=r.days;lastStart=b;if(changed||updated)render()
   if(draft){refreshCookHelp();cookbook.sync()}
+  if(meal&&!draft&&!weekOpen()&&!document.hidden)requestMeal(meal.button,meal.i,meal.poll);
   checkWheelRequest()
  },b)
 }
@@ -169,16 +196,19 @@ function edit(i){
 function finishMeal(){
  by('overlay').hidden=true;document.body.style.overflow='';draft=null;clock();readPlan()
 }
-function closeSheet(exit=false){
+function mealNavigation(nested){
+ const button=by('overlay').querySelector('.close');
+ button.setAttribute('aria-label',nested?'Tilbage':'Luk');
+ button.querySelector('path').setAttribute('d',nested?'M15 5l-7 7 7 7':'M5 5l14 14M19 5 5 19')
+}
+function closeSheet(){
  if(saving||discardOpen())return;
- if(weekOpen()){weekPlanner.close(exit);return}
+ if(weekOpen()){weekPlanner.close();return}
  if(!draft)return;
- if(!exit&&!by('book').hidden){cookbook.back();return}
- if(!exit&&!by('wheel').hidden){leaveWheel();return}
+ if(!by('book').hidden){cookbook.back();return}
+ if(!by('wheel').hidden){leaveWheel();return}
  const changed=draft.cook!==originalMeal.cook||draft.home!==originalMeal.home||by('menu').value.trim()!==originalMeal.menu;
  confirmDiscard(changed||cookbook.dirty(),()=>{
-  if(!by('book').hidden)cookbook.leave();
-  if(!by('wheel').hidden)leaveWheel();
   finishMeal()
  })
 }
@@ -211,6 +241,8 @@ function ping(tap){
 }
 function autoHome(){clearTimeout(backTimer);if(Math.max(innerWidth,innerHeight)>850&&innerWidth>innerHeight)backTimer=setTimeout(()=>{if(!draft&&!weekOpen()&&!saving&&view!=='home')show('home')},90000)}
 document.addEventListener('touchstart',()=>{autoHome()},{passive:true});
+document.addEventListener('click',cancelMealRequest,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelMealRequest()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(draft||weekOpen())&&!saving)closeSheet()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button[data-do]');if(!b||saving)return;
@@ -219,11 +251,9 @@ document.addEventListener('click',e=>{
  if(a==='home'||a==='plan')show(a);
  if(a==='profile')show('plan',+v);
   if(a==='reply')replyToday(+v,b.dataset.answer);
- if(a==='tomorrow')edit(1);
  if(a==='next'||a==='prev'||a==='reset')show('plan',person,a==='reset'?0:Math.min(260,Math.max(-260,offset+(a==='next'?1:-1))));
- if(a==='edit'||a==='today')edit(a==='today'?0:+v);
- if((a==='today'||a==='tomorrow')&&draft&&draft.poll)cookbook.open('poll');
- if(a==='cancel')closeSheet(true);
+ if(a==='edit'||a==='today'||a==='tomorrow')requestMeal(b,a==='edit'?+v:a==='tomorrow'?1:0,a!=='edit');
+ if(a==='cancel')closeSheet();
  if(a==='cook'){draft.cook=v;drawOptions()}
  if(a==='answer'){const j=+v;draft.home=draft.home.slice(0,j)+((+draft.home[j]+1)%3)+draft.home.slice(j+1);drawOptions()}
  if(a==='save')save();
@@ -236,7 +266,7 @@ function sun(){
 }
 new ResizeObserver(sun).observe(by('land'));
 window.addEventListener("resize",sun);clock();sun();ping();setInterval(clock,1000);setInterval(()=>{if(!document.hidden)readPlan()},10000);setInterval(()=>ping(),15000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){clock();readPlan();ping()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMealRequest();else{clock();readPlan();ping()}});
 const sets=()=>Object.keys(pix).filter(k=>k[0]==='b').sort(), pictureUrl='/familie/fotos';
 const photoInterval=60000;
 let shown='',busy=false,chooseKey='',viewer='',slideshow=false,imageSeq=0,listing=false,fullTimer,rotateTimer;

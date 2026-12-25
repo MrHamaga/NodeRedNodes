@@ -157,6 +157,7 @@ function dialogNavigation(app){
   if(winner)select(winner)
  }
  function key(k){
+  if(k==='Back'&&cancelMealRequest())return true;
   const garden=by('gardenPanel');
   if(garden?.open)return garden.gardenKey(k);
   const bird=by('birdPanel');

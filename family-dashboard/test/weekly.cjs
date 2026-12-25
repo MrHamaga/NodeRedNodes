@@ -758,9 +758,14 @@ if(process.argv.includes('--ui'))(async()=>{
  await page.click('[data-week=member][data-n="1"]');assert.equal(await page.inputValue('#likes'),'');
  await page.click('[data-week=member][data-n="0"]');assert.equal(await page.inputValue('#avoid'),'selleri');
  assert.equal(await page.inputValue('#tasteFocus'),'protein');assert.equal(await page.inputValue('#tasteWheat'),'less');
- await action('menus');await action('settings');await page.selectOption('#planMode','saving');
+ await action('menus');await action('settings');
+ await page.click('#overlay .close[aria-label=Tilbage]');
+ assert(await page.isVisible('#weekly'));
+ await action('settings');await page.selectOption('#planMode','saving');
  await action('saveSettings');await saved('Indstillinger gemt');assert.equal(get().strategy.mode,'saving');
- await page.setViewportSize({width:1280,height:720});await page.click('#overlay .close');
+ await page.setViewportSize({width:1280,height:720});
+ await page.click('#overlay .close[aria-label=Tilbage]');
+ await page.click('#overlay .close[aria-label=Luk]');
  await page.click('#routineOpen');
  await page.waitForSelector('.routineRow');
  await action('add');await page.fill('#activityName','Tennis');

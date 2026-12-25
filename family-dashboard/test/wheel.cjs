@@ -54,7 +54,8 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
  await require('./card-themes.cjs')(page,{'#todayWheel':'card-action','#spin':'card-action','#wheelPeople button[aria-pressed=true]':'card-action'});
  assert.match(await text('wheelHint'),/Tjek kalenderen/);
  assert.equal(await page.locator('#wheelPeople [aria-pressed=true]').count(),2);
- await page.click('#backToDay');
+ await page.click('#overlay .close[aria-label=Tilbage]');
+ assert(await page.isVisible('#overlay .close[aria-label=Luk]'));
  await page.evaluate(at=>{cal.at=at;refreshCookHelp()},at('10'));
  await page.fill('#menu','Suppe');
  await click('openWheel');
