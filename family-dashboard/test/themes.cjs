@@ -253,6 +253,7 @@ module.exports = async function checkThemes(page) {
       await fit('#radioSheet');
       await preview('radio-'+width);
       await page.click('#radioClose');
+      await page.click('#sClose');
       await page.click('#plantab');
       await fit('#plan,.row');
       await preview('plan-'+width);

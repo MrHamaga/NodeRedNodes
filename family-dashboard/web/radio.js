@@ -47,7 +47,7 @@ function selectedRooms(){
  checks.forEach((box,i)=>{if(box.checked)selected.push(...groups[i])});
  return original.zones.filter(n=>selected.includes(n)).concat(selected.filter(n=>!original.zones.includes(n)));
 }
-let original, pending=false, serial=0;
+let original, back, pending=false, serial=0;
 const radioOptions={"s45455":"DR P6 Beat","s330679":"Diciembre Stereo","s24861":"DR P3","s37309":"DR P4 København","s216726":"myROCK","s209245":"Rockkanalen"};
 for(const id of Object.keys(radioOptions))$("moreStation").add(new Option(radioOptions[id],id));
 $("moreStation").onchange=()=>{stations.querySelector("input[value=more]").checked=true;display()};
@@ -108,10 +108,16 @@ function request(body,background){
  x.send(body?JSON.stringify(body):null);
 }
 function closeRadio(){
- if(pending&&original)return;
- serial++;panel.hidden=true;open.focus();
+ if(panel.hidden||pending&&original)return;
+ serial++;panel.hidden=true;
+ const restore=back;back=null;
+ if(restore)restore(original);
+ else open.focus();
 }
-open.onclick=()=>{
+open.onclick=restore=>{
+ back=typeof restore==="function"?restore:null;
+ $("radioClose").textContent=back?"‹":"✕";
+ $("radioClose").setAttribute("aria-label",back?"Tilbage til Sonos":"Luk morgenradio");
  original=null;panel.hidden=false;$("radioSheet").scrollTop=0;$("radioRooms").textContent="";
  request(null,false);$("radioClose").focus();
 };
@@ -126,8 +132,8 @@ save.onclick=()=>{
 $("radioClose").onclick=$("radioCancel").onclick=closeRadio;
 panel.onclick=e=>{if(e.target===panel)closeRadio()};
 document.addEventListener("keydown",e=>{
- if(panel.hidden)return;
- if(e.key==="Escape")closeRadio();
+ if(panel.hidden||e.defaultPrevented)return;
+ if(e.key==="Escape"){e.preventDefault();closeRadio()}
  if(e.key==="Tab"){
    const first=$("radioClose"),last=save.disabled?$("radioCancel"):save;
    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}

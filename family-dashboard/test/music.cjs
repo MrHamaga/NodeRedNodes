@@ -2,6 +2,68 @@ const assert=require("node:assert/strict");
 const pw=require(process.env.PW_MODULE||"playwright");
 const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
 const {rooms}=require('../site.example.json');
+async function checkConnection(page,sonos){
+ const held=[],url="**/SmartSettings?sonos=1";
+ await page.route(url,r=>{held.push(r)});
+ const status=async state=>page.waitForSelector('#sStatus[data-state='+state+']');
+ const release=async result=>{
+   assert(held.length,"Expected a pending Sonos read");
+   await held.shift().fulfill(result);
+ };
+ const offline={status:503,json:{error:"Offline"}};
+ await page.goto("http://mock.local/familie");
+ await page.click("#radioOpen");
+ await status("loading");
+ assert.match(await page.innerText("#sStatus"),/Forbinder/);
+ assert.match(await page.innerText("#sGrid"),/Henter rum/);
+ // A response from the previous session must not unlock this panel.
+ await release({json:sonos});
+ assert(await page.isDisabled("#sStop"));
+ await release(offline);await status("offline");
+ assert.match(await page.innerText("#sStatus"),/Ingen forbindelse/);
+ await page.click("#sRetry");await status("loading");
+ await release({json:sonos});await status("online");
+ await page.click("#sClose");
+ await page.click("#radioOpen");await status("loading");
+ const cached=async()=>{
+   assert.match(await page.innerText("#sStatus"),/Sidst opdateret/);
+   assert.match(await page.innerText("#sGrid"),/Weekend/);
+   assert.equal(await page.locator("#sGrid output").last().innerText(),"15");
+   assert.equal(await page.locator("#sGrid :enabled,#sStop:enabled,#sStart:enabled,#sMusic:enabled").count(),0);
+ };
+ await cached();
+ await release(offline);await release(offline);await status("offline");
+ await cached();
+ await page.click("#sRetry");await status("loading");await cached();
+ sonos.groups[2].rooms[1].volume=17;
+ await release({json:sonos});await status("online");
+ assert.equal(await page.locator("#sGrid output").last().innerText(),"17");
+ await page.click("#sMusic");
+ await page.evaluate(()=>document.dispatchEvent(new Event("familyDevices")));
+ await status("loading");
+ await release(offline);await status("offline");
+ assert(await page.isDisabled("#sLists button:first-child"));
+ assert(await page.isDisabled("#sTarget"));
+ await page.unroute(url);
+ sonos.groups[2].rooms[1].volume=15;
+ await page.click("#sRetry");await status("online");
+ assert(await page.isEnabled("#sLists button:first-child"));
+ await page.click("#sClose");
+ // A settings outage is independent of the room status.
+ await page.route("**/SmartSettings?radio=1",r=>r.fulfill(offline),{times:1});
+ await page.click("#radioOpen");await status("online");
+ await page.waitForSelector("#sRetry");
+ assert.match(await page.innerText("#sHint"),/Kunne ikke hente indstillinger/);
+ assert(await page.isEnabled("#sStop")&&await page.isDisabled("#sMusic"));
+ await page.click("#sRetry");await page.waitForSelector("#sMusic:enabled");
+ await page.click("#sClose");
+ // Closing the child must not fire Hjem's return handler early.
+ await page.click("#smartOpen");await page.click("#houseSound");await page.click("#sPrefs");
+ await page.click("#sRadio");await page.click("#radioCancel");
+ assert(await page.isVisible("#sConfig")&&await page.isHidden("#smartHome"));
+ await page.click("#sClose");await page.waitForSelector("#houseSound");
+ await page.click("#houseClose");
+}
 (async()=>{
  const browser=await pw.chromium.launch();
  try{
@@ -72,6 +134,10 @@ const {rooms}=require('../site.example.json');
     assert(await page.locator('#sound').evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth+1));
   }
   await page.addInitScript(theme=>localStorage.setItem('familie.theme',theme),theme);
+  if(night&&width===390){
+    await checkConnection(page,sonos);
+    covers.length=0;
+  }
   await page.goto("http://mock.local/familie");
   await page.waitForSelector("#nowPlaying");
   await page.waitForSelector("#playingCover");
@@ -172,7 +238,19 @@ const {rooms}=require('../site.example.json');
   const paused=await background("#radioPause");
   await click("#radioPause");
   assert.notEqual(await background("#radioPause"),paused);
-  await click("#radioClose");pair.rooms.reverse();
+  assert.equal(await page.getAttribute("#radioClose","aria-label"),"Tilbage til Sonos");
+  assert(await page.evaluate(()=>!document.getElementById("sonosPanel").hidden&&document.getElementById("sonosPanel").inert));
+  await click("#radioClose");
+  assert(await page.isVisible("#sRooms"));
+  assert(await page.locator("#sRadio").evaluate(el=>el===document.activeElement));
+  if(night&&width===390){
+    await click("#sMusic");await click("#sRadio");await page.keyboard.press("Escape");
+    assert(await page.isVisible("#sPlay"));
+    await click("#sRadio");await click("#radioPause");await click("#radioSave");
+    await page.waitForSelector("#sPlay");
+    await click("#sHome");await page.waitForSelector("#sStart:enabled");
+  }
+  await click("#sClose");pair.rooms.reverse();
   await click("#radioOpen");await click("#sMusic");
   assert.equal(await page.inputValue("#sTarget"),"pair");
   assert.equal(await page.locator("#sTarget option:checked").innerText(),"Rum 2 + Rum 1");

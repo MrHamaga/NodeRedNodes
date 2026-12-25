@@ -64,6 +64,14 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
    assert.equal(await key('Down',2),first,theme);
    assert.equal(await key('Up'),'sStop',theme);
    assert.equal(await key('Right'),'sRadio',theme);
+   if(theme==='sund'){
+    await key('OK');
+    await page.waitForSelector('#radioClose');
+    assert(await page.isHidden('#sonosPanel'));
+    assert.equal(await key('Back'),'sRadio');
+    await page.waitForSelector('#sStop:enabled');
+    assert(await page.isHidden('#radioPanel'));
+   }
    assert.equal(await key('Left'),'sStop',theme);
    assert.equal(await key('OK'),'sNo',theme);
    assert.match(await page.textContent('#sQuestion'),/Stop alle/);

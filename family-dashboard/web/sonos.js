@@ -2,6 +2,9 @@
 const $=id=>document.getElementById(id),panel=$("sonosPanel"),open=$("radioOpen"),radio=open.onclick;
 const names=["__NAME0__","__NAME1__","__NAME2__","__NAME3__"],stations={"s45455":"DR P6 Beat","s330679":"Diciembre Stereo","s24861":"DR P3","s37309":"DR P4 København","s216726":"myROCK","s209245":"Rockkanalen"};
 let cfg,live,active="sHome",serial=0,busy=false,confirmFn,dirty=false,drag=false,stamp=0;
+// Home and the room panel share a display snapshot for this page only.
+// Only a successful read in the current panel session can populate live.
+let lastRooms,lastTime,settingsFailed=false;
 const preferred=["__ROOM1__","__ROOM0__"];
 const isPreferred=g=>g.rooms.length===2&&preferred.every(name=>g.rooms.some(r=>r.name===name));
 let selected=null,returnTo=open,pending=0;
@@ -10,6 +13,30 @@ function add(parent,tag,txt,cls){
 }
 function btn(parent,title,fn){const b=add(parent,"button",title);b.onclick=fn;return b}
 function note(s){$("sNote").textContent=s||""}
+const status=$("sStatus"),connection=add(status,"span");
+const retry=btn(status,"Prøv igen",()=>{
+ if(settingsFailed)loadSettings(serial);
+ if(!live)refresh();
+});
+retry.id="sRetry";retry.hidden=true;
+// Disable the mixer as a unit during a read. Toggling individual sliders makes
+// the installed TV remote move its cursor away from the selected room.
+const mixer=document.createElement("fieldset");
+mixer.id="sMixer";
+$("sGrid").before(mixer);mixer.append($("sGrid"));
+function roomStatus(state){
+ const loading=state==="loading",offline=state==="offline";
+ status.dataset.state=state;
+ connection.textContent=loading?(lastRooms?"Opdaterer…":"Forbinder til Sonos…"):
+   offline?"Ingen forbindelse til Sonos":"Forbundet";
+ if(lastRooms)connection.textContent+=(live?" · Opdateret ":" · Sidst opdateret ")+lastTime;
+ mixer.disabled=!live;
+ mixer.inert=offline;
+ for(const el of $("sPlay").querySelectorAll("button,select"))el.disabled=!live;
+ $("sGrid").setAttribute("aria-busy",String(loading));
+ if(!lastRooms)$("sGrid").textContent=loading?"Henter rum…":"Kunne ikke hente rum.";
+ hint();
+}
 function api(path,body,query=""){
  return new Promise((ok,fail)=>{
    const x=new XMLHttpRequest();
@@ -26,10 +53,12 @@ function api(path,body,query=""){
 }
 function hint(){
  const vacation=cfg&&cfg.mode==="pause";
- $("sStart").disabled=busy||!cfg||vacation||!cfg.zones.length;
+ retry.hidden=status.dataset.state!=="offline"&&!settingsFailed;
+ $("sStart").disabled=busy||!live||!cfg||vacation||!cfg.zones.length;
  $("sStop").disabled=busy||!live;
- $("sPrefs").disabled=!cfg||busy;$("sMusic").disabled=!live||!cfg||busy;
- $("sHint").textContent=cfg?(vacation?"Ferietilstand"+(cfg.extra.back?" · Tilbage "+cfg.extra.back:"")+" · ":"")+"Morgenradio: "+(cfg.zones.join(", ")||"Ingen rum"):"Henter indstillinger…";
+ $("sPrefs").disabled=!cfg||busy||!live;$("sMusic").disabled=!live||!cfg||busy;
+ $("sHint").textContent=cfg?(vacation?"Ferietilstand"+(cfg.extra.back?" · Tilbage "+cfg.extra.back:"")+" · ":"")+"Morgenradio: "+(cfg.zones.join(", ")||"Ingen rum"):
+   settingsFailed?"Kunne ikke hente indstillinger.":"Henter indstillinger…";
 }
 function cancel(){
  confirmFn=null;$("sConfirm").hidden=true;
@@ -47,7 +76,7 @@ function lock(value){
  $("sConfig").inert=value;$("sPlay").inert=value;$("sGrid").inert=value;
 }
 async function command(payload){
- if(busy)return;
+ if(busy||!live)return;
  if(sendingLevel)return note("Vent på lydstyrken…");
  clearLevels();
  cancel();lock(true);note("Arbejder…");stamp++;
@@ -206,13 +235,15 @@ function confirmLevel(previous,value,tv=false){
 }
 const playbackLabel=state=>({playing:"Spiller",paused:"Pause",stopped:"Stoppet",no_media:"Klar",transitioning:"Starter"})[state]||"Ukendt";
 function cards(){
- const grid=$("sGrid");grid.textContent="";
+ const grid=$("sGrid");
  $("sound").classList.toggle("tvLevels",!!window.familieTv);
- for(const g of live.groups){
+ if(!lastRooms)return;
+ grid.textContent="";
+ for(const g of lastRooms.groups){
     const current=g.state==="playing",card=add(grid,"div","","sCard"+(current?" live":"")),bar=add(card,"div","","sTop");
     add(bar,"strong",title(g));
     const base={key:g.key,room:g.rooms[0].name};
-    if(g.stop)btn(bar,"Stop",()=>ask("Stop "+title(g)+"?",()=>command({...base,action:"stop"})));
+    if(g.stop)btn(bar,"Stop",()=>ask("Stop "+title(g)+"?",()=>command({...base,action:"stop"}))).disabled=!live;
     const label=playbackLabel(g.state);
     const line=add(card,"div",[label,current&&g.artist,current&&g.title].filter(Boolean).join(" · "),"sTrack");line.title=line.textContent;
     for(const r of g.rooms){
@@ -221,14 +252,18 @@ function cards(){
       const slider=add(row,"input");slider.type="range";slider.min=0;slider.max=100;slider.step=1;
       slider.id="sVolume-"+encodeURIComponent(r.name);
       slider.setAttribute("aria-label","Lydstyrke · "+r.name);
-      slider.disabled=r.volume===null;slider.value=r.volume||0;
+      slider.disabled=!live||r.volume===null;slider.value=r.volume||0;
       const paintLevel=()=>slider.style.setProperty("--volume",slider.value+"%");
       paintLevel();
       const out=add(row,"output",r.volume===null?"–":String(r.volume));
-      slider.oninput=()=>{drag=true;paintLevel();out.textContent=slider.value};
+      slider.oninput=()=>{
+        if(!live){slider.value=r.volume;return}
+        drag=true;paintLevel();out.textContent=slider.value;
+      };
       slider.onblur=slider.onpointercancel=()=>{drag=false};
       slider.onchange=event=>{
-        drag=false;const value=Number(slider.value);
+        drag=false;if(!live||slider.disabled)return;
+        const value=Number(slider.value);
         if(!event.isTrusted&&window.familieTv?.selected===slider){
           adjustLevel(slider,r,g.key,v=>{out.textContent=slider.value=v;paintLevel()});
           return;
@@ -239,11 +274,11 @@ function cards(){
         else apply();
       };
       const mute=btn(row,r.mute?"Slå lyd til":"Lydløs",()=>command({action:"mute",key:g.key,room:r.name,value:!r.mute,previous:r.mute}));
-      mute.setAttribute("aria-pressed",String(!!r.mute));mute.disabled=r.mute===null;
+      mute.setAttribute("aria-pressed",String(!!r.mute));mute.disabled=!live||r.mute===null;
       mute.setAttribute("aria-label",mute.textContent+" · "+r.name);
     }
  }
- for(const room of live.missing)add(grid,"div",room+" · Ikke fundet","sCard");
+ for(const room of lastRooms.missing||[])add(grid,"div",room+" · Ikke fundet","sCard");
 }
 let person=0;
 function choices(row){
@@ -339,18 +374,25 @@ window.mountSpeaker=function mountSpeaker(container,row,ctx){
  return createSpeakerControls(container,row,{read,send,openPanel,title,track,playbackLabel,confirmLevel});
 };
 async function refresh(){
- if(document.hidden||busy||drag||confirmFn||levels.size||sendingLevel||(!panel.hidden&&!lyrics.active()&&active==="sPrefs")||
+ if(document.hidden||panel.inert||busy||drag||confirmFn||levels.size||sendingLevel||(!panel.hidden&&!lyrics.active()&&active==="sPrefs")||
     (panel.hidden&&$("home").hidden&&!$("directory")?.getClientRects().length))return;
  const mark=++stamp,session=serial;
  pending=mark;
+ if(!panel.hidden&&!lyrics.active()){
+   live=null;
+   roomStatus("loading");
+ }
  try{
    const next=await api("sonos",null,lyrics.active()?"&sync=1":"");
    if(mark!==stamp||session!==serial||busy||drag||confirmFn)return;
+   if(!Array.isArray(next.groups)||(next.missing&&!Array.isArray(next.missing))||
+      !next.groups.every(g=>Array.isArray(g.rooms)&&g.rooms.length&&g.rooms.every(r=>typeof r.name==="string")))throw Error();
    publishSpeakers(next.groups);
    nowPlaying(next.groups,next.serverTime);
+   lastRooms=next;
+   lastTime=new Date().toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit"});
    if(panel.hidden||lyrics.active()||active==="sPrefs")return;
-   live=next;hint();
-   $("sStatus").textContent="Opdateret "+new Date().toLocaleTimeString("da-DK",{hour:"2-digit",minute:"2-digit"});
+   live=next;roomStatus("online");
    if(active==="sHome")cards();
    else if(cfg&&(!$("sPeople").children.length||Array.from($("sTarget").options).filter(o=>o.value).map(o=>o.value).join()!==live.groups.map(g=>g.key).join()))music();
    else targetTrack();
@@ -359,8 +401,7 @@ async function refresh(){
    publishSpeakers(null);
    nowPlaying([]);
    if(panel.hidden||lyrics.active()||active==="sPrefs")return;
-   $("sStatus").textContent="Status utilgængelig";live=null;hint();targetTrack();$("sGrid").textContent=e.message;
-   $("sPeople").textContent=$("sLists").textContent=$("sStations").textContent="";$("sManage").textContent="";
+   live=null;roomStatus("offline");
  }finally{if(pending===mark)pending=0}
 }
 function form(){
@@ -443,39 +484,66 @@ function tab(id){
  if(busy)return;
  if(dirty&&id===active)return;
  if(dirty)return ask("Kassér ændringer?",()=>{dirty=false;tab(id)});
+ const fromPrefs=active==="sPrefs";
  clearLevels();cancel();note("");active=id;$("sound").scrollTop=0;
+ status.hidden=id==="sPrefs";
  for(const [key,section] of [["sHome","sRooms"],["sMusic","sPlay"],["sPrefs","sConfig"]]){
     $(section).hidden=key!==id;$(key).classList.toggle("on",key===id);
  }
  if(id==="sPrefs")form();
  if(id==="sMusic"&&live&&cfg)music();
- if(id==="sHome"&&live)cards();
+ if(id==="sHome")cards();
+ if(fromPrefs&&id!=="sPrefs"&&live)refresh();
 }
 for(const id of ["sHome","sMusic","sPrefs"])$(id).onclick=()=>tab(id);
 $("sRadio").onclick=()=>{
  if(dirty)return ask("Kassér ændringer?",()=>{dirty=false;$("sRadio").click()});
- close();radio();
+ clearLevels();cancel();serial++;
+ // Keep the parent session open so Hjem's return handler stays attached.
+ panel.inert=true;
+ radio(settings=>{
+   panel.inert=false;
+   if(settings?.extra){cfg=settings;settingsFailed=false}
+   if(!cfg)loadSettings(serial);
+   hint();
+   if(active==="sPrefs")form();
+   else refresh();
+   $("sRadio").focus();
+ });
 };
 $("sUndo").onclick=()=>{dirty=false;tab("sHome")};
 $("sClose").onclick=close;
 panel.onclick=e=>{if(e.target===panel)close()};
 document.addEventListener("keydown",ev=>{
- if(panel.hidden)return;
- if(ev.key==="Escape"){if(confirmFn)$("sNo").click();else close()}
+ if(panel.hidden||panel.inert||ev.defaultPrevented)return;
+ if(ev.key==="Escape"){ev.preventDefault();if(confirmFn)$("sNo").click();else close()}
  if(ev.key==="Tab"){
-   const elements=Array.from(panel.querySelectorAll("button,input,textarea,select")).filter(el=>el.offsetWidth&&!el.disabled);
+   const elements=Array.from(panel.querySelectorAll("button,input,textarea,select")).filter(el=>el.offsetWidth&&!el.matches(":disabled")&&!el.closest("[inert]"));
    const first=elements[0],last=elements[elements.length-1];
    if(first&&ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
    if(last&&!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
  }
 });
+async function loadSettings(id){
+ settingsFailed=false;hint();
+ try{
+   const settings=await api("radio");
+   if(id!==serial)return;
+   if(!settings.extra||!Array.isArray(settings.zones))throw Error();
+   cfg=settings;
+ }catch(e){
+   if(id!==serial)return;
+   settingsFailed=true;
+ }
+ hint();
+}
 open.onclick=$("playingInfo").onclick=ev=>{
  if(busy)return;
  returnTo=ev.currentTarget;selected=null;
  const id=++serial;
  cfg=null;live=null;drag=false;dirty=false;panel.hidden=false;
- $("sGrid").textContent="Henter rum…";$("sStatus").textContent="";tab("sHome");hint();$("sClose").focus();
- api("radio").then(v=>{if(id===serial){cfg=v;hint()}},e=>{if(id===serial)note(e.message)});
+ tab("sHome");$("sClose").focus();
+ loadSettings(id);
  refresh();
 };
 document.addEventListener("familyDevices",()=>{if(!pending)refresh()});
