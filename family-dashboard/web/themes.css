@@ -2,14 +2,14 @@
 .missingCook { width:20px; height:20px; color:#ffda8b; pointer-events:none }
 #week svg { margin:0 }
 #home #week .avatar { display:flex; width:26px; pointer-events:none; box-shadow:0 0 0 1px #ffffff59 }
-.chef .missingCook, [data-theme=winamp] .day:not(.today) .missingCook,
-[data-theme=blue] .today .missingCook, [data-theme=family]:not(.christmas) .today .missingCook {
+.chef .missingCook, [data-layout=winamp] .day:not(.today) .missingCook,
+[data-theme=blue] .today .missingCook {
   color:#823c20; --hat-ink:white;
 }
-[data-theme=winamp] .chef .missingCook { color:var(--gold); --hat-ink:#191a26 }
+[data-layout=winamp] .chef .missingCook { color:var(--gold); --hat-ink:#191a26 }
 @media(min-width:741px) {
-  :is([data-theme=family],[data-theme=blue]) #week .day { position:relative }
-  :is([data-theme=family],[data-theme=blue]) #week :is(.missingCook,.avatar) { position:absolute; left:calc(50% + 16px) }
+  [data-theme=blue] #week .day { position:relative }
+  [data-theme=blue] #week :is(.missingCook,.avatar) { position:absolute; left:calc(50% + 16px) }
 }
 @media(min-width:741px) and (max-width:900px) {
   #home #week:has(.missingCook,.avatar) .day { gap:3px; font-size:14px }
@@ -52,7 +52,7 @@
 }
 #themePicker input { width:20px; height:20px; margin:0; accent-color:var(--ink) }
 #themePicker label:has(:checked) { box-shadow:inset 0 0 0 2px var(--ink) }
-.brand .bolt, #daytab svg, #photosBtn span, #pixelScene, #digits, #spectrum, .december { display:none }
+.brand .bolt, #daytab svg, #photosBtn span, .ampTitle, #ampDate, #ampBands, #digits, #spectrum, .december { display:none }
 @media(min-width:1000px) {
   #photosBtn { display:flex; padding:0 12px }
   #photosBtn span { display:inline }
@@ -78,34 +78,68 @@
     radial-gradient(circle at 68px 4px,#fffae5 2px,transparent 3px);
   background-size:80px 8px;
 }
-.christmas[data-theme=family] .hero { background:linear-gradient(#bddce3,#fff3db 70%,#e1ecec) }
-.christmas[data-theme=family] .nav .on,
-.christmas[data-theme=family] .today { background:#a92739; color:white }
 
-/* Winamp Classic. Reuse the dashboard's responsive grids and native controls. */
-[data-theme=winamp] {
+/* Shared player layout. Classic uses square keys, Modern has silver moulded controls. */
+[data-layout=winamp] {
   color-scheme:dark;
-  --ink:#f3f4ff;
-  --dim:#c4c9e2;
-  --mint:#27293f;
-  --paper:#393a52;
-  --rule:#63657d;
-  --gold:#ffda80;
-  --led:#a1ff7f;
-  --lcd:#0b0d14;
-  --panel:linear-gradient(130deg,#53556e,#38394f 55%,#464761);
-  --frame:inset 1px 1px #999ab1,inset -1px -1px #1e1e2d,1px 1px #6b6d84;
-  --well:inset 2px 2px #03040a,1px 1px #84859e,-1px -1px #24253b;
-  --key:linear-gradient(#dadbe7,#b1b2c5 54%,#a1a2b9);
-  --edge:inset 2px 2px #f4f4fa,inset -2px -2px #64647a,inset -3px -3px #8a8ca5;
-  --selected:linear-gradient(#222233,#33354a);
-  --rails:repeating-linear-gradient(#181824 0 1px,#9091ad 1px 2px,#565770 2px 3px,#282838 3px 4px);
+  --ink:#f4f4f8;
+  --dim:#c7c9d2;
+  --mint:#252634;
+  --paper:#353644;
+  --rule:#636674;
+  --gold:#ffcc62;
+  --led:#54ff47;
+  --lcd:#000;
+  --panel:linear-gradient(115deg,#484958,#303140 58%,#40414e);
+  --frame:inset 1px 1px #8a8b99,inset -1px -1px #12121a,0 0 0 1px #10111a;
+  --well:inset 1px 1px black,1px 1px #777a8a,-1px -1px #151621;
+  --key:linear-gradient(#c0c3ce,#b1b5c3);
+  --edge:inset 2px 2px #e6e8ed,inset -2px -2px #626673,inset -3px -3px #8c909b;
+  --selected:#232435;
+  --rails:repeating-linear-gradient(#161723 0 1px,#8c8d99 1px 2px,#535563 2px 3px,#292933 3px 4px);
   --mono:Consolas,"Courier New",monospace;
   --head:78px;
+  --rim:#3e404e;
+  --highlight:#0000b9;
+  --keys-text:#161b29;
+  --key-radius:0px;
+  --meter:linear-gradient(to top,#13dc0c,#85ff04 43%,#ffe600 68%,#ff3200 93%);
 }
-[data-theme=winamp] body { background:var(--panel); min-height:100vh; font-family:Tahoma,Arial,sans-serif }
-[data-theme=winamp] :is(button,input,select,textarea):focus-visible { outline:3px solid var(--gold); outline-offset:-3px }
-[data-theme=winamp] header {
+[data-theme=modern] {
+  --ink:#edf6ff;
+  --dim:#bccee1;
+  --paper:#344255;
+  --mint:#263549;
+  --rule:#5f748b;
+  --gold:#ffbe61;
+  --led:#b9ecff;
+  --lcd:#0d1a2a;
+  --rim:#66798f;
+  --highlight:#295083;
+  --panel:linear-gradient(#687d97,#47586e 38%,#36465c 70%,#55677e);
+  --frame:inset 1px 1px #cdd9e7,inset -1px -1px #1a2636,0 0 0 1px #17212f;
+  --well:inset 0 2px 5px #050d1e,0 1px 0 #ffffff65,0 -1px 1px #000b;
+  --key:linear-gradient(#f3f7fc,#c8d5e4 43%,#93a7bf 52%,#bccbdc);
+  --edge:inset 0 1px #fff,inset 0 -2px 2px #6d849e,0 1px #dce8f48c,0 -1px #122033;
+  --selected:linear-gradient(#202f40,#3e566f);
+  --rails:linear-gradient(transparent 2px,#142032 2px 3px,#90a6bb 3px 4px,transparent 4px);
+  --keys-text:#172b44;
+  --key-radius:8px;
+  --meter:linear-gradient(to top,#1a80d2,#48d1ff 66%,#d1f6ff 90%);
+  --mono:Tahoma,Arial,sans-serif;
+}
+#themePicker label { min-width:0 }
+#themePicker input { flex:none }
+#themePicker label:has([value=winamp],[value=modern]) { line-height:1.08 }
+@media(max-width:620px) {
+  #themePicker { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:395px) {
+  #themePicker label { padding:7px; gap:5px; font-size:14px }
+}
+[data-layout=winamp] body { background:var(--panel); min-height:100vh; font-family:Tahoma,Arial,sans-serif }
+[data-layout=winamp] :is(button,input,select,textarea):focus-visible { outline:3px solid var(--gold); outline-offset:-3px }
+[data-layout=winamp] header {
   display:grid;
   height:var(--head);
   grid-template-columns:18% 1fr;
@@ -115,7 +149,7 @@
   color:var(--ink);
   background:none;
 }
-[data-theme=winamp] .brand {
+[data-layout=winamp] .brand {
   grid-column:1/-1;
   min-height:0;
   width:100%;
@@ -125,15 +159,15 @@
   text-shadow:1px 2px #10101e;
   text-transform:uppercase;
 }
-[data-theme=winamp] .brand svg { display:none }
-[data-theme=winamp] .brand .bolt { display:block; width:17px }
-[data-theme=winamp] .nav #daytab svg { display:block; width:20px }
-[data-theme=winamp] .brand:before, [data-theme=winamp] .brand:after {
+[data-layout=winamp] .brand svg { display:none }
+[data-layout=winamp] .brand .bolt { display:block; width:17px }
+[data-layout=winamp] .nav #daytab svg { display:block; width:20px }
+[data-layout=winamp] .brand:before, [data-layout=winamp] .brand:after {
   content:""; flex:1; height:12px;
   background:repeating-linear-gradient(#222332 0 1px,#fff2ac 1px 2px,#d59a3a 2px 3px,#583510 3px 4px);
 }
-.christmas[data-theme=winamp] header:after { bottom:auto; top:10px; mask:linear-gradient(90deg,black calc(50% - 88px),transparent calc(50% - 74px) calc(50% + 74px),black calc(50% + 88px)) }
-[data-theme=winamp] #status {
+.christmas[data-layout=winamp] header:after { bottom:auto; top:10px; mask:linear-gradient(90deg,black calc(50% - 88px),transparent calc(50% - 74px) calc(50% + 74px),black calc(50% + 88px)) }
+[data-layout=winamp] #status {
   display:flex; align-items:center; justify-content:center;
   align-self:stretch;
   color:var(--led);
@@ -143,294 +177,467 @@
   text-transform:uppercase;
   text-align:center;
 }
-[data-theme=winamp] #status:before { border-radius:0; background:currentColor; flex:none }
-[data-theme=winamp] #status.bad { color:#ff998b }
-[data-theme=winamp] .nav { width:100%; gap:3px }
-[data-theme=winamp] .nav button { flex:1; font-size:clamp(14px,1.6vw,19px); padding:0 4px }
-[data-theme=winamp] .nav #photosBtn { display:flex; align-items:center }
-[data-theme=winamp] .nav #radioOpen { padding:0 4px }
+[data-layout=winamp] #status:before { border-radius:0; background:currentColor; flex:none }
+[data-layout=winamp] #status.bad { color:#ff998b }
+[data-layout=winamp] .nav { width:100%; gap:3px }
+[data-layout=winamp] .nav button { flex:1; font-size:clamp(14px,1.6vw,19px); padding:0 4px; min-height:44px }
+[data-layout=winamp] .nav #photosBtn { display:flex; align-items:center }
+[data-layout=winamp] .nav #radioOpen { padding:0 4px }
 @media(min-width:741px) {
-  [data-theme=winamp] .nav :is(#photosBtn,#radioOpen) span { display:inline }
-  [data-theme=winamp] #openAgenda svg { display:block }
-  [data-theme=winamp] #photosBtn span { font-size:inherit }
+  [data-layout=winamp] .nav :is(#photosBtn,#radioOpen) span { display:inline }
+  [data-layout=winamp] #openAgenda svg { display:block }
+  [data-layout=winamp] #photosBtn span { font-size:inherit }
 }
 /* Hardware keys, including settings, editors and playback. */
-[data-theme=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:not(:where(#playingInfo)),
-[data-theme=winamp] #themePicker label {
+[data-layout=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:not(:where(#playingInfo)),
+[data-layout=winamp] #themePicker label {
   background:var(--key);
   box-shadow:var(--edge);
-  color:#181929;
+  color:var(--keys-text);
   text-shadow:0 1px #ffffff80;
   border:1px solid #11121d;
-  border-radius:0;
+  border-radius:var(--key-radius);
   font-weight:700;
 }
-[data-theme=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:is(.active,.chosen,.today,.on,[aria-pressed=true],[aria-checked=true],:active),
-[data-theme=winamp] #themePicker label:has(:checked) {
+[data-layout=winamp] :is(.nav,#week,.replies,#nowPlaying,.sheet,#lightbox,.arrows,#person) button:is(.active,.chosen,.today,.on,[aria-pressed=true],[aria-checked=true],:active),
+[data-layout=winamp] #themePicker label:has(:checked) {
   color:var(--gold);
   background:var(--selected);
   text-shadow:none;
   box-shadow:var(--well);
 }
-[data-theme=winamp] #week strong { color:inherit }
-[data-theme=winamp] #week #wn { color:var(--led); background:var(--lcd); box-shadow:var(--well); padding:0 1vw; text-align:center; text-shadow:none; text-transform:uppercase; font:700 19px var(--mono); height:100% }
-[data-theme=winamp] #week { background:none; padding:0; gap:3px }
-[data-theme=winamp] #week .day { height:100%; flex-direction:row; gap:7px; font-size:16px }
-[data-theme=winamp] #week .day strong { font:700 23px var(--mono) }
+[data-layout=winamp] #week strong { color:inherit }
+[data-layout=winamp] #week { padding:0 }
+[data-layout=winamp] #week .day { height:100%; flex-direction:row; gap:7px; font-size:16px }
+[data-layout=winamp] #week .day strong { font:700 23px var(--mono) }
 
-/* Clock, weather and photos. */
-[data-theme=winamp] #home {
+/* Display and photo area. The idle analyzer yields to the real player and photos. */
+[data-layout=winamp] #home {
   height:calc(100vh - var(--head));
-  padding:5px 7px 7px;
-  gap:5px;
+  padding:4px 7px 7px; gap:5px;
   grid-template-columns:minmax(0,55fr) minmax(0,45fr);
-  grid-template-rows:30fr 28fr 30fr 12fr;
+  grid-template-rows:30fr 28fr minmax(148px,30fr) 12fr;
 }
-[data-theme=winamp] #home .hero {
+[data-layout=winamp] #home .hero {
   background:var(--lcd);
-  box-shadow:var(--frame);
-  border:5px solid #484a62;
+  box-shadow:var(--frame),inset 0 0 0 2px #101019;
+  border:6px solid var(--rim);
   --player:0px;
+  --bands:40%;
 }
-[data-theme=winamp] #home .hero.hasPlayer { --player:clamp(124px,23vh,165px) }
-[data-theme=winamp] #land { display:none }
-[data-theme=winamp] .hero:not(.photo) #pixelScene { display:block; position:absolute; width:100%; image-rendering:pixelated }
-[data-theme=winamp] #home :is(#pixelScene,#scenery,.hero.photo:after) { height:calc(100% - var(--player)) }
-[data-theme=winamp] #home .now { top:0; margin:0 3%; height:calc(100% - var(--player)); display:flex; flex-direction:column; justify-content:center; gap:6px; color:var(--led) }
-[data-theme=winamp] #clock { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%) }
-[data-theme=winamp] #digits { display:block; width:44%; max-height:56%; height:auto; fill:currentColor; filter:drop-shadow(0 1px 2px #050617) }
-[data-theme=winamp] #date { font:bold clamp(14px,1.65vw,23px) var(--mono); letter-spacing:0; text-shadow:1px 1px 2px #000 }
-[data-theme=winamp] #home #weatherBox { top:2%; right:1%; background:#090c1d9e; padding:5px 8px; border-radius:0; text-align:right; box-shadow:none }
-[data-theme=winamp] #weather { text-align:right }
-[data-theme=winamp] #wxLine { justify-content:flex-end }
-[data-theme=winamp] #wxLine em { margin-left:0 }
-[data-theme=winamp] #wxAt, [data-theme=winamp] #weatherBox a { color:var(--dim) }
+[data-layout=winamp] #home .hero.hasPlayer { --player:clamp(119px,21vh,160px) }
+[data-layout=winamp] #home .hero:is(.hasPlayer,.photo) { --bands:0px }
+[data-layout=winamp] #land { display:none }
+[data-layout=winamp] #home :is(#scenery,.hero.photo:after) { height:calc(100% - var(--player)) }
+[data-layout=winamp] #home .hero.photo:after { background:linear-gradient(#000d,#0007 90px,transparent 190px) }
+[data-layout=winamp] #home .hero.photo .now { filter:drop-shadow(0 1px 2px black) }
+[data-layout=winamp] #home .now {
+  top:0; margin:0 3%; height:calc(100% - var(--player) - var(--bands));
+  display:flex; flex-direction:column; justify-content:center;
+  gap:clamp(7px,1.8vh,16px); color:var(--led);
+}
+[data-layout=winamp] #home .photo .now { height:min(155px,100% - var(--player)) }
+[data-layout=winamp] #clock, [data-theme=winamp] #date {
+  position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%);
+}
+[data-layout=winamp] #digits { display:block; width:48%; max-height:57%; height:auto; fill:currentColor }
+[data-theme=winamp] #digits { shape-rendering:crispEdges }
+[data-theme=winamp] #digits g+g, [data-theme=modern] #digits g:first-child { display:none }
+[data-theme=winamp] #ampDate { display:block; max-width:50%; height:auto; fill:currentColor }
+[data-layout=winamp] #home #weatherBox {
+  top:0; right:3%; padding:0; min-width:0; width:45%; text-align:right;
+  height:calc(100% - var(--player) - var(--bands)); display:flex; flex-wrap:wrap;
+  align-content:center; justify-content:flex-end; background:none; border-radius:0; box-shadow:none;
+  color:var(--led); font-family:var(--mono);
+}
+[data-layout=winamp] #home .photo #weatherBox { height:min(155px,100% - var(--player)); text-shadow:1px 1px 2px black }
+.christmas[data-layout=winamp] #home .hero.photo #weatherBox { height:min(145px,100% - var(--player) - 20px) }
+[data-layout=winamp] #weather { text-align:right; min-width:0 }
+[data-layout=winamp] #home #wxLine { justify-content:flex-end; gap:5px }
+[data-layout=winamp] #home #wxLine b { font-family:var(--mono); letter-spacing:0 }
+[data-layout=winamp] #wxLine em { margin-left:0 }
+[data-layout=winamp] #home #wxName { max-width:none; font-weight:400 }
+[data-layout=winamp] #wxAt, [data-layout=winamp] #weatherBox a { color:var(--dim); font:12px Tahoma,Arial,sans-serif; margin-top:3px }
+[data-layout=winamp] #home #indoor { color:var(--gold); font:600 clamp(13px,1.45vw,18px)/1.3 Tahoma,Arial,sans-serif }
+[data-layout=winamp] #indoor>span { max-width:calc(100% - 13ch) }
+[data-layout=winamp] .hero:not(.photo,.hasPlayer) #ampBands {
+  display:flex; align-items:flex-end; position:absolute; bottom:5%; left:3%; right:3%; height:calc(var(--bands) - 7%);
+  gap:clamp(1px,.18vw,3px); pointer-events:none; container-type:size;
+  background:radial-gradient(#525a6e59 .8px,transparent .9px) 0 0/5px 5px;
+}
+[data-layout=winamp] :is(#ampBands,#spectrum) i {
+  position:relative; flex:1; background:var(--meter) bottom/100% 100cqh;
+}
+[data-layout=winamp] #ampBands i:before {
+  content:""; position:absolute; inset:-5px 0 auto; height:2px; background:var(--ink);
+}
+[data-layout=winamp] :is(#ampBands,#spectrum):after {
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(to top,transparent 0 3px,var(--lcd) 3px 4px);
+}
+[data-layout=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) #ampBands { display:none }
+[data-layout=winamp] #home #weeklyPrompt {
+  bottom:calc(var(--player) + 4px); left:3%; padding:3px 8px; border-radius:var(--key-radius);
+  background:var(--key); box-shadow:var(--edge); color:var(--keys-text); border:1px solid black;
+}
+[data-layout=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) .now { height:calc(100% - var(--player) - 55px) }
+@media(min-width:741px) {
+  [data-layout=winamp] #home #weeklyPrompt { width:46%; font-size:clamp(12px,1.35vw,16px) }
+  [data-layout=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) { --bands:0px }
+  [data-layout=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) .now { gap:3px }
+}
+@media(min-width:741px) and (max-height:587px) {
+  [data-layout=winamp] #home .hero.hasPlayer:has(#weeklyPrompt:not([hidden])) .now { height:calc(100% - var(--player) - 49px) }
+  [data-layout=winamp] #home .hero.hasPlayer:has(#weeklyPrompt:not([hidden])) #ampDate { max-height:10px }
+}
 
 /* Transport and real group volume. */
-[data-theme=winamp] #nowPlaying {
+[data-layout=winamp] #nowPlaying {
   height:var(--player); padding:0 3px 3px;
   background:var(--panel); box-shadow:var(--frame);
   display:grid; grid-template-columns:12% 12% 1fr;
-  grid-template-rows:22px 1fr 44px; gap:4px;
+  grid-template-rows:20px 1fr 44px; gap:4px;
 }
-[data-theme=winamp] #nowPlaying:before {
+[data-layout=winamp] #nowPlaying:before {
   content:"SONOS"; position:static; z-index:auto; grid-column:1/-1;
   text-align:center; font:bold 13px/22px Tahoma,Arial,sans-serif; letter-spacing:2px;
   text-shadow:1px 1px black;
   background:var(--rails) left center/40% 8px no-repeat,var(--rails) right center/40% 8px no-repeat;
 }
-[data-theme=winamp] #playingInfo {
+[data-layout=winamp] #playingInfo {
   grid-column:1/-1; background:var(--lcd); color:var(--led); box-shadow:var(--well);
   margin:0; padding:0 10px; height:100%; font-family:var(--mono);
 }
-[data-theme=winamp] #playingInfo .grow { display:flex; flex-direction:column-reverse }
-[data-theme=winamp] #playingRoom { color:var(--dim); font-size:14px }
-[data-theme=winamp] #playingTrack { font-size:clamp(16px,1.85vw,24px); margin:0 }
-[data-theme=winamp] #playingCover { border-radius:0; width:38px }
-[data-theme=winamp] #playingInfo svg { display:none }
-[data-theme=winamp] #spectrum {
-  height:36px; width:20%; flex:none; display:flex; gap:1px; align-items:flex-end;
-}
-[data-theme=winamp] #spectrum i {
-  flex:1;
-  background:repeating-linear-gradient(to top,transparent 0 2px,var(--lcd) 2px 3px),
-    linear-gradient(#ff674c 15%,#ffcc54 35%,#89ef6a 65%) bottom/100% 36px;
-}
-[data-theme=winamp] #nowPlaying:has(#quickToggle[aria-label="Afspil"]) #spectrum { filter:grayscale(1); opacity:.5 }
-[data-theme=winamp] #nowPlaying button:not(#playingInfo) { width:100%; min-width:44px; margin:0; filter:none; border-radius:0 }
-[data-theme=winamp] #quickVolume {
+[data-layout=winamp] #playingInfo .grow { display:flex; flex-direction:column-reverse }
+[data-layout=winamp] #playingRoom { color:var(--dim); font-size:14px }
+[data-layout=winamp] #playingTrack { font-size:clamp(16px,1.85vw,24px); margin:0 }
+[data-layout=winamp] #playingCover { border-radius:0; width:38px }
+[data-layout=winamp] #playingInfo svg { display:none }
+[data-layout=winamp] #spectrum { position:relative; height:36px; width:20%; flex:none; display:flex; gap:1px; align-items:flex-end; container-type:size }
+[data-layout=winamp] #nowPlaying button:not(#playingInfo) { width:100%; min-width:44px; margin:0; filter:none; border-radius:0 }
+[data-layout=winamp] #quickVolume {
   justify-self:end; margin:0; gap:6px; font:bold 14px var(--mono);
   background:none; box-shadow:none; border-radius:0;
 }
-[data-theme=winamp] #nowPlaying #quickVolume button { width:46px }
-[data-theme=winamp] #quickVolume:before { content:"LYD" }
-[data-theme=winamp] #playingLevel { display:flex; gap:8px; align-items:center; color:var(--led) }
-[data-theme=winamp] #playingLevel:before {
-  content:""; width:clamp(62px,10vw,148px); height:14px; box-shadow:var(--well);
-  background:repeating-linear-gradient(90deg,transparent 0 6px,var(--lcd) 6px 8px),
-    linear-gradient(to right,var(--led) var(--volume),#292a42 var(--volume));
-}
+[data-layout=winamp] #nowPlaying #quickVolume button { width:46px }
+[data-layout=winamp] #quickVolume:before { content:"LYD" }
+[data-layout=winamp] #playingLevel { display:flex; gap:8px; align-items:center; color:var(--led) }
+[data-layout=winamp] #playingLevel:before { content:""; width:clamp(62px,10vw,148px); box-shadow:var(--well) }
 /* Agenda, dinner and the four family channels. */
-[data-theme=winamp] #home :is(#nextEvent,.supper,.member) {
+[data-layout=winamp] #home :is(#nextEvent,.supper,.member) {
   background:var(--lcd); color:var(--led);
   box-shadow:var(--frame);
-  border:5px solid #494b65;
+  border:5px solid var(--rim);
   padding:0 10px;
 }
-[data-theme=winamp] #nextEvent .label, [data-theme=winamp] #meal .label {
+[data-layout=winamp] #nextEvent .label, [data-layout=winamp] #meal .label {
   display:flex; text-align:center; align-items:center; justify-content:center;
   gap:8px; min-height:24px; color:var(--ink); background:var(--paper);
   margin:0 -10px; text-shadow:1px 1px #000; font-size:13px;
 }
-[data-theme=winamp] #home .label:before, [data-theme=winamp] #home .label:after,
-[data-theme=winamp] .member .who:after {
+[data-layout=winamp] #home .label:before, [data-layout=winamp] #home .label:after,
+[data-layout=winamp] .member .who:after {
   content:""; flex:1; height:8px; background:var(--rails);
 }
-[data-theme=winamp] #nextEvent { grid-template-columns:minmax(0,1fr); gap:0 }
-[data-theme=winamp] #home :is(.arrow,#meal>svg,.member .avatar[aria-hidden]) { display:none }
-[data-theme=winamp] .slot+.slot { border-color:#303044 }
-[data-theme=winamp] :is(.slot b,.upcoming b,#calWarning) { color:var(--gold) }
-[data-theme=winamp] .slot:has(.soon) { background:#202447; margin:0 -9px; padding:0 9px }
-[data-theme=winamp] #meal { padding:0; border-radius:0; background:none; align-items:start }
-[data-theme=winamp] #meal strong { font:bold clamp(17px,2vw,28px) var(--mono); margin:3px 0 1px }
-[data-theme=winamp] #meal small { color:var(--dim); font-size:clamp(14px,1.46vw,18px) }
-[data-theme=winamp] #meal .avatar { display:none }
-[data-theme=winamp] #home #tomorrow { padding:0; border-color:#383851; color:var(--gold); background:none; min-height:38px }
-[data-theme=winamp] #people { padding:0; gap:5px }
-[data-theme=winamp] #people .member {
-  grid-template-rows:1fr 1fr auto;
+[data-layout=winamp] #nextEvent { grid-template-columns:minmax(0,1fr); gap:0 }
+[data-layout=winamp] #home :is(.arrow,#meal>svg,.member .avatar[aria-hidden]) { display:none }
+[data-layout=winamp] .slot+.slot { border-color:#303044 }
+[data-layout=winamp] :is(.slot b,.upcoming b,#calWarning) { color:var(--gold) }
+[data-layout=winamp] .slot:has(.soon) { color:var(--led) }
+[data-layout=winamp] #meal { padding:0; border-radius:0; background:none; align-items:start }
+[data-layout=winamp] #meal strong { font:bold clamp(17px,2vw,28px) var(--mono); margin:3px 0 1px }
+[data-layout=winamp] #meal small { color:var(--dim); font-size:clamp(14px,1.46vw,18px) }
+[data-layout=winamp] #meal .avatar { display:none }
+[data-layout=winamp] #home #tomorrow { padding:0; border-color:#383851; color:var(--gold); background:none; min-height:44px }
+[data-layout=winamp] #people { padding:0; gap:5px }
+[data-layout=winamp] #people .member {
+  grid-template-rows:minmax(44px,1fr) minmax(44px,1fr) auto;
   padding:0 6px;
   min-height:0;
   min-width:0;
 }
-[data-theme=winamp] .member .who {
+[data-layout=winamp] .member .who {
   font:bold clamp(17px,2vw,23px) var(--mono); background:none;
   min-height:0; gap:8px; border-radius:0;
 }
-[data-theme=winamp] .member .who:before { content:counter(channel,decimal-leading-zero); color:#aab1cf; font:14px var(--mono) }
-[data-theme=winamp] #people { counter-reset:channel }
-[data-theme=winamp] .member { counter-increment:channel }
-[data-theme=winamp] .member .avatar { width:32px; border-radius:0 }
-[data-theme=winamp] .member .who:after { opacity:.4 }
-[data-theme=winamp] .upcoming { color:var(--dim); min-height:0; margin:0; align-self:stretch }
-[data-theme=winamp] .upcoming span { display:block; white-space:nowrap; text-overflow:ellipsis }
-[data-theme=winamp] .replies { gap:3px; margin:3px -6px 0; background:var(--paper) }
-[data-theme=winamp] #people .replies [data-answer="1"][aria-pressed=true] { color:var(--led) }
+[data-layout=winamp] .member .who:before { content:counter(channel,decimal-leading-zero); color:#aab1cf; font:14px var(--mono) }
+[data-layout=winamp] #people { counter-reset:channel }
+[data-layout=winamp] .member { counter-increment:channel }
+[data-layout=winamp] .member .avatar { width:32px; border-radius:0 }
+[data-layout=winamp] .member .who:after { opacity:.4 }
+[data-layout=winamp] .upcoming { color:var(--dim); min-height:0; margin:0; align-self:stretch }
+[data-layout=winamp] .upcoming span { display:block; white-space:nowrap; text-overflow:ellipsis }
+[data-layout=winamp] .replies { gap:3px; margin:3px -6px 0; background:var(--paper) }
+[data-layout=winamp] #people .replies [data-answer="1"][aria-pressed=true] { color:var(--led) }
 
 /* Week view, editors, galleries and dialogs. */
-[data-theme=winamp] .overlay { background:#080912b8 }
-[data-theme=winamp] .sheet {
+[data-layout=winamp] .overlay { background:#080912b8 }
+[data-layout=winamp] .sheet {
   background:var(--panel); color:var(--ink); border-radius:0;
   box-shadow:var(--frame),0 10px 24px #06061190; border:3px solid #53556f;
 }
-[data-theme=winamp] .sheet h1, [data-theme=winamp] #plan h1 {
+[data-layout=winamp] .sheet h1, [data-layout=winamp] #plan h1 {
   font:bold clamp(18px,2.4vw,27px) var(--mono); color:var(--gold); letter-spacing:0;
   text-shadow:1px 2px #121221;
 }
-[data-theme=winamp] .sheet .bar:after { content:""; background:var(--rails); height:8px; flex:1; order:1 }
-[data-theme=winamp] .sheet .bar .close { order:2 }
-[data-theme=winamp] #radioSheet .bar:after { display:none }
-[data-theme=winamp] .sheet h2, [data-theme=winamp] .sheet legend { color:var(--gold) }
-[data-theme=winamp] .sheet .action { background:var(--paper) }
-[data-theme=winamp] :is(#overlay,#pictures,#sound,#radioSheet) .primary { background:linear-gradient(#fff0b0,#ffbf55); color:#201909; box-shadow:inset 2px 2px #fff3cc,inset -2px -2px #916039 }
-[data-theme=winamp] :is(#overlay,#sound,#radioSheet,#radioGrid,#pictures) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),
-[data-theme=winamp] :is(#rows,#wxHours,#calList,#nowWx,#sPlaying) {
+[data-layout=winamp] .sheet .bar:after { content:""; background:var(--rails); height:8px; flex:1; order:1 }
+[data-layout=winamp] .sheet .bar .close { order:2 }
+[data-layout=winamp] #radioSheet .bar:after { display:none }
+[data-layout=winamp] .sheet h2, [data-layout=winamp] .sheet legend { color:var(--gold) }
+[data-layout=winamp] .sheet .action { background:var(--paper) }
+[data-layout=winamp] :is(#overlay,#pictures,#sound,#radioSheet) .primary { background:linear-gradient(#fff0b0,#ffbf55); color:#201909; box-shadow:inset 2px 2px #fff3cc,inset -2px -2px #916039 }
+[data-layout=winamp] :is(#overlay,#sound,#radioSheet,#radioGrid,#pictures) :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea),
+[data-layout=winamp] :is(#rows,#wxHours,#calList,#nowWx,#sPlaying) {
   color:var(--led); background:var(--lcd); box-shadow:var(--well); border-radius:0; border-color:#212134;
 }
-[data-theme=winamp] .sheet :is(input,textarea)::placeholder { color:#abb2c4 }
-[data-theme=winamp] #plan .row { color:var(--led); border-radius:0; border-color:#36364c }
-[data-theme=winamp] #plan .row:is(.focus,:hover), [data-theme=winamp] #calList h2,
-[data-theme=winamp] .wxRow.head { color:var(--gold); background:#262846; border-radius:0 }
-[data-theme=winamp] #overlay .answer.a1 { color:var(--led); background:var(--lcd); text-shadow:none; box-shadow:var(--well) }
-[data-theme=winamp] #overlay .answer.a2 { color:var(--gold); background:var(--mint); text-shadow:none; box-shadow:var(--well) }
-[data-theme=winamp] :is(#wxHours,#nowWx,#sPlaying) { padding:8px }
-[data-theme=winamp] #photosGrid img { border-radius:0 }
-[data-theme=winamp] #userPictures small { color:inherit }
-[data-theme=winamp] #picReport { color:var(--led) }
-[data-theme=winamp] #notice,
-[data-theme=winamp] #sound :is(#sConfirm,#sNote:not(:empty)) {
+[data-layout=winamp] .sheet :is(input,textarea)::placeholder { color:#abb2c4 }
+[data-layout=winamp] #plan .row { color:var(--led); border-radius:0; border-color:#36364c }
+[data-layout=winamp] #plan .row:is(.focus,:hover), [data-layout=winamp] #calList h2,
+[data-layout=winamp] .wxRow.head { color:var(--gold); background:var(--highlight); border-radius:0 }
+[data-layout=winamp] #overlay .answer.a1 { color:var(--led); background:var(--lcd); text-shadow:none; box-shadow:var(--well) }
+[data-layout=winamp] #overlay .answer.a2 { color:var(--gold); background:var(--mint); text-shadow:none; box-shadow:var(--well) }
+[data-layout=winamp] :is(#wxHours,#nowWx,#sPlaying) { padding:8px }
+[data-layout=winamp] #photosGrid img { border-radius:0 }
+[data-layout=winamp] #userPictures small { color:inherit }
+[data-layout=winamp] #picReport { color:var(--led) }
+[data-layout=winamp] #notice,
+[data-layout=winamp] #sound :is(#sConfirm,#sNote:not(:empty)) {
   background:#202137; color:var(--gold); border:2px solid #f4bf57; border-radius:0;
 }
-[data-theme=winamp] :is(#sound #sFormError,#radioError,#picReport.bad,.action #error) { color:#ffc2ac }
+[data-layout=winamp] :is(#sound #sFormError,#radioError,#picReport.bad,.action #error) { color:#ffc2ac }
 
 /* Sonos mixer, playlists and morning schedule. */
-[data-theme=winamp] #sound .sCard, [data-theme=winamp] #radioGrid .scheduleRow,
-[data-theme=winamp] #radioStations label {
+[data-layout=winamp] #sound .sCard, [data-layout=winamp] #radioGrid .scheduleRow,
+[data-layout=winamp] #radioStations label {
   border-radius:0; background:var(--mint); box-shadow:var(--well); border-color:#141525;
 }
-[data-theme=winamp] #sound .sCard.live, [data-theme=winamp] #radioGrid .chosen,
-[data-theme=winamp] #radioStations label.chosen {
+[data-layout=winamp] #sound .sCard.live, [data-layout=winamp] #radioGrid .chosen,
+[data-layout=winamp] #radioStations label.chosen {
   background:var(--lcd); color:var(--led); box-shadow:var(--well);
 }
-[data-theme=winamp] #sound .sTop strong, [data-theme=winamp] #sound .sLevel output { font:bold 17px var(--mono); color:var(--gold) }
-[data-theme=winamp] #sound .live .sTrack { color:var(--led) }
-[data-theme=winamp] #sound .sLevel input {
+[data-layout=winamp] #sound .sTop strong, [data-layout=winamp] #sound .sLevel output { font:bold 17px var(--mono); color:var(--gold) }
+[data-layout=winamp] #sound .live .sTrack { color:var(--led) }
+[data-layout=winamp] #sound .sLevel input {
   appearance:none; padding:0; cursor:pointer; border:0; border-radius:0;
   background:linear-gradient(to right,var(--led) var(--volume),#141524 var(--volume)) center/100% 7px no-repeat;
 }
-[data-theme=winamp] .sLevel input::-webkit-slider-thumb {
+[data-layout=winamp] .sLevel input::-webkit-slider-thumb {
   appearance:none; width:18px; height:24px;
   background:var(--key); border:1px solid #11121d; box-shadow:var(--edge);
 }
-[data-theme=winamp] .sLevel input::-moz-range-thumb {
+[data-layout=winamp] .sLevel input::-moz-range-thumb {
   width:18px; height:24px; border-radius:0;
   background:var(--key); border:1px solid #11121d; box-shadow:var(--edge);
 }
-[data-theme=winamp] #sound .sLevel span { min-width:0; overflow-wrap:anywhere }
-[data-theme=winamp] #sound .sLevel button { flex:none }
-[data-theme=winamp] #sound #sStop { background:linear-gradient(#ffded4,#e8aea0) }
-[data-theme=winamp] #sound :is(#sStop,.sEntry button), [data-theme=winamp] #pictures .removePhoto { color:#631b17 }
-[data-theme=winamp] #sound .sPicks button { background:var(--lcd); color:var(--led); font-family:var(--mono); text-shadow:none; box-shadow:var(--well) }
-[data-theme=winamp] #sound .sPicks button:active { background:#262846; color:var(--gold) }
-[data-theme=winamp] #sound .sPicks button:before { color:var(--gold) }
-[data-theme=winamp] #sound .sManage { padding:6px 10px; text-decoration:none }
-[data-theme=winamp] #radioSheet .radioTime span { color:#211d19; border-radius:0 }
-[data-theme=winamp] #radioSheet #radioPause[aria-checked=true] { color:var(--gold); background:var(--selected) }
-[data-theme=winamp] #radioPause i, [data-theme=winamp] #radioPause i:after { border-radius:0; background:#28293f }
-[data-theme=winamp] #radioPause i:after { background:var(--key); box-shadow:var(--edge) }
-[data-theme=winamp] #radioPause[aria-checked=true] i { background:#6b422d }
-[data-theme=winamp] #radioPause:not([aria-checked=true]) small { color:#292a42 }
-[data-theme=winamp] :is(#themePicker,#radioSheet,#sound) input:is([type=radio],[type=checkbox]) { accent-color:#86d976 }
+[data-layout=winamp] #sound .sLevel span { min-width:0; overflow-wrap:anywhere }
+[data-layout=winamp] #sound .sLevel button { flex:none }
+[data-layout=winamp] #sound #sStop { background:linear-gradient(#ffded4,#e8aea0) }
+[data-layout=winamp] #sound :is(#sStop,.sEntry button), [data-layout=winamp] #pictures .removePhoto { color:#631b17 }
+[data-layout=winamp] #sound .sPicks button { background:var(--lcd); color:var(--led); font-family:var(--mono); text-shadow:none; box-shadow:var(--well) }
+[data-layout=winamp] #sound .sPicks button:active { background:#262846; color:var(--gold) }
+[data-layout=winamp] #sound .sPicks button:before { color:var(--gold) }
+[data-layout=winamp] #sound .sManage { padding:6px 10px; text-decoration:none }
+[data-layout=winamp] #radioSheet .radioTime span { color:#211d19; border-radius:0 }
+[data-layout=winamp] #radioSheet #radioPause[aria-checked=true] { color:var(--gold); background:var(--selected) }
+[data-layout=winamp] #radioPause i, [data-layout=winamp] #radioPause i:after { border-radius:0; background:#28293f }
+[data-layout=winamp] #radioPause i:after { background:var(--key); box-shadow:var(--edge) }
+[data-layout=winamp] #radioPause[aria-checked=true] i { background:#6b422d }
+[data-layout=winamp] #radioPause:not([aria-checked=true]) small { color:#292a42 }
+[data-layout=winamp] :is(#themePicker,#radioSheet,#sound) input:is([type=radio],[type=checkbox]) { accent-color:var(--led) }
 
 @media(min-width:741px) and (max-height:587px) {
-  [data-theme=winamp] { --head:68px }
-  [data-theme=winamp] header { grid-template-rows:16px 44px; gap:2px }
-  [data-theme=winamp] .brand { font-size:13px }
-  [data-theme=winamp] #home { min-height:412px; gap:3px; padding:3px 5px 5px; grid-template-rows:29fr 28fr 31fr 12fr }
-  [data-theme=winamp] #home .hero.hasPlayer { --player:106px }
-  [data-theme=winamp] #nowPlaying { gap:2px; grid-template-rows:15px 1fr 44px }
-  [data-theme=winamp] #nowPlaying:before { line-height:15px; font-size:11px }
-  [data-theme=winamp] #playingRoom { font-size:12px }
-  [data-theme=winamp] #home #weatherBox { padding:2px 6px }
-  [data-theme=winamp] #home :is(#nextEvent,.supper,.member) { border-width:3px }
-  [data-theme=winamp] #home .label { font-size:11px; min-height:16px }
-  [data-theme=winamp] #meal strong { margin:0 }
-  [data-theme=winamp] #home #tomorrow { min-height:34px }
-  [data-theme=winamp] #people .replies button { min-height:40px }
-  [data-theme=winamp] #people .member { grid-template-rows:32px 1fr auto }
-  [data-theme=winamp] #home .member .who { font-size:16px }
+  [data-layout=winamp] { --head:68px }
+  [data-layout=winamp] header { grid-template-rows:16px 44px; gap:2px }
+  [data-layout=winamp] .brand { font-size:13px }
+  [data-layout=winamp] #home { min-height:412px; gap:3px; padding:3px 5px 5px; grid-template-rows:minmax(0,1fr) minmax(0,1fr) 144px 44px }
+  [data-layout=winamp] #playingRoom { font-size:12px }
+  [data-layout=winamp] #home :is(#nextEvent,.supper,.member) { border-width:3px }
+  [data-layout=winamp] #home .label { font-size:11px; min-height:16px }
+  [data-layout=winamp] #meal strong { margin:0 }
+  [data-layout=winamp] #home .member .who { font-size:16px }
 }
 @media(max-width:740px) {
-  [data-theme=winamp] header { grid-template-columns:1fr; padding-inline:4px; position:relative }
-  [data-theme=winamp] #status { position:absolute; right:6px; top:4px; height:22px; background:var(--paper); font-size:0; width:22px; z-index:1 }
-  [data-theme=winamp] #status:before { margin:0 }
-  [data-theme=winamp] .nav #daytab svg { display:none }
-  [data-theme=winamp] .nav #photosBtn { flex-direction:column; gap:1px }
-  [data-theme=winamp] .nav button { white-space:nowrap; padding:0 6px; min-width:44px }
-  [data-theme=winamp] #home {
+  [data-layout=winamp] header { grid-template-columns:1fr; padding-inline:4px; position:relative }
+  [data-layout=winamp] #status { position:absolute; right:6px; top:4px; height:22px; background:var(--paper); font-size:0; width:22px; z-index:1 }
+  [data-layout=winamp] #status:before { margin:0 }
+  [data-layout=winamp] .nav #daytab svg { display:none }
+  [data-layout=winamp] .nav #photosBtn { flex-direction:column; gap:1px }
+  [data-layout=winamp] .nav button { white-space:nowrap; padding:0 6px; min-width:44px }
+  [data-layout=winamp] #home {
     padding:3px 4px 6px; gap:5px; grid-template-columns:minmax(0,1fr);
     height:auto; min-height:calc(100svh - var(--head));
     grid-template-rows:auto auto auto auto 62px;
   }
-  [data-theme=winamp] #home .hero { height:calc(clamp(150px,40vw,235px) + var(--player)) }
-  [data-theme=winamp] #home .hero.hasPlayer { --player:132px }
-  [data-theme=winamp] #home #weatherBox { padding:4px 6px }
-  [data-theme=winamp] #home #date { font-size:clamp(12px,3.7vw,18px) }
-  [data-theme=winamp] #nowPlaying { grid-template-columns:48px 48px 1fr }
-  [data-theme=winamp] #nowPlaying:before { background-size:34% 8px }
-  [data-theme=winamp] #quickVolume { gap:4px }
-  [data-theme=winamp] #quickVolume:before { display:none }
-  [data-theme=winamp] #playingLevel { gap:4px }
-  [data-theme=winamp] #playingLevel:before { width:clamp(40px,calc(100vw - 290px),125px) }
-  [data-theme=winamp] #playingInfo { padding:0 6px; gap:6px }
-  [data-theme=winamp] #playingRoom { font-size:12px }
-  [data-theme=winamp] #nextEvent { grid-template-rows:auto repeat(3,auto) }
-  [data-theme=winamp] #meal { min-height:92px }
-  [data-theme=winamp] #home #tomorrow { min-height:44px }
-  [data-theme=winamp] #people .member { grid-template-rows:40px 45px auto }
-  [data-theme=winamp] #people .member .who { font-size:16px; gap:5px }
-  [data-theme=winamp] #people .replies button { min-height:44px; font-size:13px }
-  [data-theme=winamp] #week .day { flex-direction:column; font-size:13px; gap:1px }
-  [data-theme=winamp] #week .day strong { font-size:20px }
-  [data-theme=winamp] .sheet .bar { gap:6px }
-  [data-theme=winamp] #sound .sLevel button { min-height:44px }
-  [data-theme=winamp] .sheet { padding-inline:10px }
-  [data-theme=winamp] #wxHours { padding:2px }
+  [data-layout=winamp] #nowPlaying { grid-template-columns:48px 48px 1fr }
+  [data-layout=winamp] #nowPlaying:before { background-size:34% 8px }
+  [data-layout=winamp] #quickVolume { gap:4px }
+  [data-layout=winamp] #quickVolume:before { display:none }
+  [data-layout=winamp] #playingLevel { gap:4px }
+  [data-layout=winamp] #playingLevel:before { width:clamp(40px,calc(100vw - 290px),125px) }
+  [data-layout=winamp] #playingInfo { padding:0 6px; gap:6px }
+  [data-layout=winamp] #playingRoom { font-size:12px }
+  [data-layout=winamp] #nextEvent { grid-template-rows:auto repeat(3,auto) }
+  [data-layout=winamp] #home #tomorrow { min-height:44px }
+  [data-layout=winamp] #people .member .who { font-size:16px; gap:5px }
+  [data-layout=winamp] #people .replies button { min-height:44px; font-size:13px }
+  [data-layout=winamp] #week .day { flex-direction:column; font-size:13px; gap:1px }
+  [data-layout=winamp] #week .day strong { font-size:20px }
+  [data-layout=winamp] .sheet .bar { gap:6px }
+  [data-layout=winamp] #sound .sLevel button { min-height:44px }
+  [data-layout=winamp] .sheet { padding-inline:10px }
+  [data-layout=winamp] #wxHours { padding:2px }
 }
 @media(max-width:365px) {
-  [data-theme=winamp] .nav button { font-size:13px }
-  [data-theme=winamp] #people .replies button { font-size:12px }
-  [data-theme=winamp] #sound .sQuick button { flex:1 1 auto }
-  [data-theme=winamp] #userPictures { grid-template-columns:1fr 1fr }
-  [data-theme=winamp] #playingLevel:before { display:none }
+  [data-layout=winamp] .nav button { font-size:13px }
+  [data-layout=winamp] #people .replies button { font-size:12px }
+  [data-layout=winamp] #sound .sQuick button { flex:1 1 auto }
+  [data-layout=winamp] #userPictures { grid-template-columns:1fr 1fr }
+  [data-layout=winamp] #playingLevel:before { display:none }
+}
+
+/* Player title bars and the playlist strip. */
+[data-layout=winamp] .standardTitle { display:none }
+[data-layout=winamp] .ampTitle { display:block }
+[data-layout=winamp] .brand .bolt { height:19px }
+[data-layout=winamp] .nav button.on:before { content:""; width:6px; height:6px; background:var(--led); box-shadow:0 0 0 1px #12151c }
+[data-layout=winamp] #week { background:var(--lcd); gap:0; box-shadow:var(--frame) }
+[data-layout=winamp] #week .day:not(.today) { background:var(--lcd); color:var(--led); box-shadow:none; text-shadow:none; border:0; border-left:1px solid var(--paper); font-weight:400 }
+[data-layout=winamp] #week .day.today { background:var(--highlight); color:white; box-shadow:inset 0 0 0 1px #afc5ff77 }
+[data-layout=winamp] #week .day .missingCook { color:var(--gold); --hat-ink:var(--lcd) }
+[data-layout=winamp] #week .day:active { background:var(--highlight) }
+[data-layout=winamp] #week #wn { padding-inline:1.2vw; text-align:center; height:100%; text-shadow:none; color:var(--ink); background:var(--panel); box-shadow:var(--frame); font:700 clamp(13px,1.35vw,18px) Tahoma,Arial,sans-serif }
+[data-layout=winamp] #nextEvent .slot { padding-inline:6px; margin-inline:-6px }
+[data-layout=winamp] #nextEvent .label+.slot:has(.soon) { background:var(--highlight); color:white }
+[data-layout=winamp] .slot:has(.soon) b { color:var(--ink) }
+[data-layout=winamp] #nextEvent .slot em { color:var(--gold) }
+[data-layout=winamp] .member .who:before { color:var(--led); font-weight:bold }
+[data-layout=winamp] .member .who { color:var(--ink) }
+[data-layout=winamp] .member .upcoming { color:var(--led) }
+[data-layout=winamp] #people .replies [aria-pressed=true]:before { content:""; width:5px; height:5px; background:currentColor }
+[data-layout=winamp] #home #meal .dish { color:var(--ink); display:block; font-size:clamp(16px,1.8vw,22px); font-weight:bold }
+[data-layout=winamp] #home #meal strong:has(+.dish) { font-size:clamp(14px,1.5vw,19px) }
+[data-layout=winamp] #home #playingInfo { text-shadow:none }
+[data-theme=winamp] #playingInfo:before {
+  content:""; flex:none; width:0; height:0;
+  border:solid transparent; border-width:8px 0 8px 12px; border-left-color:var(--led);
+}
+[data-theme=winamp] #nowPlaying:has(#quickToggle[aria-label="Afspil"]) #playingInfo:before {
+  width:5px; height:15px; border:solid var(--led); border-width:0 4px;
+}
+@media(max-width:740px) { [data-theme=winamp] #playingInfo:before { display:none } }
+[data-layout=winamp] #home #nowPlaying { border-top:1px solid #060817; padding:0 5px 4px; gap:3px }
+[data-layout=winamp] #playingLevel:before { background:linear-gradient(to right,#23dc29,#ecff00 63%,#ff4b00) left center/var(--volume) 100% no-repeat,var(--lcd); height:9px }
+[data-layout=winamp] #home #quickVolume { margin:0 }
+[data-layout=winamp] #playingLevel { font-family:var(--mono) }
+[data-layout=winamp] #nowPlaying:has(#quickToggle[aria-label="Afspil"]) #spectrum { filter:grayscale(1); opacity:.5 }
+[data-theme=winamp] .nav button { font:700 clamp(13px,1.45vw,18px) Tahoma,Arial,sans-serif; text-transform:uppercase }
+[data-theme=winamp] #home .label { font-family:Tahoma,Arial,sans-serif; font-weight:bold; letter-spacing:1.6px }
+[data-theme=winamp] .replies svg { opacity:1 }
+[data-theme=winamp] #home .hero { border-style:solid; box-shadow:0 0 0 1px #0f1018,inset 1px 1px #0a0a11,inset -1px -1px #868795 }
+[data-theme=winamp] .brand .ampTitle { font:900 15px/1 "Arial Black",Arial,sans-serif; letter-spacing:2px; transform:skewX(-11deg) }
+[data-theme=winamp] #home .hero:not(.photo) #wxLine svg { filter:grayscale(1) sepia(1) saturate(4) hue-rotate(65deg) }
+
+/* Winamp Modern: blue display glass, satin silver controls and amber indicators. */
+[data-theme=modern] body { background:linear-gradient(110deg,#97a8be,#4b617c 25%,#8599b0 62%,#43536c) }
+[data-theme=modern] header { background:linear-gradient(#f5f8fc,#b3c2d5 32%,#6b819d 35%,#9fb2ca); border-radius:11px 11px 0 0 }
+[data-theme=modern] .brand { color:#1e3049; text-shadow:0 1px white; font:italic 900 20px/1 Arial,sans-serif; text-transform:lowercase; letter-spacing:-1px; gap:6px }
+[data-theme=modern] .brand .bolt { filter:drop-shadow(0 1px 1px #563318); width:15px }
+[data-theme=modern] .brand .bolt path { fill:#ff8915 }
+[data-theme=modern] .brand:before { flex:0 0 7px; background:none }
+[data-theme=modern] .brand:after { height:6px; margin:0 8px; background:var(--rails) }
+[data-theme=modern] .nav { gap:5px }
+[data-theme=modern] .nav button.on:before { background:#ff9100; box-shadow:0 0 4px #ff9100; border-radius:50% }
+[data-theme=modern] #status { border-radius:10px; font-size:clamp(11px,1.3vw,14px); letter-spacing:.06em }
+[data-theme=modern] #status.bad:before { background:#ff4b28 }
+[data-theme=modern] #status:before { border-radius:50%; background:#ff9e27; box-shadow:0 0 5px #ff9200 }
+[data-theme=modern] #home :is(.hero,#nextEvent,.supper,.member) {
+  border-radius:13px; background:linear-gradient(165deg,#213853,#0d1828 62%);
+  box-shadow:inset 0 2px 6px #000b,0 -1px #1e2b43,0 1px #e6edff;
+}
+[data-theme=modern] #home .hero:not(.photo,.framing) {
+  background:linear-gradient(165deg,#354d68 0%,#1a2c46 38%,#0b172a 39%,#142239);
+}
+[data-theme=modern] #digits { filter:drop-shadow(0 0 5px #55c5ff70); color:#daffff }
+[data-theme=modern] #date { font:600 clamp(14px,1.75vw,22px) Tahoma,Arial,sans-serif; letter-spacing:0 }
+[data-theme=modern] #home #ampBands { gap:2px }
+[data-theme=modern] #ampBands i:before { background:#ffac3a }
+[data-theme=modern] #home .label {
+  background:linear-gradient(#edf2f8,#b8cadb 55%,#94a9c2); color:#17283f;
+  text-shadow:0 1px #fff9; justify-content:start; letter-spacing:.05em; padding-inline:10px;
+}
+[data-theme=modern] #home .label:before { flex:0 0 7px; height:7px; border-radius:50%; background:#ff961a; box-shadow:inset 0 1px 2px #8e3b00,0 1px #fff }
+[data-theme=modern] #home .label:after { display:none }
+[data-theme=modern] #plan { background:var(--panel); min-height:calc(100vh - var(--head)) }
+[data-layout=winamp] #plan .weekTools button {
+  background:var(--key); border:1px solid #131929; border-radius:var(--key-radius);
+  box-shadow:var(--edge); color:var(--keys-text); font-weight:bold;
+}
+[data-layout=winamp] #plan .weekTools button:active { background:var(--selected); color:var(--gold); box-shadow:var(--well) }
+[data-theme=modern] #home .member .who:before { color:#ffb443 }
+[data-theme=modern] #home .member .who:after { opacity:1 }
+[data-theme=modern] #home .replies { background:none; padding:0 3px 3px }
+[data-theme=modern] #home .replies button { border-radius:16px }
+[data-theme=modern] #home #nowPlaying { background:linear-gradient(#99aeca,#607994 50%,#b5c6db 53%,#758da9) }
+[data-theme=modern] #home #nowPlaying:before { color:#152946; text-shadow:0 1px #ffffff90 }
+[data-theme=modern] #playingInfo { border-radius:6px; background:linear-gradient(#112039,#223d5d) }
+[data-theme=modern] #home #nowPlaying button:not(#playingInfo) { width:44px; border-radius:50%; justify-self:center }
+[data-theme=modern] #home #nowPlaying #lyricsOpen:not(#playingInfo) { width:auto; border-radius:22px }
+[data-theme=modern] #home #nowPlaying #quickToggle { background:linear-gradient(#ffedb9,#ffb13e 46%,#ee7a04 51%,#ffbd50); color:#212636; box-shadow:inset 0 1px #fff,0 0 0 2px #314860,inset 0 -2px 4px #a85400 }
+[data-theme=modern] #home #nowPlaying button:not(#playingInfo):active { background:var(--selected); color:var(--gold); box-shadow:var(--well) }
+[data-theme=modern] #quickVolume, [data-theme=modern] #playingLevel { color:#132338; text-shadow:0 1px #ffffff80 }
+[data-theme=modern] #playingLevel:before { background:linear-gradient(to right,#ff9712 var(--volume),#223649 var(--volume)); border-radius:7px }
+[data-theme=modern] #week { border-radius:9px; overflow:hidden }
+[data-theme=modern] #home #week .day { border-radius:0 }
+[data-theme=modern] #week .day.today { box-shadow:inset 0 3px var(--gold); background:linear-gradient(#506d92,#233752) }
+[data-theme=modern] .sheet { border-radius:13px; border-color:var(--rim) }
+[data-theme=modern] #smartHome { --house-edge:10px; --house-card:#17283d }
+@media(max-width:980px) {
+  [data-layout=winamp] .nav button { gap:4px }
+  [data-layout=winamp] #home #nowPlaying #lyricsOpen:not(#playingInfo) { width:44px; padding:0 }
+}
+@media(min-width:741px) and (max-width:900px) {
+  [data-layout=winamp] .nav button svg { width:17px }
+  [data-layout=winamp] #home .replies [aria-pressed=true]:before { display:none }
+}
+@media(min-width:741px) and (max-height:587px) {
+  [data-layout=winamp] #home .hero.hasPlayer { --player:98px }
+  [data-layout=winamp] #home #nowPlaying { grid-template-rows:44px 44px; padding-top:2px }
+  [data-layout=winamp] #nowPlaying:before { display:none }
+  [data-layout=winamp] #home #weatherBox { padding:0 }
+  [data-layout=winamp] #home #wxName { font-size:12px; margin:0 }
+  [data-layout=winamp] #home #indoor { font-size:12px }
+  [data-layout=winamp] #home #meal .dish { font-size:15px }
+  [data-layout=winamp] #home #meal :is(strong:has(+.dish),small:not(.dish)) { font-size:13px }
+  [data-layout=winamp] #home #meal .grow { display:grid; grid-template-columns:1fr auto; column-gap:6px }
+  [data-layout=winamp] #home #meal :is(.label,.dish) { grid-column:1/-1 }
+  [data-layout=winamp] #home #meal small:last-child { grid-column:2; grid-row:2 }
+  [data-layout=winamp] #home .slot b { line-height:1.04 }
+  [data-layout=winamp] #home #tomorrow { min-height:44px }
+  [data-theme=modern] .brand { font-size:15px }
+  [data-layout=winamp] .brand .bolt { height:14px }
+  [data-layout=winamp] #people .replies button { min-height:44px }
+}
+@media(max-width:740px) {
+  [data-layout=winamp] #home .hero { --bands:30%; height:calc(clamp(165px,43vw,235px) + var(--player)) }
+  [data-layout=winamp] #home .hero.hasPlayer { --player:114px; height:calc(140px + var(--player)) }
+  [data-layout=winamp] #home #nowPlaying { grid-template-rows:16px 1fr 44px; gap:2px }
+  [data-layout=winamp] #nowPlaying:before { line-height:16px }
+  [data-layout=winamp] #home #weatherBox { padding:0 }
+  [data-layout=winamp] #home #wxName { font-size:12px }
+  [data-layout=winamp] #home #indoor { font-size:12px }
+  [data-layout=winamp] #home #indoor>span { max-width:calc(100% - 85px) }
+  [data-layout=winamp] #home #ampDate { max-width:49% }
+  [data-layout=winamp] #home #date { font-size:clamp(12px,3.55vw,17px) }
+  [data-layout=winamp] .nav button.on:before, [data-layout=winamp] #people .replies [aria-pressed=true]:before { display:none }
+  [data-layout=winamp] .nav button { text-transform:none; gap:2px }
+  [data-layout=winamp] #people .member { grid-template-rows:44px 44px auto }
+  [data-layout=winamp] #home #meal { min-height:96px }
+  [data-layout=winamp] #home .member .who { gap:4px }
+  [data-layout=winamp] #status { background:var(--lcd); font-size:0 }
+}
+@media(max-width:455px) {
+  [data-layout=winamp] .nav { gap:2px }
+  [data-layout=winamp] .nav :is(button,#photosBtn,#radioOpen,#openAgenda,#smartOpen) { min-width:44px; padding-inline:1px }
+  [data-layout=winamp] .nav #plantab { flex:1.5 }
+  [data-layout=winamp] #home #wxAt { display:none }
 }

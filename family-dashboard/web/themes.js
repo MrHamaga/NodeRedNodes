@@ -27,15 +27,39 @@ function automaticSeason(year, month, day) {
   return 'none';
 }
 
+// USNO solar coordinates and equation of time (https://aa.usno.navy.mil/faq/sun_approx).
+// Use UTC throughout so a display's timezone and daylight saving cannot shift the horizon.
+function sundDaylight(now) {
+  const rad = Math.PI / 180;
+  const latitude = __SUNLAT__ * rad, longitude = __SUNLON__ * rad;
+  const days = (now - Date.UTC(2000,0,1,12)) / 86400000;
+  const anomaly = (357.529 + .98560028 * days) * rad;
+  const mean = (280.459 + .98564736 * days) * rad;
+  const ecliptic = mean + rad * (1.915 * Math.sin(anomaly) + .020 * Math.sin(2 * anomaly));
+  const tilt = (23.439 - .00000036 * days) * rad;
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(ecliptic), Math.cos(ecliptic));
+  const declination = Math.asin(Math.sin(tilt) * Math.sin(ecliptic));
+  const hourAngle = 2 * Math.PI * days + longitude + mean - ascension;
+  const sinAltitude = Math.sin(latitude) * Math.sin(declination)
+    + Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle);
+  // Standard sunrise/sunset includes refraction and the radius of the solar disc.
+  return sinAltitude >= Math.sin(-.8333 * rad);
+}
+
 // Restore before first paint. Some cast displays disable local storage.
 const dashboardTheme = (() => {
   const root = document.documentElement;
   const key = 'familie.theme', seasonKey = 'familie.season';
   const element = id => document.getElementById(id);
-  const colors = {family:'#103c40',winamp:'#37374f',blue:'#000099',gray:'#2b2c2d',jul:'#602630'};
+  const colors = {winamp:'#353644',modern:'#607994',blue:'#000099',gray:'#2b2c2d',jul:'#602630',sund:'#203a45'};
   function read(name, allowed) {
     try {
       const saved = localStorage.getItem(name);
+      // A retired fixed choice stays fixed, even during December's Auto switch.
+      if (name === key && saved === 'family') {
+        try { localStorage.setItem(key,'gray'); } catch {}
+        return 'gray';
+      }
       if (allowed.includes(saved)) return saved;
     } catch {}
     return 'auto';
@@ -43,18 +67,24 @@ const dashboardTheme = (() => {
   let minute, date = clockParts();
   let choice = read(key,Object.keys(colors));
   let decoration = read(seasonKey,['none','christmas','newyear','winter','easter','summer']);
+  function updateLight() {
+    const theme = root.dataset.theme;
+    const night = theme === 'sund' && !sundDaylight(Date.now());
+    root.toggleAttribute('data-night',night);
+    document.querySelector('meta[name=theme-color]').content = night ? '#131d2b' : colors[theme];
+  }
   function apply() {
     const automatic = automaticSeason(+date.year,+date.month,+date.day);
     root.dataset.season = decoration === 'auto' ? automatic : decoration;
     root.classList.toggle('christmas',root.dataset.season==='christmas');
     root.dataset.theme = choice === 'auto' ? (date.month==='12' ? 'jul' : 'gray') : choice;
-    root.dataset.layout = root.dataset.theme === 'jul' ? 'gray' : root.dataset.theme;
-    document.querySelector('meta[name=theme-color]').content = colors[root.dataset.theme];
+    const theme = root.dataset.theme;
+    root.dataset.layout = theme === 'modern' ? 'winamp' : ['jul','sund'].includes(theme) ? 'gray' : theme;
+    updateLight();
     const seasons = element('seasonPicker');
     if (seasons) {
       const current = seasons.querySelector('[value="'+automatic+'"]').textContent;
       seasons.options[0].textContent = 'Auto · '+current;
-      if (element('pixelScene').clientWidth) landscape(root.dataset.season==='christmas');
     }
   }
   apply();
@@ -122,7 +152,7 @@ const dashboardTheme = (() => {
       const height = frame.parentElement.clientHeight - player.offsetHeight;
       const bottom = frame.parentElement.getBoundingClientRect().bottom - player.offsetHeight;
       const textBottom = Math.max(weather.getBoundingClientRect().bottom,
-        root.dataset.theme==='winamp' ? 0 : caption.getBoundingClientRect().bottom);
+        root.dataset.layout==='winamp' ? 0 : caption.getBoundingClientRect().bottom);
       const room = Math.max(0, bottom - textBottom - 6);
       frame.style.height = Math.max(0,height)+'px';
       frame.style.setProperty('--fall', -Math.min(160,Math.max(0,room-12))+'px');
@@ -134,18 +164,52 @@ const dashboardTheme = (() => {
     fitFrame.observe(player);
     fitFrame.observe(caption);
     fitFrame.observe(weather);
-    // CSS gives the clock the space left above the optional transport controls.
-    // Keep the sun circular when that area changes shape.
-    const scene = element('pixelScene');
-    new ResizeObserver(() => {
-      if (scene.clientWidth) landscape(root.dataset.season==='christmas');
-    }).observe(scene);
-    // Decorative spectrum, independent of the actual volume meter.
-    for (const height of [6,10,8,7,9,12,10,7,6,8,5,4,8,7,5,6,4,3,4,2]) {
-      const bar = document.createElement('i');
-      bar.style.height = height * 3 + 'px';
-      element('spectrum').appendChild(bar);
+    // Two decorative spectra. The volume scale is the real Sonos group reading.
+    const bands = [6,8,7,10,9,13,12,16,14,12,10,11,9,7,8,6,9,7,12,11,14,12,10,9,
+      7,6,8,5,4,7,6,4,3,5,7,10,12,11,9,8,6,5,4,6,5,7,6,4,3,2,4,3,2,3,2,1];
+    for (const id of ['ampBands','spectrum']) {
+      const strip = element(id);
+      const step = id === 'spectrum' ? 3 : 1;
+      for (let i=0;i<bands.length;i+=step) {
+        const bar = document.createElement('i');
+        bar.style.height = bands[i]*100/18+'%';
+        strip.appendChild(bar);
+      }
     }
+    // The accessible date stays in the document when Classic uses pixel lettering.
+    new MutationObserver(pixelDate).observe(caption,{childList:true});
+    pixelDate();
+  }
+
+  function pixelDate() {
+    const svg = element('ampDate'), text = element('date').textContent.toUpperCase();
+    if (!text) return;
+    // Five-bit rows for Danish weekdays, months and digits.
+    const letters = {
+      A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30], C:[15,16,16,16,16,16,15],
+      D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], F:[31,16,16,30,16,16,16],
+      G:[15,16,16,19,17,17,15], H:[17,17,17,31,17,17,17], I:[14,4,4,4,4,4,14],
+      J:[7,2,2,2,2,18,12], K:[17,18,20,24,20,18,17], L:[16,16,16,16,16,16,31],
+      M:[17,27,21,21,17,17,17], N:[17,25,25,21,19,19,17], O:[14,17,17,17,17,17,14],
+      P:[30,17,17,30,16,16,16], R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30],
+      T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14], V:[17,17,17,17,17,10,4],
+      Ø:[15,19,21,21,21,25,30], '.':[0,0,0,0,0,6,6],
+      0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],
+      3:[30,1,1,14,1,1,30],4:[2,6,10,18,31,2,2],5:[31,16,16,30,1,1,30],
+      6:[14,16,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],
+      9:[14,17,17,15,1,1,14]
+    };
+    let path='', x=0;
+    for (const ch of text) {
+      const rows = letters[ch] || [];
+      rows.forEach((bits,y)=>{
+        for(let i=0;i<5;i++) if(bits & (16>>i)) path+='M'+(x+i)+' '+y+'h1v1h-1Z';
+      });
+      x += ch===' ' || ch==='.' ? 4 : 6;
+    }
+    svg.setAttribute('viewBox','0 0 '+(x-1)+' 7');
+    svg.style.width = (x-1)*2+'px';
+    svg.innerHTML = '<path d="'+path+'"/>';
   }
 
   function tick(time, parts) {
@@ -155,80 +219,26 @@ const dashboardTheme = (() => {
     }
     if (minute === time) return;
     minute = time;
+    if (choice === 'sund') updateLight();
     const lit = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
-    const h = 'M5 0H37L41 4 37 8H5L1 4Z', v = 'M0 5L4 1 8 5V29L4 33 0 29Z';
-    const segments = [[0,0,h],[34,3,v],[34,37,v],[0,66,h],[0,37,v],[0,3,v],[0,33,h]];
+    // Square-ended segments in Classic, with a second, chamfered set for Modern.
     const digits = time.replace(':','');
-    let paths = '<path d="M103 18h9v9h-9zm0 29h9v9h-9z"/>';
-    [0,50,123,173].forEach((x,i) => {
-      segments.forEach(([a,b,path],j) => {
-        const on = lit[digits[i]].includes('abcdefg'[j]);
-        paths += '<path transform="translate('+(x+a)+' '+b+')" opacity="'+(on?1:0.08)+'" d="'+path+'"/>';
+    const faces = [
+      ['M0 0H42V8H0Z','M0 0H8V34H0Z'],
+      ['M5 0H37L41 4 37 8H5L1 4Z','M0 5L4 1 8 5V29L4 33 0 29Z']
+    ];
+    element('digits').innerHTML = faces.map(([h,v],face)=>{
+      const segments = [[0,0,h],[34,3,v],[34,37,v],[0,66,h],[0,37,v],[0,3,v],[0,33,h]];
+      let paths = '<path d="M103 18h9v9h-9zm0 29h9v9h-9z"/>';
+      [0,50,123,173].forEach((x,i) => {
+        segments.forEach(([a,b,path],j) => {
+          const on = lit[digits[i]].includes('abcdefg'[j]);
+          if (on || face) paths += '<path transform="translate('+(x+a)+' '+b+')" opacity="'+(on?1:0.07)+'" d="'+path+'"/>';
+        });
       });
-    });
-    element('digits').innerHTML = paths;
+      return '<g>'+paths+'</g>';
+    }).join('');
   }
 
-  // Draw at native pixel-art resolution, with a stable sky between refreshes.
-  function landscape(holiday) {
-    const canvas = element('pixelScene');
-    const c = canvas.getContext('2d');
-    if (!c) return;
-    let seed = 500;
-    const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    function rect(x,y,w,h,color) {
-      c.fillStyle = color;
-      c.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),h);
-    }
-    const sky = c.createLinearGradient(0,0,0,65);
-    ['#090e22','#1d2352','#694376','#ed795b','#ffca6c'].forEach((color,i)=>sky.addColorStop(i/4,color));
-    rect(0,0,270,71,sky);
-    for(let i=0;i<60;i++) rect(rand()*270,rand()*36,1,1,'#d0d5ff9a');
-    const radius = Math.max(1,Math.round(13 * canvas.clientWidth * canvas.height / (canvas.clientHeight * canvas.width)));
-    for(let y=-radius;y<=radius;y++) {
-      const r = Math.round(13 * Math.sqrt(1-(y/radius)**2));
-      rect(177-r,45+y,2*r,1,y<0?'#ffe28a':'#ffb95a');
-    }
-    for(let i=0;i<28;i++) rect(108+rand()*170,32+rand()*20,4+rand()*20,1,'#ffb68050');
-    function ridge(points,color) {
-      for(let j=1;j<points.length;j++) {
-        let [x,y] = points[j-1];
-        const [end,target] = points[j];
-        for(;x<end;x++) {
-          rect(x,y+rand()*1.5,1,50,color);
-          y += (target-y)/(end-x);
-        }
-      }
-    }
-    ridge([[0,44],[105,51],[130,31],[157,48],[169,43],[188,51],[215,32],[245,49],[270,30]],'#503765');
-    ridge([[0,48],[104,40],[144,53],[159,48],[180,55],[202,44],[224,48],[255,33],[270,40]],'#242246');
-    rect(0,55,270,16,'#453963');
-    for(let i=0;i<300;i++) rect(rand()*270,55+rand()*16,rand()*11,1,'#9b668c80');
-    for(let i=0;i<52;i++) rect(177+(rand()-.5)*25,55+rand()*16,rand()*8,1,'#ffb068bd');
-    ridge([[0,35],[96,46],[115,42],[138,56],[164,62],[181,75],[194,63],[222,57],[249,40],[270,37]],'#0c1022');
-    function pine(x,y,height) {
-      for(let j=0;j<height;j++) {
-        const w = Math.floor(j*.25*(.57+(j%5)/8));
-        rect(x-w,y+j,2*w+1,1,'#0c1022');
-      }
-    }
-    for(let i=0;i<34;i++) {
-      const x = rand()*65;
-      pine(90+x,30+x*.45-rand()*9,22);
-      pine(270-x,22+x*.56-rand()*7,23);
-    }
-    const shade = c.createLinearGradient(0,0,172,0);
-    shade.addColorStop(0,'#060b11');
-    shade.addColorStop(.68,'#060b11fa');
-    shade.addColorStop(.94,'#060b1100');
-    rect(0,0,270,71,shade);
-    if (holiday) {
-      for(let i=0;i<75;i++) rect(125+rand()*145,rand()*65,1,1,'#fdffffba');
-      pine(148,29,39);
-      rect(147,24,2,7,'#ffdd70');
-      rect(145,26,6,2,'#ffdd70');
-      for(let j=0;j<12;j++) rect(147+Math.sin(j*2.7)*(j/2),37+j*2,2,2,['#ff6a53','#ffdf68','#91ff80'][j%3]);
-    }
-  }
   return {init,tick};
 })();

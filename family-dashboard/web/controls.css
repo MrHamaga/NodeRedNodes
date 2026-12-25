@@ -44,9 +44,9 @@ body.tvForm #planForm p {margin:6px 0}
  html body #home:has(#weeklyPrompt:not([hidden])) {--photo-height:190px}
  html body #home:has(.hero.hasPlayer #weeklyPrompt:not([hidden])) {--photo-height:250px}
  html[data-layout=gray] body #home {grid-template-rows:var(--photo-height) auto auto 61px 1fr}
- html[data-theme=winamp] body #home {grid-template-rows:auto auto auto 62px auto}
- html[data-theme=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) {height:calc(202px + var(--player))}
- html[data-theme=winamp] #home .hero.hasPlayer #weeklyPrompt {bottom:calc(var(--player) + 6px)}
+ html[data-layout=winamp] body #home {grid-template-rows:auto auto auto 62px auto}
+ html[data-layout=winamp] #home .hero:has(#weeklyPrompt:not([hidden])) {height:calc(202px + var(--player))}
+ html[data-layout=winamp] #home .hero.hasPlayer #weeklyPrompt {bottom:calc(var(--player) + 6px)}
  html[data-theme=blue] body #home {
   grid-template-areas:"photo photo" "dinner dinner" "first second" "third fourth" "week week" "agenda agenda";
   grid-template-rows:var(--photo-height) auto repeat(2,155px) 60px auto

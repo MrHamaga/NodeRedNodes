@@ -56,7 +56,7 @@ const remote=fs.readFileSync(process.env.TV_REMOTE||'tv/app/assets/remote.js','u
   await page.click('#sNo');
   await page.click('#sClose');
   const first='Lydstyrke · Rum 1',second='Lydstyrke · Rum 2',third='Lydstyrke · Rum 3';
-  for(const theme of ['family','winamp','blue','gray','jul']){
+  for(const theme of ['sund','winamp','modern','blue','gray','jul']){
    await page.evaluate(theme=>localStorage.setItem('familie.theme',theme),theme);
    await page.reload();
    await page.evaluate(remote);

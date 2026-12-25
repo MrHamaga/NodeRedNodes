@@ -39,10 +39,10 @@ module.exports=async function checkFrame(page,time){
   assert(heartbeats>before);
   assert(await frame.isVisible());
   if(process.env.PREVIEW)await page.screenshot({path:'dist/hub-frame.png',animations:'disabled'});
-  for(const name of ['family','winamp','blue','gray','jul']){
+  for(const name of ['sund','winamp','modern','blue','gray','jul']){
     await page.evaluate(theme=>{
       document.documentElement.dataset.theme=theme;
-      document.documentElement.dataset.layout=theme==='jul'?'gray':theme;
+      document.documentElement.dataset.layout=['jul','sund'].includes(theme)?'gray':theme==='modern'?'winamp':theme;
       by('nowPlaying').hidden=false;
       by('scenery').parentElement.classList.add('hasPlayer');
     },name);

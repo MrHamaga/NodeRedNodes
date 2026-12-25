@@ -25,7 +25,9 @@ function substitutions(site) {
     BIRDURL: new URL('https://' + ip + ':' + birdcamPort + '/familie/birdcam/').href,
     HOST: server, DISPLAY: display, NETWORK: prefix.replaceAll('.', '\\.'), DATA: dataDir,
     BLUETITLE: label(site.blueTitle ?? 'Familie'),
-    CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude
+    CITY: label(weather.label), LAT: weather.latitude, LON: weather.longitude,
+    // Only the approximate location is needed by the display's daylight calculation.
+    SUNLAT: weather.latitude.toFixed(1), SUNLON: weather.longitude.toFixed(1)
   };
   assert(people.length === 4 && new Set(people.map(p => p.id)).size === 4);
   people.forEach(({id, name, hint}, i) => {

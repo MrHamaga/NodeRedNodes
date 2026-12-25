@@ -19,22 +19,65 @@ module.exports = async function checkThemes(page) {
   await snapshot('jul-idle');
   await select('gray');
   await snapshot('gray-idle');
-  await select('family');
+  await select('sund');
+  const checkLight = async (instant, night) => {
+    await page.clock.setFixedTime(new Date(instant));
+    await page.evaluate(()=>clock());
+    assert.equal(await page.getAttribute('html','data-theme'),'sund');
+    assert.equal(await page.getAttribute('html','data-layout'),'gray');
+    assert.equal(await page.isVisible('#harbour .sundDay'),!night,instant);
+    assert.equal(await page.isVisible('#harbour .sundNight'),night,instant);
+    assert.equal(await page.getAttribute('meta[name=theme-color]','content'),night?'#131d2b':'#203a45');
+    assert.equal(await page.evaluate(()=>localStorage.getItem('familie.theme')),'sund');
+  };
+  // Aarhus in winter and summer. The weather fixture always reports daytime.
+  await checkLight('2026-12-20T07:48Z',true);
+  await checkLight('2026-12-20T07:49Z',false);
+  await checkLight('2026-12-20T14:44Z',false);
+  await checkLight('2026-12-20T14:45Z',true);
   await page.reload();
   await page.waitForSelector('#tomorrow.missing');
-  assert.equal(await page.getAttribute('html','data-theme'),'family');
+  assert(await page.isVisible('#harbour .sundNight'));
+  await snapshot('sund-night');
+  for (const [width,height] of [[320,640],[390,844],[800,480],[1024,600]]) {
+    await page.setViewportSize({width,height});
+    const moon = await page.locator('.sundMoon').boundingBox();
+    const weather = await page.locator('#weatherBox').boundingBox();
+    assert(moon.x+moon.width <= weather.x || moon.y >= weather.y+weather.height,
+      'Moon overlaps weather at '+width);
+  }
+  await checkLight('2026-06-21T02:31Z',true);
+  await checkLight('2026-06-21T02:32Z',false);
+  await checkLight('2026-06-21T20:10Z',false);
+  await checkLight('2026-06-21T20:11Z',true);
+  await select('gray');
+  assert.equal(await page.getAttribute('html','data-night'),null);
+  assert(await page.isHidden('#harbour .sundNight'));
+  await page.clock.setFixedTime(new Date('2026-12-20T13:00Z'));
+  await page.evaluate(()=>clock());
+  // A device with the retired choice must open Grå even when Auto would show Jul.
+  assert.equal(await page.locator('#themePicker [value=family]').count(),0);
+  await page.evaluate(()=>localStorage.setItem('familie.theme','family'));
+  await page.reload();
+  await page.waitForSelector('#tomorrow.missing');
+  assert.equal(await page.getAttribute('html','data-theme'),'gray');
+  assert(await page.isChecked('#themePicker [value=gray]'));
+  assert.equal(await page.evaluate(()=>localStorage.getItem('familie.theme')),'gray');
+  assert(await page.isVisible('#harbour .december'));
+  await select('blue');
   assert(await page.isVisible('#land .december'));
-  await snapshot('family');
   // Use the built-in illustration as a landscape JPEG, without personal photos.
   const landscape = await page.locator('#land').screenshot({type:'jpeg',style:'.now,#weatherBox,.december { visibility:hidden }'});
   await page.route('**/familie/fotos?id=b1234567891',r=>r.fulfill({contentType:'image/jpeg',body:landscape}));
   await select('winamp');
-  assert(await page.isVisible('#pixelScene'));
+  assert(await page.isVisible('#ampBands'));
+  assert(await page.isVisible('#ampDate path'));
+  assert.equal(await page.locator('#pixelScene').count(),0);
   assert(await page.isVisible('#digits'));
   await snapshot('idle');
   await page.evaluate(()=>updateImages({b1234567890:{v:1}}));
   await page.waitForSelector('.photo #scenery');
-  assert(await page.isHidden('#pixelScene'));
+  assert(await page.isHidden('#ampBands'));
   await page.locator('#scenery').press('Enter');
   await page.waitForSelector('#largePic');
   await page.click('#hidePic');
@@ -61,8 +104,8 @@ module.exports = async function checkThemes(page) {
     ).map(e=>e.id||e.className||e.tagName));
     assert.deepEqual(overflow,[],selector+' at '+page.viewportSize().width+'px: '+overflow);
   };
-  for (const theme of ['winamp','family','blue','gray','jul']) {
-    const waterfront = theme==='gray' || theme==='jul';
+  for (const theme of ['winamp','modern','blue','gray','jul','sund']) {
+    const waterfront = ['gray','jul','sund'].includes(theme);
     if(theme!=='winamp') {
       await select(theme);
       await page.reload();
@@ -82,7 +125,15 @@ module.exports = async function checkThemes(page) {
         assert.equal(await page.locator('.nav').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(0, 0, 153)');
       }
       assert.equal(await page.isVisible('.blueTitle'),theme==='blue');
-      assert(await page.isHidden('#digits'));
+      assert.equal(await page.isVisible('#digits'),theme==='modern');
+    }
+    const amp = theme==='winamp'||theme==='modern';
+    if(amp) {
+      assert.equal(await page.getAttribute('html','data-layout'),'winamp');
+      assert(await page.isVisible('#spectrum'));
+      assert(await page.isHidden('#ampBands'));
+      assert.equal(await page.isVisible('#ampDate'),theme==='winamp');
+      assert.equal(await page.evaluate(()=>localStorage.getItem('familie.theme')),theme);
     }
     const preview = name => snapshot((theme==='winamp'?'':theme+'-')+name);
     assert.equal(await page.locator('.replies svg[aria-hidden=true]').count(),8);
@@ -92,8 +143,11 @@ module.exports = async function checkThemes(page) {
     assert.notDeepEqual(active[0],active[1],theme+' needs distinct home and away selections');
     for (const [width,height] of [[1024,600],[1280,800],[800,480],[1000,480],[741,480],[740,480],[390,844],[375,812],[360,800],[320,640]]) {
       await page.setViewportSize({width,height});
-      if (theme==='family') assert(await page.locator('.hero').evaluate(el=>
-        innerWidth>=741?el.clientHeight>innerHeight*.48:el.clientHeight>=192&&el.clientHeight<=245));
+      if(amp) {
+        const small = await page.locator('.nav button:visible,#home button:visible').evaluateAll(buttons=>
+          buttons.filter(b=>b.offsetWidth<44||b.offsetHeight<44).map(b=>b.id||b.className));
+        assert.deepEqual(small,[],theme+' touch targets at '+width);
+      }
       await preview('home-'+width);
       if (theme==='jul' && [1024,390,320,800].includes(width)) {
         await page.evaluate(()=>updateImages({b1234567891:{v:1}}));
@@ -248,7 +302,7 @@ module.exports = async function checkThemes(page) {
   }
   await page.setViewportSize({width:1024,height:600});
   await season('newyear');
-  for (const theme of ['winamp','blue','family','jul']) {
+  for (const theme of ['winamp','modern','blue','sund','jul']) {
     await select(theme);
     assert.equal(await page.inputValue('#seasonPicker'),'newyear');
     assert(await page.isVisible('#seasonFrame .fireworks'));
@@ -288,7 +342,7 @@ module.exports = async function checkThemes(page) {
     assert(await page.isChecked('#themePicker [value=auto]'));
   }
   assert(await page.isHidden('#harbour .december'));
-  await select('family');
+  await select('blue');
   assert(await page.isHidden('#digits'));
   assert(await page.isHidden('#land .december'));
   await page.clock.setFixedTime(new Date('2026-12-20T13:00:00Z'));
@@ -299,7 +353,7 @@ module.exports = async function checkThemes(page) {
   assert.equal(await page.getAttribute('html','data-theme'),'winamp');
   await page.reload();
   await page.waitForSelector('#tomorrow.missing');
-  assert.equal(await page.getAttribute('html','data-theme'),'family');
+  assert.equal(await page.getAttribute('html','data-theme'),'blue');
   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage disabled')}}));
   await page.reload();
   await page.waitForSelector('#tomorrow.missing');

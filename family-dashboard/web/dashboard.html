@@ -6,6 +6,7 @@
 @@blue.css@@
 @@gray.css@@
 @@jul.css@@
+@@sund.css@@
 @@seasons.css@@
 @@idle.css@@
 @@lyrics.css@@
@@ -21,12 +22,14 @@
 @@speaker.css@@
 @@devicecontrols.css@@
 @@garden.css@@
+@@modern.css@@
 @@profiles.css@@</style>
 <script>@@themes.js@@</script></head><body>
-<header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="blueTitle">__BLUETITLE__</span></button>
+<header><button class="brand" data-do="home"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 14 16 3l13 11v14H19v-9h-6v9H3z"/></svg><svg class="bolt" viewBox="0 0 20 22" aria-hidden="true"><path fill="#ffca5c" d="M8 1h11l-9 8h7L2 22l5-10H1Z"/></svg><span class="standardTitle">Familie</span><span class="ampTitle">Winamp</span><span class="blueTitle">__BLUETITLE__</span></button>
 <span id="status" role="status">Forbinder</span>
 <nav class="nav"><button data-do="home" id="daytab" class="on"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 10L10 2l9 8h-3v8h-5v-6H9v6H4v-8Z"/></svg>I dag</button>
-<button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button><button id="smartOpen" title="Hjem" aria-label="Hjem" aria-haspopup="dialog" aria-controls="smartHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11H3Z"/><path d="M8 12q4-4 8 0m-6 2.5q2-2 4 0M12 17v.2"/></svg><span>Hjem</span></button>
+<button data-do="plan" id="plantab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg>Madplan</button><button id="openAgenda" title="Kalender" aria-label="Kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 10h18M7 15h4m2 0h4"/></svg><span>Kalender</span></button><button id="radioOpen" title="Morgenradio" aria-label="Morgenradio" aria-haspopup="dialog" aria-controls="sonosPanel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8 18 2"/><rect x="2" y="8" width="20" height="13" rx="3"/><circle cx="8.5" cy="14.5" r="3.1"/><path d="M15 13h3.5M15 16h2"/></svg><span>Sonos</span></button>
+<button id="smartOpen" title="Hjem" aria-label="Hjem" aria-haspopup="dialog" aria-controls="smartHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 2l9 8v11H3Z"/><path d="M8 12q4-4 8 0m-6 2.5q2-2 4 0M12 17v.2"/></svg><span>Hjem</span></button>
 <button id="photosBtn" title="Tema og billeder" aria-label="Tema og billeder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="4"/><circle cx="8" cy="8.5" r="1.6"/><path d="M3 17l5-4 3 2 5-6 5 6"/></svg><span>Tema</span></button></nav>
 <svg class="julHearts" aria-hidden="true" viewBox="0 0 74 56" xmlns="http://www.w3.org/2000/svg">
   <defs><g id="paperHeart">
@@ -47,7 +50,7 @@
   <span id="frameToday"><time id="frameClock"></time><span id="frameWeather"></span><span id="frameDate"></span></span>
   <span id="frameNext"><span id="frameWhen"></span><span id="frameEvent"></span></span>
 </button>
-<canvas id="pixelScene" width="270" height="71" aria-hidden="true"></canvas>
+<div id="ampBands" aria-hidden="true"></div>
 <div id="nowPlaying" hidden role="group" aria-label="Sonos">
 <button id="playingInfo" aria-haspopup="dialog" aria-controls="sonosPanel">
 <span id="spectrum" aria-hidden="true"></span>
@@ -83,7 +86,7 @@
 <g fill="#e74936"><circle cx="605" cy="280" r="8"/><circle cx="590" cy="338" r="9"/><circle cx="639" cy="397" r="9"/></g>
 <g fill="#ffdf73"><circle cx="622" cy="277" r="6"/><circle cx="629" cy="339" r="8"/><circle cx="581" cy="396" r="8"/><circle cx="610" cy="400" r="7"/></g>
 </g>
-</svg><aside id="weatherBox"><button id="weather" aria-label="Vejret time for time i __CITY__"><span id="wxLine">Vejr</span><span id="wxName">__CITY__</span></button><span id="wxAt">__CITY__</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></aside><div class="now"><time id="clock"></time><svg id="digits" viewBox="0 0 216 74" aria-hidden="true"></svg><div id="date"></div></div></div>
+</svg><aside id="weatherBox"><button id="weather" aria-label="Vejret time for time i __CITY__"><span id="wxLine">Vejr</span><span id="wxName">__CITY__</span></button><span id="wxAt">__CITY__</span><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></aside><div class="now"><time id="clock"></time><svg id="digits" viewBox="0 0 216 74" aria-hidden="true"></svg><div id="date"></div><svg id="ampDate" aria-hidden="true" shape-rendering="crispEdges"></svg></div></div>
 <button id="nextEvent" aria-label="Åbn kalender">Henter aftaler…</button>
 <div class="middle"><div class="people" id="people" role="group" aria-label="Hvem spiser hjemme i dag?"></div>
 <div class="supper"><button id="meal" class="meal" data-do="today"></button>
@@ -136,13 +139,14 @@
 <div class="bar"><h1 id="pictureTitle">Tema og billeder</h1><button class="close" id="closePictures" aria-label="Luk billeder">✕</button></div>
 <fieldset id="themePicker" aria-describedby="themeHint"><legend>Tema på denne enhed</legend>
 <label><input type="radio" name="theme" value="auto">Auto</label>
-<label><input type="radio" name="theme" value="family">Familie</label>
-<label><input type="radio" name="theme" value="winamp">Winamp</label>
+<label><input type="radio" name="theme" value="winamp">Winamp Classic</label>
+<label><input type="radio" name="theme" value="modern">Winamp Modern</label>
 <label><input type="radio" name="theme" value="blue">Blå</label>
 <label><input type="radio" name="theme" value="gray">Grå</label>
 <label><input type="radio" name="theme" value="jul">Jul</label>
+<label><input type="radio" name="theme" value="sund">Sund</label>
 </fieldset>
-<p id="themeHint">Auto skifter til Jul den 1. december og til Grå den 1. januar.</p>
+<p id="themeHint">Auto skifter til Jul den 1. december og til Grå den 1. januar. Sund skifter mellem dag og nat ved solopgang og solnedgang i __CITY__.</p>
 <label id="seasonLabel" for="seasonPicker">Pynt
   <select id="seasonPicker">
     <option value="auto">Auto</option>

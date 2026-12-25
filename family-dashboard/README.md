@@ -86,11 +86,13 @@ For an existing installation, back up the flow and all three logs. Install the w
 
 ## Appearance
 
-**Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Familie**, **Winamp**, **Blå**, **Grå** or **Jul** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
+**Auto** is the default on all devices. At midnight in Copenhagen the dashboard switches to **Jul** on December 1 and **Grå** on January 1, even if the page stays open. Under **Tema og billeder**, choose **Winamp Classic**, **Winamp Modern**, **Blå**, **Grå**, **Jul** or **Sund** to keep a fixed theme on this device. Choose **Auto** to resume seasonal switching. When local storage is disabled the selection lasts until reload.
 
 Blå adapts a 2013 website stylesheet with a light blue title, navy navigation, gray side columns and the original tiled background. Set the optional `blueTitle` in your private site settings to replace the Familie heading. On phones the side columns move below the calendar and meal plan.
 
-Grå uses the Familie layout with a single navigation bar and no heading. It uses gray dividers and a waterfront illustration when no family photo is selected. In December, lights appear on the tree along the waterfront.
+Devices that previously selected the retired Familie theme switch to Grå. Grå has a single navigation bar and no heading. It uses gray dividers and a waterfront illustration when no family photo is selected. In December, lights appear on the tree along the waterfront.
+
+Sund uses Grå’s layout and switches between a sea-blue daytime harbour and Nat’s illuminated waterfront at sunset. At sunrise it returns to daylight. The display checks the sun’s position locally at startup and once a minute using the weather location rounded to one decimal degree. It works without a weather connection or device location permission. Photos and **Pynt** remain independent.
 
 Jul shares Grå’s layout with a burgundy header and a harbour at dusk. **Pynt** controls the decorations separately on every theme. Set it to **Ingen** to hide decorations, choose a fixed season or leave it on **Auto**. Automatic decorations use Copenhagen dates.
 
@@ -111,7 +113,7 @@ The Familie TV app and the configured Nest Hub switch to a full-screen photo fra
 
 The frame uses the existing local background rotation, clock, weather and next upcoming calendar event. It respects calendar privacy, hides stale appointments and leaves open dialogs alone. With no background photos the dashboard stays visible. Google Photos albums are not synced. Winter and Christmas each use six distinct snow crystals that change between falls, with static crystals for reduced motion.
 
-The Winamp spectrum is decorative. The adjacent meter follows the displayed Sonos group's average volume. All artwork, styles and theme logic are embedded by the existing build. No new routes or external assets are needed.
+Winamp Classic keeps existing Winamp selections and uses a green pixel clock, square keys and a black playlist. Winamp Modern uses a graphite frame, a pale blue clock, amber indicators and silver playback controls. Both support touch, TV navigation, photos and Sonos. The idle spectrum gives way to photos or playback controls. Both spectra are decorative. The adjacent meter follows the displayed Sonos group's average volume. All artwork, styles and theme logic are embedded by the existing build. No new routes or external assets are needed.
 
 ## Build and test
 

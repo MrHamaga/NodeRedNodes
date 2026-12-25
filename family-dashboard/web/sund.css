@@ -1,0 +1,94 @@
+/* Sund keeps Grå's layout. The clock switches the palette without replacing the view. */
+[data-theme=sund] {
+  --ink:#172e36;
+  --dim:#405b62;
+  --paper:#f3f6f5;
+  --silver:#d4e0e1;
+  --rule:#afc3c6;
+  --charcoal:#203a45;
+  --accent:#964128;
+  --wine:#874b3d;
+  --sky:linear-gradient(#c0d8e2,#e3eceb 55%,#fff0cf 84%);
+  --tab:#335564;
+  --mark:#f6c263;
+  --tile:#e9efef;
+  --yes:#215956;
+  --line:#d1dddd;
+  --low:#d5e0e4;
+}
+[data-theme=sund][data-night] {
+  --charcoal:#131d2b;
+  --sky:linear-gradient(#19283f,#3c506f 49%,#ad8380 78%,#f7b478);
+  --tab:#344359;
+  --mark:#ffcb86;
+  --tile:#3e4b60;
+  --yes:#26615d;
+  --wine:#824736;
+  --line:#394456;
+  --low:#c5cfdf;
+}
+/* Keep the dark ink in the existing light form fields and dialogs. */
+[data-theme=sund][data-night] :is(#home,#plan) {
+  --ink:#f3f1e9;
+  --dim:#c3cada;
+  --paper:#222b3b;
+  --silver:#2b3547;
+  --rule:#455065;
+  --accent:#ffcb86;
+  color:var(--ink);
+  background:var(--paper);
+}
+[data-night] body { background:#222b3b }
+[data-night] #plan .row:is(.focus,:hover) { background:var(--tab) }
+[data-night] #plan :is(.arrows,#person) button { background:var(--tile); color:var(--ink) }
+[data-night] #plan .chef .missingCook { color:var(--mark); --hat-ink:var(--charcoal) }
+[data-theme=sund] .nav button.on { box-shadow:inset 0 -3px var(--mark) }
+[data-theme=sund] #week .today { background:var(--tab); box-shadow:inset 0 3px var(--mark) }
+[data-theme=sund] #week .day:not(.today), [data-theme=sund] #wn,
+[data-theme=sund] .nav button:not(.on), [data-theme=sund] #status:not(.bad) { color:var(--low) }
+[data-theme=sund] #nowPlaying { background:var(--charcoal) }
+[data-theme=sund] #playingInfo svg { color:var(--mark) }
+[data-theme=sund] #home .slot+.slot, [data-theme=sund] #home #tomorrow { border-color:var(--line) }
+[data-theme=sund] #home :is(.supper,#people,.member+.member) { border-color:var(--rule) }
+[data-theme=sund] .upcoming b { color:var(--dim) }
+[data-theme=sund] .replies button:not([aria-pressed=true]) { color:var(--ink); background:var(--tile) }
+[data-theme=sund] .replies [data-answer="1"][aria-pressed=true] { background:var(--yes) }
+[data-night] #calWarning { color:var(--accent) }
+[data-night] .replies [aria-pressed=true] { box-shadow:inset 0 -2px #86cdb6 }
+[data-night] .replies [data-answer="2"][aria-pressed=true] { box-shadow:inset 0 -2px #f4a284 }
+[data-night] .replies button:not([aria-pressed=true]) svg { opacity:.87 }
+
+/* The sun, moon and lit windows sit behind the same waterfront as Grå and Jul. */
+.sundDay, .sundNight { display:none }
+/* Leave room for the indoor reading on narrow screens and short player layouts. */
+@media(max-width:1000px), (max-height:560px) {
+  #harbour .sundMoon, #harbour .sundDay { transform:translateX(-136px) }
+}
+[data-theme=sund] .hero { background:var(--sky) }
+[data-theme=sund] .hero.photo:after { background:linear-gradient(#050f18cc,#050f1880 72px,transparent 166px) }
+[data-theme=sund]:not([data-night]) .sundDay { display:block }
+[data-theme=sund]:not([data-night]) #home .label { color:#305663 }
+[data-theme=sund] #home #wxLine svg { filter:grayscale(.4) }
+[data-theme=sund] .distant { fill:#afc3c7 }
+[data-theme=sund] .steeple { fill:#497277 }
+[data-theme=sund] .water { fill:#74a1af }
+[data-theme=sund] .gulls { stroke:#496b77 }
+[data-theme=sund] #waterfront use:nth-child(2) { color:#68858a }
+[data-theme=sund] #waterfront use:nth-child(4) { color:#506875 }
+[data-theme=sund] .brickHouse { color:#ae624b }
+[data-theme=sund] .busPaint { fill:#efae39 }
+[data-night] #home :is(.now,#weatherBox) { color:#fff7e8 }
+[data-night] #home #wxLine svg { filter:none }
+[data-night] .sundNight { display:block }
+[data-night] .gulls { display:none }
+[data-night] .distant { fill:#566079 }
+[data-night] .steeple { fill:#26324a }
+[data-night] .water { fill:#344661 }
+[data-night] .quay { filter:brightness(.88) saturate(.8) }
+[data-night] .quay>use, [data-night] #waterfront use:nth-child(even) { color:#515c76 }
+[data-night] #waterfront use:nth-child(odd) { color:#787989 }
+[data-night] .quay>.brickHouse { color:#8f574f }
+[data-night] #panes path, [data-night] .steeple path:last-child { fill:#ffdc95; opacity:1 }
+[data-night] #brickWindows path { fill:#283249 }
+[data-night] .reflections+path { opacity:.25 }
+[data-night] .julOnly.sundNight { opacity:.63 }

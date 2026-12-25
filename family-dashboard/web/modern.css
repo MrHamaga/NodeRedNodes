@@ -1,0 +1,71 @@
+/* Winamp Modern graphite finish, layered after shared dashboard controls. */
+html[data-theme=modern] {
+ --ink:#f2f3f5;--dim:#b7c1cc;--gold:#ffaf42;--led:#b7dcf8;--lcd:#0c141c;
+ --paper:#383f48;--rim:#49515c;--rule:#636e78;--mint:#252e36;
+ --panel:linear-gradient(#505862,#3f4650);--key:linear-gradient(#d5d9de,#a9afb8);
+ --edge:inset 0 1px #ffffff90,inset 0 -1px #676e79;--well:inset 0 1px 2px #000a,0 1px #ffffff36;
+ --key-radius:3px;--keys-text:#151a20;--highlight:#31485c;--selected:#222932;
+ --meter:linear-gradient(to top,#266397,#75b6da 82%,#c2eaff);
+}
+html[data-theme=modern] body {background:#373d45;font-family:Tahoma,Arial,sans-serif}
+html[data-theme=modern] header {background:linear-gradient(#676f78,#4d545e 29px,#353b43 30px);border-radius:0;box-shadow:inset 0 1px #adb2bc}
+html[data-theme=modern] .brand {color:#fff;text-shadow:0 1px 1px #121820;letter-spacing:-.7px;font-size:17px}
+html[data-theme=modern] .brand:after {height:2px;background:#30343b;box-shadow:0 1px #ffffff38}
+html[data-theme=modern] #status {box-shadow:none;background:none;border-radius:0;font-weight:400;text-transform:none;text-align:left;justify-content:start;padding-left:9px;color:#d4d7da;letter-spacing:0}
+html[data-theme=modern] #status:before {box-shadow:0 0 0 1px #222;border-radius:0;width:5px;height:7px}
+html[data-theme=modern] .nav {gap:0}
+html[data-theme=modern] header .nav :is(button,#daytab) {background:linear-gradient(#464e57,#333941);border:0;border-left:1px solid #222831;box-shadow:inset 1px 0 #ffffff17;text-shadow:0 1px #000;color:#e3e5e9;font-weight:400;border-radius:0}
+html[data-theme=modern] header .nav :is(button,#daytab).on {background:#20252b;color:white;box-shadow:inset 0 -3px #f59222}
+html[data-theme=modern] header .nav :is(button,#daytab).on:before {display:none}
+html[data-theme=modern] #home {gap:3px}
+html[data-theme=modern] #home :is(.hero:not(.photo,.framing),#nextEvent,.supper,.member) {border:1px solid #191e25;box-shadow:inset 0 1px #05090b,0 1px #ffffff30;background:#151d25;border-radius:2px}
+html[data-theme=modern] #home .hero:not(.photo,.framing) {background:linear-gradient(#0b1016,#131e28);border:4px solid #535c68;box-shadow:inset 0 0 0 1px black,0 0 0 1px #161a20}
+html[data-theme=modern] #digits {filter:none;color:#b9daf4;width:43%}
+html[data-theme=modern] #date {font-weight:400;color:#d3d9df}
+html[data-theme=modern] #home #wxName {color:#e0e3e8}
+html[data-theme=modern] #home #indoor {color:#d3d9df;font-weight:400}
+html[data-theme=modern] #home .label {background:linear-gradient(#5b646e,#464e58);color:#f2f3f4;text-shadow:0 1px #23262c;letter-spacing:0;text-transform:none;font-weight:bold;font-size:14px;box-shadow:inset 0 1px #ffffff36}
+html[data-theme=modern] #home .label:before {display:none}
+html[data-theme=modern] #home .label:after {display:block;flex:0 0 27px;background:repeating-linear-gradient(90deg,#2c333b 0 1px,#78828b 1px 2px,transparent 2px 4px);margin-left:auto}
+html[data-theme=modern] #nextEvent .slot {font-size:clamp(14px,1.52vw,20px);color:var(--ink);border-color:#28323a}
+html[data-theme=modern] #nextEvent .slot b {font-weight:400;color:var(--led)}
+html[data-theme=modern] #nextEvent .label+.slot:has(.soon) {background:var(--highlight);box-shadow:inset 3px 0 #f59222}
+html[data-theme=modern] #nextEvent .slot em {color:#d1d9e3}
+html[data-theme=modern] #home #meal .dish {color:white}
+html[data-theme=modern] #home #meal strong:has(+.dish) {font-weight:400}
+html[data-theme=modern] #home #tomorrow {color:var(--led);border-color:#353e45}
+html[data-theme=modern] #home #people {gap:0;background:#222931;border:1px solid #171c20}
+html[data-theme=modern] #home #people .member {background:transparent;box-shadow:none;border:0;border-left:1px solid #101519;padding:0 11px 4px}
+html[data-theme=modern] #home .member .who {gap:6px;letter-spacing:0;font-size:clamp(16px,1.8vw,22px)}
+html[data-theme=modern] #home .member .who:before {content:counter(channel,decimal-leading-zero)".";font-size:13px;font-weight:400;color:#9daab6}
+html[data-theme=modern] #home .member .who:after {display:none}
+html[data-theme=modern] #home .upcoming {color:#e8eef5}
+html[data-theme=modern] #home .upcoming b {font-weight:400;color:var(--led)}
+html[data-theme=modern] #home .replies {margin:2px -5px 0;gap:0;padding:0}
+html[data-theme=modern] #home .replies button {border-radius:2px;border:1px solid #13181e;font-weight:400;box-shadow:inset 0 1px #ffffff29;color:#e0e3e8;text-shadow:none;background:linear-gradient(#454e58,#363e47)}
+html[data-theme=modern] #home .replies button[aria-pressed=true] {background:#131a22;color:white;box-shadow:inset 0 2px #f39930}
+html[data-theme=modern] #home .replies button[aria-pressed=true]:before {display:none}
+html[data-theme=modern] #home .replies button[aria-pressed=true] svg {color:#ffa638}
+html[data-theme=modern] #home .replies button[data-answer="2"][aria-pressed=true] {box-shadow:inset 0 2px #86bbde}
+html[data-theme=modern] #home .replies button[data-answer="2"][aria-pressed=true] svg {color:#86bbde}
+html[data-theme=modern] #home #nowPlaying {background:linear-gradient(#525b65,#383f47);padding-inline:7px}
+html[data-theme=modern] #home #nowPlaying:before {color:#eef2f6;text-shadow:0 1px #121618;font-size:11px;letter-spacing:1px}
+html[data-theme=modern] #playingInfo {background:var(--lcd);border-radius:2px}
+html[data-theme=modern] #playingTrack {font-weight:400}
+html[data-theme=modern] #playingRoom {font-weight:400}
+html[data-theme=modern] #quickVolume, html[data-theme=modern] #playingLevel {color:#f3f6f7;text-shadow:0 1px #101214}
+html[data-theme=modern] #home #nowPlaying #quickToggle {background:linear-gradient(#ffbd59,#ed8616);box-shadow:inset 0 1px #ffe2ae, inset 0 -1px #9f5508,0 1px #ffffff40}
+html[data-theme=modern] #home #nowPlaying #lyricsOpen:not(#playingInfo) {border-radius:5px}
+html[data-theme=modern] #home #week {border-radius:0;background:var(--lcd)}
+html[data-theme=modern] #home #week .day.today {background:#334858;box-shadow:inset 0 2px #f59222}
+html[data-theme=modern] #week .day strong {font-weight:400;font-size:1.25em}
+html[data-theme=modern] #week #wn {font-weight:400}
+@media(max-width:740px) {
+ html[data-theme=modern] #status {padding:0;justify-content:center}
+ html[data-theme=modern] #home .member .who {font-size:16px}
+ html[data-theme=modern] #home #people .member {padding-inline:6px}
+}
+@media(min-width:741px) and (max-height:587px) {
+ html[data-theme=modern] #home .label {font-size:12px}
+ html[data-theme=modern] #home #people .member {padding-bottom:1px}
+}

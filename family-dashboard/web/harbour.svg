@@ -42,6 +42,14 @@
       <path stroke="none" fill="#914c3a" d="M4-83l15 3-15 3Z"/>
     </g>
   </defs>
+  <g class="sundDay">
+    <circle cx="414" cy="125" r="32" fill="#ffce76"/>
+    <path d="M368 128h73m-51 6h64" stroke="#fff3d4" opacity=".8" stroke-width="2"/>
+  </g>
+  <g class="sundNight">
+    <path class="sundMoon" d="M407 30a20 20 0 1 0 20 28 22 22 0 0 1-20-28" fill="#ffe2ab"/>
+    <path stroke="#fff3d8" stroke-width="2" stroke-linecap="round" opacity=".8" d="M222 48h.1 M298 18h.1 M354 65h.1 M202 85h.1 M364 40h.1 M270 60h.1 M338 21h.1 M307 88h.1 M260 24h.1 M240 95h.1 M375 85h.1"/>
+  </g>
   <!-- Distant roofs and the copper spire. -->
   <path class="distant" fill="#c5c6c3" d="M0 159h66v-12h25v7h31v-13h51v15h24v-10h11v-13h17v18h27v-19h24l10-17 11 17h27v8h57v-11h21v-13h38v25h42v-15h54v18h39v-7h25v70H0Z"/>
   <g class="steeple" fill="#747977">
@@ -62,7 +70,7 @@
     <path fill="url(#brickWindows)" d="M86-29h48V0H86zm61-7h22V0h-22z"/>
     <use href="#quayHouse" transform="translate(175) scale(1.13 .82)" color="#948d7d"/>
     <use href="#waterfront" transform="translate(219) scale(.76 .85)"/>
-    <use href="#quayHouse" x="346" color="#965e4e"/>
+    <use class="brickHouse" href="#quayHouse" x="346" color="#965e4e"/>
     <use href="#townHouse" transform="translate(385) scale(1.1 1.24)" color="#c6b8a4"/>
     <use href="#townHouse" transform="translate(422) scale(.83 1.06)" color="#c7c4c0"/>
     <path fill="#797974" d="M450 0v-48l32-25 32 25V0Z"/>
@@ -82,7 +90,7 @@
   </g>
   <path stroke="#e1dfd7" opacity=".82" stroke-width="1.5" d="M0 211h78m11 1h26m67-4h52m32 4h68m57-4h49m70 9h78M51 231h85m82 2h89m28-9h49m37 5h63m-316 11h34m344-1h54m-298-2h74m-310-15h98"/>
   <!-- A low harbour bus with a glazed cabin, aft deck and roof antenna. -->
-  <g class="julOnly" opacity=".82">
+  <g class="julOnly sundNight" opacity=".82">
     <use href="#candleWake" x="48" y="207"/><use href="#candleWake" x="66" y="205"/>
     <use href="#candleWake" x="252" y="207"/><use href="#candleWake" x="277" y="205"/>
     <use href="#candleWake" x="366" y="206"/><use href="#candleWake" x="401" y="205"/>
@@ -91,7 +99,7 @@
   <g transform="translate(102 191)">
     <path d="M-39 24H-5m-18 3H4m105-3h30" fill="none" stroke="#deded9"/>
     <path fill="#343738" d="M0 16h126l-11 8H13L3 20Z"/>
-    <path fill="#c69d48" d="M6 17v-6h10l4-9h78l12 10h10v5Zm5 3h104l-4 2H15Z"/>
+    <path class="busPaint" fill="#c69d48" d="M6 17v-6h10l4-9h78l12 10h10v5Zm5 3h104l-4 2H15Z"/>
     <path fill="#383f42" d="M16 12l5-8h77l9 8Zm2-11h80v2H18z"/>
     <path stroke="#beb8a2" d="M26 4v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8m9-8v8"/>
     <path stroke="#3b4142" fill="none" d="M79 1v-8m-3 3h6M5 10V7h11m96 6v-3h9v4"/>

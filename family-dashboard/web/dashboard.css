@@ -302,7 +302,6 @@ input{display:block;width:100%;background:#fff;border:1px solid #b5c7be;border-r
  .replies svg{width:17px;height:17px}
 }
 .replies button[aria-pressed=true]{color:white;background:var(--ink)}
-[data-theme=family] .replies [data-answer="2"][aria-pressed=true]{background:#854333}
 .replies button:disabled{opacity:.55}
 .supper{grid-area:dinner;display:grid;grid-template-rows:1fr auto;min-width:0;background:#f6e5bc}
 @media(min-width:741px){.slot{grid-template-columns:max(120px,35%) minmax(0,1fr)}}

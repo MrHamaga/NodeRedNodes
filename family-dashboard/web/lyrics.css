@@ -4,15 +4,15 @@
   font:600 14px/1.1 "Segoe UI",Roboto,Arial,sans-serif; box-shadow:inset 0 0 0 1px #ffffff59;
 }
 #lyricsOpen svg { width:20px }
-[data-theme=winamp] #nowPlaying { grid-template-columns:auto 12% 12% 1fr }
-[data-theme=winamp] #nowPlaying #lyricsOpen:not(#playingInfo) { margin:0; border-radius:0; box-shadow:var(--edge) }
+[data-layout=winamp] #nowPlaying { grid-template-columns:auto 12% 12% 1fr }
+[data-layout=winamp] #nowPlaying #lyricsOpen:not(#playingInfo) { margin:0; border-radius:0; box-shadow:var(--edge) }
 @media(max-width:980px) {
   #nowPlaying #lyricsOpen:not(#playingInfo) { width:44px; margin:0; padding:0 }
   #lyricsOpen span { display:none }
-  [data-theme=winamp] #nowPlaying { grid-template-columns:44px 44px 44px 1fr }
+  [data-layout=winamp] #nowPlaying { grid-template-columns:44px 44px 44px 1fr }
 }
 @media(max-width:400px) {
-  [data-theme=winamp] #nowPlaying #playingLevel:before { display:none }
+  [data-layout=winamp] #nowPlaying #playingLevel:before { display:none }
 }
 @media(max-width:365px) {
   #nowPlaying #playingInfo #playingCover { display:none }

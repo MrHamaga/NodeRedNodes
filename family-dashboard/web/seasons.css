@@ -32,14 +32,14 @@
 [data-season=newyear] #seasonFrame .fireworks,
 [data-season=easter] #seasonFrame .easter,
 [data-season=summer] #seasonFrame .summer { display:block }
-.christmas:not([data-theme=winamp]) #home .hero.photo :is(.now,#weatherBox) { top:max(22px,6%) }
-.christmas[data-theme=winamp] #home .hero.photo #weatherBox { top:20px }
+.christmas:not([data-layout=winamp]) #home .hero.photo :is(.now,#weatherBox) { top:max(22px,6%) }
+.christmas[data-layout=winamp] #home .hero.photo #weatherBox { top:20px }
 /* The SVG use elements inherit the size from the frame, including on resize. */
 #seasonFrame.compact { --corner-scale:.67 }
 :is(#snowCorner,#snowOpposite,#fireworks,#spring,#meadow) { transform:scale(var(--corner-scale,1)) }
 #seasonFrame .photoSnow { stroke:#fffdf5; fill:none; stroke-linecap:round; stroke-linejoin:round }
 /* Winamp's clock and date sit low on its display. */
-[data-theme=winamp] #seasonFrame > g > :is(use:first-child,.left) { display:none }
+[data-layout=winamp] #seasonFrame > g > :is(use:first-child,.left) { display:none }
 
 /* Still artwork is the fallback on reduced-motion and older displays. */
 #seasonFrame :is(.flurry,.volley) { display:none }

@@ -4,7 +4,7 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
 (async()=>{
  const browser=await pw.chromium.launch();
  try{
- for(const theme of ['family','winamp','blue','gray','jul'])
+ for(const theme of ['sund','winamp','modern','blue','gray','jul'])
  for(const [width,height] of [[1024,600],[390,844],[800,480]]){
   const page=await browser.newPage({viewport:{width,height}});
   page.setDefaultTimeout(4500);
@@ -99,7 +99,7 @@ const selected=require('./fixtures.cjs'),{html}=require('../build.cjs').build();
   await click("#plantab");await click("#daytab");
   await page.waitForFunction(()=>document.querySelector("#playingTrack").textContent==="Demo · Next song");
   await page.waitForSelector("#playingCover",{state:"hidden"});
-  if(width===1024)assert(await page.isVisible(theme==='winamp'?'#spectrum':'#playingInfo svg'));
+  if(width===1024)assert(await page.isVisible(['winamp','modern'].includes(theme)?'#spectrum':'#playingInfo svg'));
   pair.cover=null;
   pair.title="Weekend";
   await click("#playingInfo");await click("#sMusic");await checkLayout();
